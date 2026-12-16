@@ -1,9 +1,6 @@
 <resources>
-    <string name="app_name">波间</string>
-    <string name="route_count">%1$d 条线路</string>
-    <string name="failed_station">连接失败 · %1$s</string>
-    <string name="stream_status">"%1$s   /   %2$s"</string>
-    <string name="station_meta">"%1$s  ·  %2$s  ·  %3$s"</string>
+    <string translatable="false" name="stream_status">"%1$s   /   %2$s"</string>
+    <string translatable="false" name="station_meta">"%1$s  ·  %2$s  ·  %3$s"</string>
     <style name="AppTheme" parent="BaseTheme" />
     <style name="BaseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>

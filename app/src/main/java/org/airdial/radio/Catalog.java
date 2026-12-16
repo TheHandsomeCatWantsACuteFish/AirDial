@@ -135,13 +135,23 @@ final class Catalog implements AutoCloseable {
             for (String term : query.toLowerCase(Locale.ROOT).split("\\s+")) {
                 String matchingCode = null;
                 for (String code : regions.keySet()) {
-                    if (Station.country(code).equals(term)) {
+                    Locale place = new Locale("", code);
+                    if (place.getDisplayCountry(Locale.SIMPLIFIED_CHINESE).equals(term)
+                            || place.getDisplayCountry(Locale.ENGLISH).equalsIgnoreCase(term)) {
                         matchingCode = code;
                         break;
                     }
                 }
-                sql.append(matchingCode == null ? " AND instr(keywords,?)>0" : " AND code=?");
-                args.add(matchingCode == null ? term : matchingCode);
+                if (matchingCode != null) {
+                    sql.append(" AND code=?");
+                    args.add(matchingCode);
+                } else {
+                    String key = Language.searchTerm(term);
+                    sql.append(" AND (instr(keywords,?)>0 OR genre=? OR area=?)");
+                    args.add(term);
+                    args.add(key);
+                    args.add(key);
+                }
             }
         }
         if (offset < 0) sql.append(" ORDER BY random() LIMIT 1");

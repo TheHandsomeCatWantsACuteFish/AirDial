@@ -62,7 +62,7 @@ function notice(text) {
   hideNotice = setTimeout(() => toast.hidden = true, 2600)
 }
 function updateTimer() {
-  $('sleep').lastElementChild.textContent = state.until > Date.now() ? Math.ceil((state.until-Date.now())/60000) + '分' : ''
+  $('sleep').lastElementChild.textContent = state.until > Date.now() ? tr('{n}分', Math.ceil((state.until-Date.now())/60000)) : ''
 }
 setInterval(updateTimer,10000)
 function reflect(s) {
@@ -75,11 +75,11 @@ function reflect(s) {
     if (view === 'recent') filter()
   }
   $('title').textContent = $('title').title = current.name
-  $('subtitle').textContent = label(current) + '  ·  ' + current.sources[s.line][1]
-  $('status').textContent = {idle:'准备收听', loading:'正在连接', live:'正在直播',failed:'连接失败，点击播放重试'}[s.status]
+  $('subtitle').textContent = label(current) + '  ·  ' + tr(current.sources[s.line][1])
+  $('status').textContent = {idle:tr('准备收听'), loading:tr('正在连接'), live:tr('正在直播'),failed:tr('连接失败，点击播放重试')}[s.status]
   $('deck').classList.toggle('live',s.status === 'live')
-  $('line').lastElementChild.textContent = '线路 ' + (s.line+1) + '/' + current.sources.length
-  icon($('play'),playing() ? 'stop':'play',playing() ? '停止':'播放')
+  $('line').lastElementChild.textContent = tr('线路') + ' ' + (s.line+1) + '/' + current.sources.length
+  icon($('play'),playing() ? 'stop':'play',playing() ? tr('停止'):tr('播放'))
   $('star').classList.toggle('filled',favorite(current))
   for (const row of list.children) row.classList.toggle('active',playing() && same(row.station,current))
   updateTimer()
@@ -91,7 +91,7 @@ async function dispatch(type, extra={}) {
     if (result?.error) throw Error(result.error)
     if (type === 'state' && !result?.station) reflect({...state, status:'idle',until:0})
     else if (type !== 'volume') reflect(result)
-  } catch (e) { console.warn(e); notice('播放器连接失败，请重新打开波间') }
+  } catch (e) { console.warn(e); notice(tr('播放器连接失败，请重新打开波间')) }
 }
 if (desktop) window.addEventListener('tuned',e => reflect(e.detail))
 else chrome.runtime.onMessage.addListener(msg => { if (msg.to === 'ui') reflect(msg.state) })
@@ -105,7 +105,7 @@ function play(item, line = 0) {
 }
 $('play').onclick = () => playing() ? dispatch('stop') : play(state.station,state.line)
 function step(by) {
-  if (!results.length) return notice('列表中暂无电台')
+  if (!results.length) return notice(tr('列表中暂无电台'))
   const i = results.findIndex(item => same(item,state.station))
   play(results[(i < 0 ? (by > 0 ? 0 : results.length-1) : (i + by + results.length)%results.length)])
 }
@@ -114,7 +114,7 @@ $('next').onclick = () => step(1)
 $('shuffle').onclick = () => play(results[Math.floor(Math.random()*results.length)])
 function displayVolume() {
   $('volume').value = volume*100
-  icon($('mute'),volume ? 'volume':'muted',volume ? '静音':'取消静音')
+  icon($('mute'),volume ? 'volume':'muted',volume ? tr('静音'):tr('取消静音'))
 }
 function setVolume(value) {
   volume = value
@@ -162,13 +162,13 @@ function draw() {
     const info = node('span','info')
     info.append(node('b','',s.name),node('small','',label(s)))
     button.append(art,info)
-    if (s.sources.length>1) button.append(node('span','tag',s.sources.length + ' 条线路'))
+    if (s.sources.length>1) button.append(node('span','tag',tr('{n} 条线路',s.sources.length)))
     button.onclick = () => play(s)
     const fav = node('button',favorite(s) ? 'fav filled' : 'fav')
-    icon(fav,'heart','切换收藏')
+    icon(fav,'heart',tr('切换收藏'))
     fav.onclick = () => toggle(s)
     const more = node('button','')
-    icon(more,'more','选择线路或管理电台')
+    icon(more,'more',tr('选择线路或管理电台'))
     more.onclick = () => lines(s)
     row.append(button,fav,more)
     list.append(row)
@@ -182,26 +182,33 @@ function filter() {
   const terms = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const base = view === 'discover' ? catalog?.stations || [] : read(view,[])
   results = base.filter(s => (!region || region === s.code) && (!area || area === s.area) &&
-    (genre === '全部' || genre === s.genre) && terms.every(t => (s.keywords || (s.name+' '+label(s)).toLowerCase()).includes(t)))
-  $('count').textContent = results.length.toLocaleString() + ' 个电台'
+    (genre === '全部' || genre === s.genre) && terms.every(t => (s.keywords || searchLabels(s)).includes(t)))
+  $('count').textContent = tr('{n} 个电台',results.length)
   list.replaceChildren()
   rendered = 0
   list.scrollTop = 0
   draw()
-  if (!results.length) list.append(node('div','empty',terms.length || region || genre !== '全部' ? '没有找到电台，换个关键词或筛选条件试试' :
-    {discover:'正在加载目录…',favorites:'点电台旁的爱心，即可添加收藏',recent:'收听过的电台会显示在这里',custom:'点击「＋」添加自己的电台'}[view]))
+  if (!results.length) list.append(node('div','empty',terms.length || region || genre !== '全部' ? tr('没有找到电台，换个关键词或筛选条件试试') :
+    {discover:tr('正在加载目录…'),favorites:tr('点电台旁的爱心，即可添加收藏'),recent:tr('收听过的电台会显示在这里'),custom:tr('点击「＋」添加自己的电台')}[view]))
 }
 function chooseGenre(button) {
-  genre = button.textContent
+  genre = button.dataset.genre
   all('#genres button').forEach(b => b.classList.toggle('selected', b===button))
   button.scrollIntoView({block:'nearest',inline:'nearest'})
   filter()
 }
 for (const type of ['全部','音乐','新闻','交通','谈话','爵士','古典','体育','综合']) {
-  const b = node('button', type === genre ? 'selected':'',type)
+  const b = node('button', type === genre ? 'selected':'',tr(type))
+  b.dataset.genre = type
   b.onclick = () => chooseGenre(b)
   $('genres').append(b)
 }
+function updateGenreScroll() {
+  const strip = $('genres')
+  strip.classList.toggle('cut',strip.scrollLeft+strip.clientWidth < strip.scrollWidth-1)
+}
+$('genres').onscroll = updateGenreScroll
+new ResizeObserver(updateGenreScroll).observe($('genres'))
 $('genres').onwheel = e => { $('genres').scrollLeft += e.deltaY }
 function selectView(next) {
   view = next
@@ -238,25 +245,25 @@ function choices(title, options) {
 function lines(s) {
   if (!s) return
   const options = s.sources.map(([url,format,kbps],i) => [
-    (i+1)+' · '+format+(kbps ? ' '+kbps+' kbps':'')+' · '+new URL(url).hostname,
+    (i+1)+' · '+tr(format)+(kbps ? ' '+kbps+' kbps':'')+' · '+new URL(url).hostname,
     () => play(s,i), same(s,state.station) && state.line === i])
-  if (view === 'custom' && !s.code) options.push(['从自建电台中移除', () => {
+  if (view === 'custom' && !s.code) options.push([tr('从自建电台中移除'), () => {
     store('custom',read('custom',[]).filter(item => !same(item,s)))
     filter()
   }])
-  choices('选择线路',options)
+  choices(tr('选择线路'),options)
 }
 $('line').onclick = () => lines(state.station)
 $('sleep').onclick = () => {
-  if (!playing()) return notice('请先播放电台')
-  choices('睡眠定时',[15,30,45,60,90,120,0].map(minutes => [minutes ? minutes+' 分钟后停止' : '取消定时',
+  if (!playing()) return notice(tr('请先播放电台'))
+  choices(tr('睡眠定时'),[15,30,45,60,90,120,0].map(minutes => [minutes ? tr('{n} 分钟后停止',minutes) : tr('取消定时'),
     () => dispatch('sleep',{minutes})]))
 }
-$('add').onclick = () => panel('添加电台','customForm')
+$('add').onclick = () => panel(tr('添加电台'),'customForm')
 function custom(name, url) {
   const u = new URL(url)
   if (!/^https?:$/.test(u.protocol) || u.username || u.password || !name.trim() || url.length>4096)
-    throw Error('仅支持 HTTP 和 HTTPS 直播地址')
+    throw Error(tr('仅支持 HTTP 和 HTTPS 直播地址'))
   return {name:name.trim().slice(0,100),code:'',area:'',genre:'',sources:[[u.href,/\.m3u8$/i.test(u.pathname) ? 'HLS':'音频',0]]}
 }
 function insert(entries) {
@@ -270,14 +277,15 @@ function insert(entries) {
 $('customForm').onsubmit = e => {
   e.preventDefault()
   try {insert([custom($('customName').value, $('url').value)])}
-  catch {notice('请检查名称和 HTTP(S) 直播地址')}
+  catch {notice(tr('请检查名称和 HTTP(S) 直播地址'))}
 }
+$('choose').onclick = () => $('file').click()
 $('file').onchange = async e => {
   const file = e.target.files[0]
   if (!file) return
-  if (file.size > 1048576) return notice('文件超过 1 MB')
+  if (file.size > 1048576) return notice(tr('文件超过 1 MB'))
   const content = await file.text()
-  if (/#EXT-X-/i.test(content)) return notice('HLS 直播请直接填写网址')
+  if (/#EXT-X-/i.test(content)) return notice(tr('HLS 直播请直接填写网址'))
   let name = ''
   const entries = []
   for(const line of content.split(/\r?\n/).map(l => l.trim())) {
@@ -285,57 +293,61 @@ $('file').onchange = async e => {
     else if (/^https?:\/\//i.test(line)) {
       try { entries.push(custom(name || new URL(line).hostname,line)) } catch {}
       name = ''
-      if (entries.length>1000) return notice('每次最多导入 1,000 个电台')
+      if (entries.length>1000) return notice(tr('每次最多导入 1,000 个电台'))
     }
   }
-  if (!entries.length) return notice('没有找到可用地址')
+  if (!entries.length) return notice(tr('没有找到可用地址'))
   insert(entries)
 }
 function install(data) {
   catalog = data
-  const {stations, names, lookup} = data
+  const {stations, lookup} = data
   const refresh = item => compact(lookup.get(stationId(item)) || item)
   for (const key of ['favorites','recent']) store(key,read(key,[]).map(refresh))
   favorites = read('favorites',[])
   if (!state.station) reflect({...state,station:compact(stations[0])})
   else if (!playing()) reflect({...state,station:refresh(state.station),line:0})
+  $('update').disabled = false
+  renderFilters()
+}
+function renderFilters() {
+  const {stations, names} = catalog
   const region = $('region'), area = $('area')
   const before = [region.value,area.value]
-  region.replaceChildren(new Option('全球',''))
-  const sort = (a,b) => a.localeCompare(b,'zh-CN')
-  for(const [code,name] of [...names].sort(([a,x],[b,y]) => a==='CN' ? -1 : b==='CN' ? 1 : sort(x,y)))
+  region.replaceChildren(new Option(tr('全球'),''))
+  const sort = (a,b) => a.localeCompare(b,locale)
+  for(const [code,name] of [...names.keys()].map(code => [code,country(code)]).sort(([a,x],[b,y]) => a==='CN' ? -1 : b==='CN' ? 1 : sort(x,y)))
     region.add(new Option(name,code))
-  area.replaceChildren(new Option('全部地区',''))
+  area.replaceChildren(new Option(tr('全部地区'),''))
   const provinces = stations.filter(s => s.code === 'CN').map(s => s.area).filter(Boolean)
-  for(const name of [...new Set(provinces)].sort(sort)) area.add(new Option(name,name))
+  for(const name of [...new Set(provinces)].sort((a,b) => sort(tr(a),tr(b)))) area.add(new Option(tr(name),name))
   region.value = before[0]
   area.value = before[1]
-  $('summary').textContent = '当前目录共 '+stations.length.toLocaleString()+' 个电台'
-  $('update').disabled = false
+  $('summary').textContent = tr('当前目录共 {n} 个电台',stations.length)
   filter()
 }
 function checked() {
   const time = read('checked',0)
-  $('checked').textContent = time ? '上次检查于 '+new Date(time).toLocaleString() : '尚未检查更新'
+  $('checked').textContent = time ? tr('上次检查于 {n}',new Date(time).toLocaleString(locale)) : tr('尚未检查更新')
 }
 async function check(manual) {
   if (!catalog || $('update').disabled) return
   if (!manual && (!read('auto',true) || Date.now()-read('attempt',0)<86400000)) return
   store('attempt',Date.now())
   $('update').disabled = true
-  $('checked').textContent = '正在检查…'
+  $('checked').textContent = tr('正在检查…')
   try {
     const result = await updateCatalog(catalog.manifest)
     if (result) install(result)
     store('checked',Date.now())
     checked()
-    $('checked').textContent = (result ? '已更新。':'已是最新。') + $('checked').textContent
+    $('checked').textContent = (result ? tr('已更新。'):tr('已是最新。')) + $('checked').textContent
   } catch (e) {
     console.warn(e)
-    $('checked').textContent = '更新失败，继续使用本机目录。'
+    $('checked').textContent = tr('更新失败，继续使用本机目录。')
   } finally { $('update').disabled = false }
 }
-$('settings').onclick = () => panel('设置与更新','preferences')
+$('settings').onclick = () => panel(tr('设置与更新'),'preferences')
 $('update').onclick = () => check(true)
 $('auto').checked = read('auto',true)
 $('auto').onchange = e => store('auto',e.target.checked)
@@ -350,6 +362,25 @@ window.addEventListener('storage', e => {
 })
 loadCatalog().then(data => { install(data); check(false) }).catch(e => {
   console.error(e)
-  $('count').textContent = '目录加载失败'
-  list.textContent = '请完整解压安装包后重试。'
+  $('count').textContent = tr('目录加载失败')
+  list.textContent = tr('请完整解压安装包后重试。')
 })
+
+function changeLanguage() {
+  localize()
+  document.querySelectorAll('[data-genre]').forEach(el => { el.textContent = tr(el.dataset.genre) })
+  updateGenreScroll()
+  $('heading').textContent = document.querySelector('nav .selected').textContent
+  if ($('panel').open && !$('preferences').hidden) $('panel').querySelector('h3').textContent = tr('设置与更新')
+  if (catalog) renderFilters()
+  if (catalog && $('update').disabled) $('checked').textContent = tr('正在检查…')
+  else checked()
+  reflect(state)
+  displayVolume()
+}
+$('language').onchange = e => {
+  localStorage.setItem(pref,e.target.value)
+  changeLanguage()
+}
+window.addEventListener('storage',e => { if (e.key === pref) changeLanguage() })
+window.addEventListener('languagechange',() => { if ($('language').value === 'system') changeLanguage() })

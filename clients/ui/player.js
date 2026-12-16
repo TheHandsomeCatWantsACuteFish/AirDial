@@ -72,7 +72,7 @@
     a.onwaiting = timeout
     timeout()
     if (navigator.mediaSession) {
-      navigator.mediaSession.metadata = new MediaMetadata({title: station.name, artist: '波间 · AirDial',
+      navigator.mediaSession.metadata = new MediaMetadata({title: station.name, artist: 'AirDial',
         artwork: [{src: new URL('128.png', location.href).href, sizes: '128x128', type: 'image/png'}]})
       navigator.mediaSession.setActionHandler('pause', () => stop())
       navigator.mediaSession.setActionHandler('play', () => { attempts = 0; tune() })

@@ -1,0 +1,136 @@
+<resources>
+    <string name="app_name">AirDial</string>
+    <string name="discover">Discover</string>
+    <string name="favorites">Favorites</string>
+    <string name="recent">Recent</string>
+    <string name="custom">Custom</string>
+    <string name="discover_title">Discover</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="recent_title">Recently played</string>
+    <string name="custom_title">My stations</string>
+    <plurals name="catalog_updated">
+        <item quantity="one">Catalog updated to %1$d station</item>
+        <item quantity="other">Catalog updated to %1$d stations</item>
+    </plurals>
+    <string name="catalog_kept">Could not open the new catalog. Kept your current list.</string>
+    <string name="catalog_retry">Check free storage and tap to retry loading the catalog.</string>
+    <string name="loading">Loading stations…</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="about">About AirDial</string>
+    <string name="search">Search stations</string>
+    <string name="sleep">Sleep timer</string>
+    <string name="add_station">Add station</string>
+    <string name="exit_search">Exit search</string>
+    <string name="search_hint">Search stations, regions or genres</string>
+    <string name="clear_search">Clear search</string>
+    <string name="ready">Ready</string>
+    <string name="details">Station details</string>
+    <string name="previous">Previous station</string>
+    <string name="play">Play</string>
+    <string name="next">Next station</string>
+    <string name="favorite">Add to favorites</string>
+    <string name="stream_details">Details and streams</string>
+    <string name="world">Worldwide</string>
+    <string name="search_results">Search results</string>
+    <string name="clear">Clear</string>
+    <string name="add">Add</string>
+    <string name="no_hits">No matching stations</string>
+    <string name="empty_favorites">Tap the heart beside a station to save it here.</string>
+    <string name="empty_recent">Stations you listen to will appear here.</string>
+    <string name="empty_custom">Tap + to enter a stream URL or import an M3U playlist.</string>
+    <string name="no_streams">No stations match these filters.</string>
+    <string name="no_matches">No matches. Try a different search or region.</string>
+    <string name="catalog_error">Could not read the catalog. Try another category.</string>
+    <string name="load_error">Could not load the catalog</string>
+    <string name="clear_history">Clear listening history?</string>
+    <string name="keep_favorites">Favorites and custom stations will be kept.</string>
+    <string name="cancel">Cancel</string>
+    <string name="first_favorite">Add a favorite first</string>
+    <string name="details_label">%1$s, view details</string>
+    <string name="primary">Main</string>
+    <string name="backup">Backup %1$d</string>
+    <string name="pause">Pause</string>
+    <string name="unfavorite">Remove from favorites</string>
+    <string name="service_error">Player disconnected. Reopen the app.</string>
+    <string name="empty">This list is empty</string>
+    <string name="minutes">%1$d min</string>
+    <string name="remaining">Sleep timer · %1$d min left</string>
+    <string name="timer_off">Sleep timer off</string>
+    <string name="timer_set">Playback will stop in %1$s</string>
+    <string name="countries">Countries and regions</string>
+    <string name="all_china">All stations in China</string>
+    <string name="select_area">China · Select a region</string>
+    <string name="backup_full">Backup stream %1$d</string>
+    <string name="insecure">(unencrypted)</string>
+    <string name="save_favorite">Add to favorites</string>
+    <string name="remove_custom">Remove custom station</string>
+    <string name="remove_confirm">Remove this station?</string>
+    <string name="remove_info">This will also remove it from favorites and history.</string>
+    <string name="remove">Remove</string>
+    <string name="back">Back</string>
+    <string name="manage">Manage stations</string>
+    <string name="manual">Enter stream URL</string>
+    <string name="import_list">Import an M3U or M3U8 playlist</string>
+    <string name="updates">Station updates</string>
+    <string name="attribution">About AirDial and station sources</string>
+    <string name="no_files">No file manager available</string>
+    <string name="optional_name">Station name (optional)</string>
+    <string name="stream_hint">https://…  Stream URL</string>
+    <string name="save">Save</string>
+    <string name="invalid_url">Enter a valid HTTP or HTTPS audio URL</string>
+    <string name="local_file">Select a local file</string>
+    <string name="too_large">Playlist exceeds 1 MB</string>
+    <string name="no_urls">No valid stream URLs found</string>
+    <string name="import_title">Import stations (%1$d)?</string>
+    <string name="import_message">Only import trusted lists. Duplicate URLs will be merged. Playback will not start automatically.</string>
+    <string name="do_import">Import</string>
+    <string name="file_failed">Could not read the file</string>
+    <string name="checking">Checking for updates…</string>
+    <string name="catalog_loading">Loading the station list</string>
+    <string name="checking_stations">Checking the station list…</string>
+    <string name="latest">The station list is up to date.</string>
+    <string name="check_failed">Could not download or verify the update. Kept the current catalog.</string>
+    <string name="never">Not checked yet</string>
+    <string name="bundled">Bundled</string>
+    <string name="downloaded">Downloaded</string>
+    <plurals name="update_summary">
+        <item quantity="one">%1$s catalog · %2$d station\nLast check · %3$s\n\nAirDial checks at most once a day when opened. A new catalog downloads about 6 MB from GitHub and may use mobile data. Playback continues during updates.</item>
+        <item quantity="other">%1$s catalog · %2$d stations\nLast check · %3$s\n\nAirDial checks at most once a day when opened. A new catalog downloads about 6 MB from GitHub and may use mobile data. Playback continues during updates.</item>
+    </plurals>
+    <string name="auto_update">Update stations automatically</string>
+    <string name="close">Close</string>
+    <string name="check_now">Check now</string>
+    <string name="about_title">About AirDial</string>
+    <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Press and hold a station to see its streams.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates come from GitHub without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
+    <string name="ok">OK</string>
+    <string name="like_name">Add %1$s to favorites</string>
+    <string name="unlike_name">Remove %1$s from favorites</string>
+    <plurals name="route_count">
+        <item quantity="one">%1$d stream</item>
+        <item quantity="other">%1$d streams</item>
+    </plurals>
+    <string name="failed_station">Connection failed · %1$s</string>
+    <string name="language_short">Language</string>
+    <string name="language">Language · 界面语言</string>
+    <string name="system">System default</string>
+    <string name="my_station">My station</string>
+    <string name="other_region">Other regions</string>
+    <string name="no_connection">Connection failed. Tap play to retry.</string>
+    <string name="failed">Connection failed</string>
+    <string name="switching">Switching streams</string>
+    <string name="reconnecting">Reconnecting</string>
+    <string name="live">Live</string>
+    <string name="connecting">Connecting</string>
+    <string name="paused">Paused</string>
+    <string name="segments">This is an HLS playlist. Add the stream URL directly.</string>
+    <string name="limit">Import up to 1,000 stations at a time</string>
+    <string-array name="timer_choices">
+        <item>15 min</item>
+        <item>30 min</item>
+        <item>45 min</item>
+        <item>1 hour</item>
+        <item>1 hour 30 min</item>
+        <item>2 hours</item>
+        <item>Turn off timer</item>
+    </string-array>
+</resources>

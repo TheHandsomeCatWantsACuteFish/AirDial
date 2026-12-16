@@ -4,25 +4,25 @@
 
 [简体中文](README.md)　|　**English**　·　[Latest release](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[Report a problem](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-AirDial is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. **The app interface is currently in Simplified Chinese.** The listening guide below pairs the Chinese controls with their English meanings.
+AirDial is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. The interface is available in **English and Simplified Chinese**.
 
 All three clients share a station catalog. AirDial groups multiple streams for the same station into one entry and **automatically tries another stream if a connection fails**. You can browse and search offline. Live audio requires an internet connection.
 
 <p align="center">
-  <img src="docs/home.png" width="17%" alt="Discover stations on Android">
-  <img src="docs/windows.png" width="53%" alt="Windows player showing CNR Music Radio and the worldwide station list">
-  <img src="docs/extension.png" width="26%" alt="Browser extension playing Jazz24">
+  <img src="docs/home-en.png" width="17%" alt="Discover stations on Android">
+  <img src="docs/windows-en.png" width="53%" alt="Windows player tuned to Jazz24">
+  <img src="docs/extension-en.png" width="26%" alt="Browser extension playing Jazz24">
 </p>
 
 ## Download and install
 
-| Platform | Version 0.1.3 | Installation |
+| Platform | Version 0.1.4 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-0.1.4.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Windows-x64-0.1.4.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Chrome-Edge-0.1.4.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.4) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -30,19 +30,28 @@ The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://d
 
 1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 2. Enable **Developer mode**, choose **Load unpacked**, and select the folder that directly contains `manifest.json`.
-3. Pin **波间** to your toolbar. Click the icon to listen or use the expand button in the upper right to open the full player. The extension is not yet listed in either browser store. Keep the extracted folder in place.
+3. Pin **AirDial** to your toolbar. Click the icon to listen or use the expand button in the upper right to open the full player. The extension is not yet listed in either browser store. Keep the extracted folder in place.
+
+## Change the language
+
+Version 0.1.4 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
+
+- **Android** — Tap **＋** → **Language · 界面语言**. You can also tap the app name in the upper left and select **Language**.
+- **Windows and the extension** — Open **Settings** (设置与更新) and use the language selector at the top.
+
+Choose **System default**, **简体中文**, or **English**. Each client remembers its choice. Region names, genres, and controls change with the interface. Station names, custom names, favorites, and history stay intact. Upgrade the application itself to get this feature. For an unpacked extension, extract the new files over the original folder and reload it from the extensions page.
 
 ## Start listening
 
-- **Find a station.** Open 全球 (Worldwide) to choose a country or region. Select 中国 (China) for a second regional filter. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
-- **Switch streams.** On Android, press and hold a station or tap the player's **···** button. On desktop, click 线路 (Stream) or **···** beside the station. If a station has only one stream, AirDial retries it once.
-- **Save a station or set a timer.** Tap the heart to add a favorite. Open 收藏 (Favorites) or 最近 (Recently played) to find it again. The moon sets a sleep timer for 15 to 120 minutes.
+- **Find a station.** Open **Worldwide** to choose a country or region. Select **China** for a second regional filter. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
+- **Switch streams.** On Android, press and hold a station or tap the player's **···** button. On desktop, click **Stream** or **···** beside the station. If a station has only one stream, AirDial retries it once.
+- **Save a station or set a timer.** Tap the heart to add a favorite. Open **Favorites** or **Recent** to find it again. The moon sets a sleep timer for 15 to 120 minutes.
 - **Listen in the background.** Android supports system media controls. Minimize the Windows app to the system tray. You can close the extension popup and keep listening while the browser stays open.
 - **Add a station.** Use **＋** to enter an HTTP or HTTPS stream URL or import a UTF-8 M3U station list. Each import can contain up to 1,000 stations in a file of up to 1 MB. For an HLS stream, paste the stream URL directly.
 
 ## Where the stations come from
 
-AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.3**, dated December 16, 2026. Counts change as the catalog updates.
+AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.4**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |
@@ -56,7 +65,7 @@ AirDial builds its directory from the public [Radio Browser](https://www.radio-b
 
 Starting with version 0.1.3, AirDial checks for updates at most once every 24 hours when you open it or return to it. If the catalog has changed, the client downloads about 6 MB and verifies the new file before switching. If the update fails, the local catalog stays available. **Catalog updates do not require reinstalling AirDial.** App upgrades still require a new download.
 
-You can check manually, see the last check time, or turn off automatic updates on any platform. On Android, tap **＋** or **波间** at the top, then choose 电台列表更新 (Station list updates). On Windows and in the extension, open 设置与更新 (Settings and updates).
+You can check manually, see the last check time, or turn off automatic updates on any platform. On Android, tap **＋** or **AirDial** at the top, then choose **Station updates**. On Windows and in the extension, open **Settings**.
 
 ## Privacy and feedback
 

@@ -1,6 +1,7 @@
 package org.airdial.radio;
 
 import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
 import android.os.*;
 
@@ -38,7 +39,7 @@ public final class RadioService extends MediaSessionService {
     Station station;
     int source;
     long deadline;
-    String error;
+    Integer error;
     Runnable observer;
 
     @Override
@@ -128,7 +129,7 @@ public final class RadioService extends MediaSessionService {
                         .setMediaMetadata(
                                 new MediaMetadata.Builder()
                                         .setTitle(station.name)
-                                        .setArtist(station.region() + " · " + station.genre)
+                                        .setArtist(artist())
                                         .setIsPlayable(true)
                                         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
                                         .build());
@@ -144,7 +145,7 @@ public final class RadioService extends MediaSessionService {
         if (reconnecting || !player.getPlayWhenReady()) return;
         handler.removeCallbacks(watchdog);
         if (++attempts >= Math.max(2, station.sources.length())) {
-            error = "电台暂时无法连接，点播放重试";
+            error = R.string.no_connection;
             pause();
             return;
         }
@@ -192,11 +193,25 @@ public final class RadioService extends MediaSessionService {
         return player.isPlaying();
     }
 
-    String status() {
-        if (error != null) return "连接失败";
-        if (reconnecting) return station.sources.length() > 1 ? "正在换源" : "正在重连";
-        if (playing()) return "正在直播";
-        return active() ? "连接中" : "已暂停";
+    private String artist() {
+        Context context = Language.wrap(this);
+        return Language.region(context, station) + " · " + Language.display(context, station.genre);
+    }
+
+    void refreshMetadata() {
+        MediaItem current = player.getCurrentMediaItem();
+        if (station == null || current == null) return;
+        String next = artist();
+        if (next.contentEquals(current.mediaMetadata.artist == null ? "" : current.mediaMetadata.artist)) return;
+        MediaMetadata metadata = current.mediaMetadata.buildUpon().setArtist(next).build();
+        player.replaceMediaItem(player.getCurrentMediaItemIndex(), current.buildUpon().setMediaMetadata(metadata).build());
+    }
+
+    int status() {
+        if (error != null) return R.string.failed;
+        if (reconnecting) return station.sources.length() > 1 ? R.string.switching : R.string.reconnecting;
+        if (playing()) return R.string.live;
+        return active() ? R.string.connecting : R.string.paused;
     }
 
     private void notifyUi() {

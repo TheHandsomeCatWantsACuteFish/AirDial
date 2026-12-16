@@ -15,7 +15,7 @@
 
 建议使用最新的桌面浏览器，扩展使用 Manifest V3、后台音频页面和 Chrome 116 起提供的上下文查询接口。
 
-1. 下载 `AirDial-Chrome-Edge-0.1.3.zip`，解压到准备长期保留的文件夹。
+1. 下载 `AirDial-Chrome-Edge-0.1.4.zip`，解压到准备长期保留的文件夹。
 2. 在 Chrome 地址栏打开 `chrome://extensions`，或在 Edge 地址栏打开 `edge://extensions`。
 3. 启用「开发者模式」，点击「加载已解压的扩展程序」或「加载解压缩的扩展」，选中**直接包含 manifest.json 的文件夹**。
 4. 在扩展菜单中固定「波间」。点击图标收听，关闭弹窗后可以继续播放。右上角的展开按钮可打开完整播放器。要停止播放，点播放器中的方形停止键。
@@ -23,6 +23,10 @@
 详见 [Chrome 加载扩展说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) 和 [Edge 加载扩展说明](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading)。开发者模式下更新程序时，将新版本解压到原文件夹并在扩展管理页面重新加载。移动文件夹或卸载扩展可能丢失个人记录。
 
 扩展请求访问 HTTP 和 HTTPS 网站的权限，以连接不同域名下的电台、HLS 分片和 GitHub 目录。扩展没有网页内容脚本，不读取网页内容或浏览历史。使用[离屏文档](https://developer.chrome.com/docs/extensions/reference/api/offscreen)播放，退出浏览器后会停止。部分工作或学校管理的浏览器可能不允许自行安装扩展。
+
+## 界面语言
+
+打开「设置与更新 / Settings」，顶部可以选择「跟随系统」「简体中文」或「English」。Windows 默认跟随系统界面语言，浏览器扩展跟随浏览器界面语言。英文环境下电台名称保留原文。设置会保存在本机，修改时不需要重新开始收听。同一浏览器配置中的弹窗和完整播放器会同步切换。
 
 ## 搜索和更新
 

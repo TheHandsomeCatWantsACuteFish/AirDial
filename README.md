@@ -4,7 +4,7 @@
 
 **简体中文**　|　[English](README.en.md)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-波间是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。
+波间是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
 
 三个客户端共用一份电台目录。**同一个电台的多条播放地址会合并为备用线路**，连接失败时播放器自动尝试下一条。目录可离线搜索，收听直播需要联网。
 
@@ -16,13 +16,13 @@
 
 ## 下载与安装
 
-| 平台 | 0.1.3 正式版 | 安装方法 |
+| 平台 | 0.1.4 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-0.1.4.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Windows-x64-0.1.4.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Chrome-Edge-0.1.4.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.4) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -31,6 +31,15 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 1. 在地址栏打开 `chrome://extensions` 或 `edge://extensions`。
 2. 开启「开发者模式」，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
 3. 在工具栏固定「波间」。点击图标就能收听，点击右上角的展开按钮可打开完整播放器。扩展尚未上架商店，安装后请保留解压文件夹。
+
+## 切换语言
+
+0.1.4 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
+
+- **Android**　点右上角「＋」→「界面语言 · Language」，也可以点左上角应用名称进入「关于」后选择语言。
+- **Windows 和浏览器扩展**　打开「设置与更新 / Settings」，在顶部选择语言。
+
+可以选择「跟随系统」「简体中文」或「English」。每个客户端会记住自己的选择。地区、类型和操作提示随界面切换，电台原名、自建名称、收藏和历史保持不变。旧版用户需要先升级应用，单独更新目录不会增加语言选项。扩展升级时请将文件解压到原文件夹，再到扩展管理页重新加载。
 
 ## 开始收听
 
@@ -42,7 +51,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.3 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.4 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |

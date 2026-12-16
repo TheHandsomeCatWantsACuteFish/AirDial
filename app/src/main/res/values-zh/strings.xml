@@ -1,0 +1,133 @@
+<resources>
+    <string name="app_name">波间</string>
+    <string name="discover">发现</string>
+    <string name="favorites">收藏</string>
+    <string name="recent">最近</string>
+    <string name="custom">自建</string>
+    <string name="discover_title">发现电台</string>
+    <string name="favorites_title">我的收藏</string>
+    <string name="recent_title">最近收听</string>
+    <string name="custom_title">自建电台</string>
+    <plurals name="catalog_updated">
+        <item quantity="other">电台列表已更新，共 %1$d 个电台</item>
+    </plurals>
+    <string name="catalog_kept">新列表暂时无法打开，已保留当前列表</string>
+    <string name="catalog_retry">电台目录加载失败，请检查剩余空间后点此重试</string>
+    <string name="loading">正在准备电台…</string>
+    <string name="shuffle">随机听</string>
+    <string name="about">关于波间</string>
+    <string name="search">搜索电台</string>
+    <string name="sleep">睡眠定时</string>
+    <string name="add_station">添加电台</string>
+    <string name="exit_search">退出搜索</string>
+    <string name="search_hint">搜索台名、地区、类型</string>
+    <string name="clear_search">清空搜索</string>
+    <string name="ready">待播放</string>
+    <string name="details">电台详情</string>
+    <string name="previous">上一台</string>
+    <string name="play">播放</string>
+    <string name="next">下一台</string>
+    <string name="favorite">收藏电台</string>
+    <string name="stream_details">电台详情和切换线路</string>
+    <string name="world">全球</string>
+    <string name="search_results">搜索结果</string>
+    <string name="clear">清空</string>
+    <string name="add">添加</string>
+    <string name="no_hits">没有找到相关电台</string>
+    <string name="empty_favorites">轻点电台旁的爱心，就能在这里找到它</string>
+    <string name="empty_recent">听过的电台会出现在这里</string>
+    <string name="empty_custom">点右上角的加号，添加直播地址或导入 M3U 列表</string>
+    <string name="no_streams">当前筛选没有可播放的电台</string>
+    <string name="no_matches">没有匹配的电台，试试其他关键词或地区</string>
+    <string name="catalog_error">无法读取目录，请重新选择分类</string>
+    <string name="load_error">目录加载失败</string>
+    <string name="clear_history">清空收听记录？</string>
+    <string name="keep_favorites">收藏与自建电台会保留。</string>
+    <string name="cancel">取消</string>
+    <string name="first_favorite">先收藏一些喜欢的电台</string>
+    <string name="details_label">%1$s，查看详情</string>
+    <string name="primary">主线路</string>
+    <string name="backup">备用 %1$d</string>
+    <string name="pause">暂停</string>
+    <string name="unfavorite">取消收藏</string>
+    <string name="service_error">播放服务未连接，请重新打开应用</string>
+    <string name="empty">当前列表为空</string>
+    <string name="minutes">%1$d 分钟</string>
+    <string name="remaining">睡眠定时 · 剩余 %1$d 分钟</string>
+    <string name="timer_off">已关闭定时</string>
+    <string name="timer_set">将在 %1$s后停止播放</string>
+    <string name="countries">国家和地区</string>
+    <string name="all_china">全部中国电台</string>
+    <string name="select_area">中国 · 选择地区</string>
+    <string name="backup_full">备用线路 %1$d</string>
+    <string name="insecure">（非加密）</string>
+    <string name="save_favorite">加入收藏</string>
+    <string name="remove_custom">删除自建电台</string>
+    <string name="remove_confirm">删除这座电台？</string>
+    <string name="remove_info">同时移除该台的收藏和收听记录。</string>
+    <string name="remove">删除</string>
+    <string name="back">返回</string>
+    <string name="manage">电台管理</string>
+    <string name="manual">输入直播地址</string>
+    <string name="import_list">从文件导入 M3U / M3U8 列表</string>
+    <string name="updates">电台列表更新</string>
+    <string name="attribution">关于波间与电台来源</string>
+    <string name="no_files">没有可用的文件管理器</string>
+    <string name="optional_name">电台名称（可选）</string>
+    <string name="stream_hint">https://…  直播流地址</string>
+    <string name="save">保存</string>
+    <string name="invalid_url">请输入有效的 HTTP 或 HTTPS 音频地址</string>
+    <string name="local_file">请选择本地文件</string>
+    <string name="too_large">列表超过 1 MB</string>
+    <string name="no_urls">没有找到有效的网络直播地址</string>
+    <string name="import_title">导入 %1$d 个电台？</string>
+    <string name="import_message">请确认列表来源可信。相同地址会合并，导入后不会自动播放。</string>
+    <string name="do_import">导入</string>
+    <string name="file_failed">文件读取失败</string>
+    <string name="checking">正在检查更新…</string>
+    <string name="catalog_loading">电台列表正在加载</string>
+    <string name="checking_stations">正在检查电台列表…</string>
+    <string name="latest">当前电台列表已是最新版本</string>
+    <string name="check_failed">未能获取或验证更新，继续使用当前电台列表</string>
+    <string name="never">尚未成功检查</string>
+    <string name="bundled">随应用安装</string>
+    <string name="downloaded">在线更新</string>
+    <plurals name="update_summary">
+        <item quantity="other">当前列表  ·  %1$s  ·  %2$d 个电台\n上次检查  ·  %3$s\n\n打开应用时每天最多自动检查一次。有新版时会从 GitHub 下载约 6 MB，可能使用移动流量。更新不影响正在播放的节目。</item>
+    </plurals>
+    <string name="auto_update">自动更新电台列表</string>
+    <string name="close">关闭</string>
+    <string name="check_now">立即检查</string>
+    <string name="about_title">波间  /  AIR DIAL</string>
+    <string name="about_text">免费网络收音机  ·  %1$s\n\n电台目录来自 Radio Browser 社区。条目可能失效、标注错误或存在地区限制。长按电台可以查看线路。\n\n播放时设备会直接连接第三方电台，对方可获得 IP 地址。部分电台仅提供未加密的 HTTP 连接。收藏、历史和自建电台仅保存在本机。\n\n更新列表时会连接 GitHub，无需登录。可在「电台列表更新」中关闭自动更新。\n\n请遵守所在地法规和电台使用条款。目录数据不包含节目授权。</string>
+    <string name="ok">知道了</string>
+    <string name="like_name">收藏%1$s</string>
+    <string name="unlike_name">取消收藏%1$s</string>
+    <plurals name="route_count">
+        <item quantity="other">%1$d 条线路</item>
+    </plurals>
+    <string name="failed_station">连接失败 · %1$s</string>
+    <string name="language_short">语言</string>
+    <string name="language">界面语言 · Language</string>
+    <string name="system">跟随系统</string>
+    <string name="my_station">我的电台</string>
+    <string name="other_region">其他地区</string>
+    <string name="no_connection">电台暂时无法连接，点播放重试</string>
+    <string name="failed">连接失败</string>
+    <string name="switching">正在换源</string>
+    <string name="reconnecting">正在重连</string>
+    <string name="live">正在直播</string>
+    <string name="connecting">连接中</string>
+    <string name="paused">已暂停</string>
+    <string name="segments">这是直播分片清单，请直接添加直播网址</string>
+    <string name="limit">单次最多导入 1000 台</string>
+    <string-array name="timer_choices">
+        <item>15 分钟</item>
+        <item>30 分钟</item>
+        <item>45 分钟</item>
+        <item>1 小时</item>
+        <item>1 小时 30 分钟</item>
+        <item>2 小时</item>
+        <item>关闭定时</item>
+    </string-array>
+</resources>

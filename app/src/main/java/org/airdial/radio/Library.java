@@ -96,6 +96,11 @@ final class Library {
         save("recent", recent);
     }
 
+    static final class PlaylistError extends IOException {
+        final int messageId;
+        PlaylistError(int messageId) { this.messageId = messageId; }
+    }
+
     static List<Station> parse(Reader input) throws IOException {
         BufferedReader reader = new BufferedReader(input);
         Map<String, Station> rows = new LinkedHashMap<>();
@@ -103,16 +108,16 @@ final class Library {
         int size = 0;
         while ((line = reader.readLine()) != null) {
             size += line.length() + 1;
-            if (size > 1024 * 1024) throw new IOException("列表超过 1 MB");
+            if (size > 1024 * 1024) throw new PlaylistError(R.string.too_large);
             line = line.replace("\ufeff", "").trim();
-            if (line.startsWith("#EXT-X-")) throw new IOException("这是直播分片清单，请直接添加直播网址");
+            if (line.startsWith("#EXT-X-")) throw new PlaylistError(R.string.segments);
             if (line.startsWith("#EXTINF:")) {
                 int comma = line.indexOf(',');
                 name = comma < 0 ? "" : line.substring(comma + 1).trim();
             } else if (!line.isEmpty() && !line.startsWith("#")) {
                 Station station = Station.custom(name, line);
                 if (station != null) rows.put(station.id(), station);
-                if (rows.size() > 1000) throw new IOException("单次最多导入 1000 台");
+                if (rows.size() > 1000) throw new PlaylistError(R.string.limit);
                 name = "";
             }
         }

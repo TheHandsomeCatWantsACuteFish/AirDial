@@ -88,20 +88,11 @@ final class Station {
         return format(i) + (rate > 0 ? "  ·  " + rate + " kbps" : "");
     }
 
-    static String country(String code) {
-        if (code.isEmpty()) return "我的电台";
-        if ("ZZ".equals(code)) return "其他地区";
-        return new Locale("", code).getDisplayCountry(Locale.SIMPLIFIED_CHINESE);
-    }
-
-    String region() {
-        if (code.equals("CN") && !area.isEmpty()) return area;
-        return country(code);
-    }
-
     boolean matches(String search) {
         String text =
-                (name + " " + area + " " + country(code) + " " + code + " " + genre)
+                (name + " " + Language.aliases(area) + " " + code + " " + Language.aliases(genre)
+                                + " " + new Locale("",code).getDisplayCountry(Locale.SIMPLIFIED_CHINESE)
+                                + " " + new Locale("",code).getDisplayCountry(Locale.ENGLISH))
                         .toLowerCase(Locale.ROOT);
         for (String word : search.split("\\s+")) if (!text.contains(word)) return false;
         return true;

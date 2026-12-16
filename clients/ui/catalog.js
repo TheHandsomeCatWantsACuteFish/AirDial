@@ -1,11 +1,13 @@
 const releases = 'https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/'
 const bundled = '99aabaf8a32c0660193580c35f89f8dd330a263cec5ad24a3a1bfc9f44e6c830'
 const desktop = !!window.chrome?.webview
-const regions = new Intl.DisplayNames('zh-CN', {type: 'region'})
-const country = code => code === 'ZZ' ? '其他地区' : code ? regions.of(code) : '自建'
+const regionNames = Object.fromEntries(['en','zh-CN'].map(lang => [lang, new Intl.DisplayNames(lang,{type:'region'})]))
+const country = code => code === 'ZZ' ? tr('其他地区') : code ? regionNames[locale].of(code) : tr('自建')
+const searchLabels = s => [s.name,s.genre,s.area,english[s.genre],english[s.area],
+  ...(s.code ? [s.code,regionNames.en.of(s.code),regionNames['zh-CN'].of(s.code)] : [])].join(' ').toLowerCase()
 const store = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 const read = (key, fallback) => JSON.parse(localStorage.getItem(key) || 'null') ?? fallback
-const label = s => [country(s.code), s.code === 'CN' ? s.area : '', s.genre].filter(Boolean).join(' · ')
+const label = s => [country(s.code), s.code === 'CN' ? tr(s.area) : '', tr(s.genre)].filter(Boolean).join(' · ')
 const stationId = s => s.code ? s.code + ':' + s.name : s.sources[0][0]
 function compact({name, code, area, genre, sources}) {
   return {name, code, area, genre, sources: typeof sources === 'string' ? JSON.parse(sources) : sources}
@@ -36,29 +38,29 @@ async function limited(stream, limit) {
   while (true) {
     const {done, value} = await reader.read()
     if (done) return new Uint8Array(await new Blob(parts).arrayBuffer())
-    if ((size += value.length) > limit) { await reader.cancel(); throw Error('文件过大') }
+    if ((size += value.length) > limit) { await reader.cancel(); throw Error(tr('文件过大')) }
     parts.push(value)
   }
 }
 async function unpack(bytes, manifest) {
   if (sha256(bytes) !== manifest.sha256 || (manifest.bytes && manifest.bytes !== bytes.length))
-    throw Error('目录校验失败')
+    throw Error(tr('目录校验失败'))
   const decompressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
   const db = new (await sql).Database(await limited(decompressed, 96 * 1024 * 1024))
   const stations = [], lookup = new Map(), names = new Map()
   try {
-    if (db.exec('PRAGMA user_version')[0].values[0][0] !== 3) throw Error('不支持此目录版本')
+    if (db.exec('PRAGMA user_version')[0].values[0][0] !== 3) throw Error(tr('不支持此目录版本'))
     const stmt = db.prepare('SELECT name, code, area, genre, keywords, sources FROM stations ORDER BY rowid')
     while (stmt.step()) {
       const [name, code, area, genre, keywords, sources] = stmt.get()
       if (!names.has(code)) names.set(code, country(code))
-      const item = {name, code, area, genre, keywords: names.get(code) + ' ' + keywords, sources}
+      const item = {name, code, area, genre, keywords: searchLabels({name,genre,area,code}) + ' ' + keywords, sources}
       stations.push(item)
       lookup.set(stationId(item), item)
     }
     stmt.free()
     if (!stations.length || (manifest.stations && stations.length !== manifest.stations))
-      throw Error('电台数量不符')
+      throw Error(tr('电台数量不符'))
     for (const [a,b,c,d] of db.exec("SELECT 'CN',old_name,'CN',current_name FROM cn_renames UNION ALL SELECT old_code,old_name,current_code,current_name FROM world_renames")[0]?.values || []) {
       const dest = lookup.get(c + ':' + d)
       if (dest && !lookup.has(a + ':' + b)) lookup.set(a + ':' + b, dest)
@@ -78,14 +80,14 @@ async function download(name, max) {
   const url = releases + name
   const response = await fetch(desktop ? 'http://bridge.airdial.example/relay?url=' + encodeURIComponent(url) : url,
     {cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(60000)})
-  if (!response.ok) throw Error('下载失败')
+  if (!response.ok) throw Error(tr('下载失败'))
   return limited(response.body, max)
 }
 async function updateCatalog(current) {
   const manifest = JSON.parse(new TextDecoder().decode(await download('manifest.json', 16384)))
   if (manifest.schema !== 3 || !/^[a-f0-9]{64}$/.test(manifest.sha256) ||
       !Number.isSafeInteger(manifest.revision) || !Number.isSafeInteger(manifest.stations) ||
-      !Number.isSafeInteger(manifest.bytes) || manifest.bytes <= 0) throw Error('清单格式不正确')
+      !Number.isSafeInteger(manifest.bytes) || manifest.bytes <= 0) throw Error(tr('清单格式不正确'))
   if (manifest.sha256 === current.sha256 || manifest.revision <= current.revision) return
   const bytes = await download('stations-' + manifest.sha256 + '.pack', 24 * 1024 * 1024)
   const result = await unpack(bytes, manifest)

@@ -1,0 +1,11 @@
+{
+  "appName": {
+    "message": "AirDial"
+  },
+  "description": {
+    "message": "Listen to radio worldwide with background playback, favorites, backup streams and station updates."
+  },
+  "action": {
+    "message": "Open AirDial"
+  }
+}

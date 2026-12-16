@@ -32,6 +32,7 @@ public class RadioTest {
     @Before
     public void setup() {
         app = RuntimeEnvironment.getApplication();
+        Language.set(app, "system");
         app.getSharedPreferences("radio", 0).edit().clear().commit();
         new CatalogUpdates(app).prefs.edit().clear().putBoolean("auto", false).commit();
     }
@@ -321,6 +322,67 @@ public class RadioTest {
             assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, os));
         }
         bitmap.recycle();
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w393dp-h852dp-xxhdpi")
+    public void englishSystemAndManualLanguage() throws Exception {
+        assertEquals("system", Language.mode(app));
+        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("Beijing", Language.display(Language.wrap(app), "北京"));
+        try (Catalog db = new Catalog(app)) {
+            db.open(app);
+            assertFalse(db.page("", "", "", "Beijing traffic", 0).isEmpty());
+        }
+        try (ActivityController<MainActivity> activity =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            View root = ((ViewGroup) activity.get().findViewById(android.R.id.content)).getChildAt(0);
+            for (int i = 0; i < 160; i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(30));
+                frame(root, 1179, 2556);
+                if (button(root, "Add CNR-3 音乐之声 to favorites") != null) break;
+                Thread.sleep(20);
+            }
+            assertNotNull(button(root, "Add CNR-3 音乐之声 to favorites"));
+            capture(root, "home-en", 1179, 2556);
+            button(root, "Add to favorites").performClick();
+            button(root, "Add station").performClick();
+            android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            org.robolectric.Shadows.shadowOf(menu).clickOnItem(4);
+            android.app.AlertDialog languages = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(0, languages.getListView().getCheckedItemPosition());
+            org.robolectric.Shadows.shadowOf(languages).clickOnItem(1);
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("zh", Language.mode(app));
+            assertEquals("波间", activity.get().getString(R.string.app_name));
+            assertNotNull(button(activity.get().findViewById(android.R.id.content), "搜索电台"));
+        }
+        assertEquals(1, new Library(app).stars.size());
+        try (ActivityController<MainActivity> reopened =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            View root = reopened.get().findViewById(android.R.id.content);
+            assertNotNull(button(root, "搜索电台"));
+            assertEquals("波间", reopened.get().getString(R.string.app_name));
+        }
+        Language.set(app, "system");
+        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+    }
+
+    @Test
+    @Config(qualifiers = "fr-rFR-w393dp-h852dp-xxhdpi")
+    public void nonChineseDefaultsToEnglish() {
+        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("Search stations", Language.wrap(app).getString(R.string.search));
+    }
+
+    @Test
+    public void chineseSystemAndManualEnglish() {
+        assertEquals("波间", Language.wrap(app).getString(R.string.app_name));
+        Language.set(app, "en");
+        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("News", Language.display(Language.wrap(app), "新闻"));
+        Language.set(app, "system");
+        assertEquals("新闻", Language.display(Language.wrap(app), "新闻"));
     }
 
     @Test

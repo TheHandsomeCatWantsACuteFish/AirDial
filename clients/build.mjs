@@ -1,4 +1,4 @@
-import {readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync, existsSync} from 'node:fs'
+import {readFileSync as read, writeFileSync as write, mkdirSync, cpSync, copyFileSync, existsSync} from 'node:fs'
 import {Resvg} from '@resvg/resvg-js'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
@@ -33,8 +33,9 @@ for (const size of [16,32,48,128,256]) {
 for (const dir of [ext, win]) {
   const copy = (from, to) => copyFileSync(from, dir + '/' + to)
   copy(pack, 'stations.pack')
-  for (const file of ['style.css','player.js','catalog.js','app.js']) copy('ui/' + file, file)
+  for (const file of ['style.css','language.js','player.js','catalog.js','app.js']) copy('ui/' + file, file)
   if (dir === ext) {
+    cpSync('ui/_locales',dir + '/_locales',{recursive:true})
     for (const file of ['manifest.json','worker.js','audio.html','popup.html','popup.js']) copy('ui/' + file, file)
   }
   write(dir + '/index.html', dir === ext ? css.replace('<!--audio-->','') :

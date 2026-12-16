@@ -33,7 +33,7 @@ public final class MainActivity extends Activity {
     private boolean checking;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Station> rows = new ArrayList<>();
-    private final String[] tabs = {"发现", "收藏", "最近", "自建"};
+    private String[] tabs;
     private final Icon[] tabIcons = new Icon[4];
     private final TextView[] tabTitles = new TextView[4];
     private final String[] genres = {"全部", "音乐", "新闻", "交通", "谈话", "爵士", "古典", "体育", "综合"};
@@ -71,6 +71,7 @@ public final class MainActivity extends Activity {
                 public void onServiceConnected(ComponentName component, IBinder binder) {
                     if (!(binder instanceof RadioService.LocalBinder local) || closed) return;
                     service = local.get();
+                    service.refreshMetadata();
                     if (service.station != null && !pendingPlay) selected = service.station;
                     service.observer = MainActivity.this::updatePlayer;
                     if (pendingPlay) play(selected, 0);
@@ -85,8 +86,33 @@ public final class MainActivity extends Activity {
             };
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Language.wrap(base));
+    }
+
+    private void languageDialog() {
+        String mode = Language.mode(this);
+        String[] choices = {getString(R.string.system), "简体中文", "English"};
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.language)
+                .setSingleChoiceItems(choices, Arrays.asList(Language.MODES).indexOf(mode),
+                        (dialog, index) -> {
+                            dialog.dismiss();
+                            String next = Language.MODES[index];
+                            if (!mode.equals(next)) {
+                                Language.set(this, next);
+                                recreate();
+                            }
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        tabs = new String[] {getString(R.string.discover), getString(R.string.favorites),
+                getString(R.string.recent), getString(R.string.custom)};
         library = new Library(this);
         updates = new CatalogUpdates(getApplicationContext());
         catalog = new Catalog(this);
@@ -148,7 +174,7 @@ public final class MainActivity extends Activity {
                                     refresh();
                                     if (updating) {
                                         checking = false;
-                                        toast("电台列表已更新，共 " + fresh.count + " 个电台");
+                                        toast(getResources().getQuantityString(R.plurals.catalog_updated, fresh.count, fresh.count));
                                     } else checkCatalog(false);
                                 });
                     } catch (Exception e) {
@@ -158,14 +184,14 @@ public final class MainActivity extends Activity {
                                     if (closed) return;
                                     if (updating) {
                                         checking = false;
-                                        toast("新列表暂时无法打开，已保留当前列表");
+                                        toast(getString(R.string.catalog_kept));
                                         return;
                                     }
-                                    empty.setText("电台目录加载失败，请检查剩余空间后点此重试");
+                                    empty.setText(getString(R.string.catalog_retry));
                                     empty.setOnClickListener(
                                             v -> {
                                                 empty.setOnClickListener(null);
-                                                empty.setText("正在准备电台…");
+                                                empty.setText(getString(R.string.loading));
                                                 openCatalog();
                                             });
                                 });
@@ -321,7 +347,7 @@ public final class MainActivity extends Activity {
         buildFilters();
         LinearLayout head = line(false);
         head.setPadding(dp(21), 0, dp(14), 0);
-        heading = label("发现电台", 19, INK, true);
+        heading = label(getString(R.string.discover_title), 19, INK, true);
         add(head, heading, WRAP_CONTENT, MATCH_PARENT);
         space(head, 9);
         count = label("", 12, MUTED, false);
@@ -330,7 +356,7 @@ public final class MainActivity extends Activity {
         actionIcon = new Icon(this, SHUFFLE, ACCENT, 16);
         add(right, actionIcon, 21, MATCH_PARENT);
         space(right, 3);
-        actionText = label("随机听", 13, ACCENT, true);
+        actionText = label(getString(R.string.shuffle), 13, ACCENT, true);
         add(right, actionText, WRAP_CONTENT, MATCH_PARENT);
         right.setPadding(dp(5), 0, dp(6), 0);
         action = right;
@@ -399,36 +425,36 @@ public final class MainActivity extends Activity {
     private void buildHeader() {
         toolbar = line(false);
         toolbar.setPadding(dp(19), 0, dp(8), 0);
-        Icon brand = button(BRAND, INK, 28, "关于波间", this::about);
+        Icon brand = button(BRAND, INK, 28, getString(R.string.about), this::about);
         add(toolbar, brand, 32, MATCH_PARENT);
         space(toolbar, 8);
-        TextView logo = label("波间", 23, INK, true);
-        touch(logo, "关于波间", this::about);
+        TextView logo = label(getString(R.string.app_name), 23, INK, true);
+        touch(logo, getString(R.string.about), this::about);
         add(toolbar, logo, WRAP_CONTENT, MATCH_PARENT);
         space(toolbar, 9);
-        TextView english = label("AIR DIAL", 10, 0xff4f706d, true);
+        TextView english = label(getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh") ? "AIR DIAL" : "", 10, 0xff4f706d, true);
         english.setLetterSpacing(.15f);
         flex(toolbar, english);
-        add(toolbar, button(SEARCH, INK, 23, "搜索电台", () -> showSearch(true)), 46, 46);
+        add(toolbar, button(SEARCH, INK, 23, getString(R.string.search), () -> showSearch(true)), 46, 46);
         FrameLayout timerContainer = new FrameLayout(this);
         timerIcon = new Icon(this, TIMER, INK, 23);
         timerContainer.addView(timerIcon);
         timerLabel = label("", 10, ACCENT, true);
         timerLabel.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         timerContainer.addView(timerLabel);
-        touch(timerContainer, "睡眠定时", this::timerDialog);
+        touch(timerContainer, getString(R.string.sleep), this::timerDialog);
         add(toolbar, timerContainer, 46, 54);
-        add(toolbar, button(PLUS, INK, 24, "添加电台", this::addMenu), 46, 46);
+        add(toolbar, button(PLUS, INK, 24, getString(R.string.add_station), this::addMenu), 46, 46);
         add(root, toolbar, MATCH_PARENT, compact ? 50 : 64);
 
         searchBar = line(false);
         searchBar.setPadding(dp(4), 0, dp(10), 0);
-        add(searchBar, button(BACK, INK, 24, "退出搜索", () -> showSearch(false)), 45, 48);
+        add(searchBar, button(BACK, INK, 24, getString(R.string.exit_search), () -> showSearch(false)), 45, 48);
         search = new EditText(this);
         search.setTextSize(16);
         search.setTextColor(INK);
         search.setHintTextColor(MUTED);
-        search.setHint("搜索台名、地区、类型");
+        search.setHint(getString(R.string.search_hint));
         search.setSingleLine(true);
         search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -453,7 +479,7 @@ public final class MainActivity extends Activity {
                     }
                 });
         searchBar.addView(search, lp(0, 43, 1));
-        add(searchBar, button(CLOSE, MUTED, 20, "清空搜索", () -> search.setText("")), 44, 46);
+        add(searchBar, button(CLOSE, MUTED, 20, getString(R.string.clear_search), () -> search.setText("")), 44, 46);
         add(root, searchBar, MATCH_PARENT, 60);
         searchBar.setVisibility(View.GONE);
     }
@@ -468,10 +494,10 @@ public final class MainActivity extends Activity {
         dot.setBackground(shape(ORANGE, 5));
         add(top, dot, 7, 7);
         space(top, 7);
-        status = label("待播放", 12, CREAM, true);
+        status = label(getString(R.string.ready), 12, CREAM, true);
         flex(top, status);
         add(heroContent, top, MATCH_PARENT, 22);
-        title = label("波间", 26, CREAM, true);
+        title = label(getString(R.string.app_name), 26, CREAM, true);
         title.setAutoSizeTextTypeUniformWithConfiguration(
                 16, 26, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         add(heroContent, title, MATCH_PARENT, 42);
@@ -479,20 +505,20 @@ public final class MainActivity extends Activity {
         subtitle = label("", 13, 0xffd0e1d8, false);
         subtitle.setPadding(0, 0, dp(43), 0);
         add(heroContent, subtitle, MATCH_PARENT, 24);
-        touch(title, "电台详情", () -> details(selected));
+        touch(title, getString(R.string.details), () -> details(selected));
         heroContent.addView(new Space(this), lp(1, 0, 1));
         LinearLayout controls = line(false);
-        add(controls, button(PREV, CREAM, 22, "上一台", () -> step(-1)), 39, 48);
+        add(controls, button(PREV, CREAM, 22, getString(R.string.previous), () -> step(-1)), 39, 48);
         space(controls, 10);
-        toggle = button(PLAY, INK, 26, "播放", this::togglePlay);
+        toggle = button(PLAY, INK, 26, getString(R.string.play), this::togglePlay);
         toggle.setBackground(shape(ORANGE, 30));
         add(controls, toggle, 56, 56);
         space(controls, 10);
-        add(controls, button(NEXT, CREAM, 22, "下一台", () -> step(1)), 39, 48);
+        add(controls, button(NEXT, CREAM, 22, getString(R.string.next), () -> step(1)), 39, 48);
         flex(controls, new Space(this));
-        heart = button(LIKE, CREAM, 23, "收藏电台", () -> like(selected));
+        heart = button(LIKE, CREAM, 23, getString(R.string.favorite), () -> like(selected));
         add(controls, heart, 45, 48);
-        add(controls, button(MORE, CREAM, 21, "电台详情和切换线路", () -> details(selected)), 42, 48);
+        add(controls, button(MORE, CREAM, 21, getString(R.string.stream_details), () -> details(selected)), 42, 48);
         add(heroContent, controls, MATCH_PARENT, 58);
         hero.addView(heroContent);
         LinearLayout.LayoutParams card = lp(MATCH_PARENT, 185, 0);
@@ -505,9 +531,9 @@ public final class MainActivity extends Activity {
         compactTitle = label("", 15, CREAM, true);
         flex(compactBar, compactTitle);
         touch(compactTitle, null, () -> details(selected));
-        compactToggle = button(PLAY, ORANGE, 21, "播放", this::togglePlay);
+        compactToggle = button(PLAY, ORANGE, 21, getString(R.string.play), this::togglePlay);
         add(compactBar, compactToggle, 48, 48);
-        add(compactBar, button(NEXT, CREAM, 19, "下一台", () -> step(1)), 42, 48);
+        add(compactBar, button(NEXT, CREAM, 19, getString(R.string.next), () -> step(1)), 42, 48);
         LinearLayout.LayoutParams mini = lp(MATCH_PARENT, 52, 0);
         mini.setMargins(dp(15), 0, dp(15), dp(2));
         root.addView(compactBar, mini);
@@ -523,7 +549,7 @@ public final class MainActivity extends Activity {
         LinearLayout picker = line(false);
         picker.setBackground(shape(0xffe8ebe4, 19));
         space(picker, 12);
-        regionTitle = label("全球", 13, INK, true);
+        regionTitle = label(getString(R.string.world), 13, INK, true);
         regionTitle.setMaxWidth(dp(115));
         add(picker, regionTitle, WRAP_CONTENT, 35);
         space(picker, 4);
@@ -533,7 +559,7 @@ public final class MainActivity extends Activity {
         add(row, picker, WRAP_CONTENT, 35);
         for (String s : genres) {
             space(row, 8);
-            TextView chip = label(s, 13, INK, false);
+            TextView chip = label(Language.display(this, s), 13, INK, false);
             chip.setGravity(Gravity.CENTER);
             chip.setPadding(dp(15), 0, dp(15), 0);
             touch(
@@ -591,7 +617,7 @@ public final class MainActivity extends Activity {
         }
         filters.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
         regionTitle.setText(
-                !province.isEmpty() ? province : region.isEmpty() ? "全球" : Station.country(region));
+                !province.isEmpty() ? Language.display(this, province) : region.isEmpty() ? getString(R.string.world) : Language.country(this, region));
         for (int i = 0; i < chips.size(); i++) {
             boolean on = i == 0 ? genre.isEmpty() : genre.equals(genres[i]);
             TextView t = chips.get(i);
@@ -599,12 +625,12 @@ public final class MainActivity extends Activity {
             t.setTextColor(on ? CREAM : INK);
             t.setBackground(shape(on ? INK : 0xffebece6, 20));
         }
-        heading.setText(searching ? "搜索结果" : new String[] {"发现电台", "我的收藏", "最近收听", "自建电台"}[tab]);
+        heading.setText(searching ? getString(R.string.search_results) : new String[] {getString(R.string.discover_title), getString(R.string.favorites_title), getString(R.string.recent_title), getString(R.string.custom_title)}[tab]);
         count.setText("");
         actionIcon.set(new Glyph[] {SHUFFLE, SHUFFLE, CLOSE, PLUS}[tab], ACCENT);
-        actionText.setText(new String[] {"随机听", "随机听", "清空", "添加"}[tab]);
+        actionText.setText(new String[] {getString(R.string.shuffle), getString(R.string.shuffle), getString(R.string.clear), getString(R.string.add)}[tab]);
         action.setVisibility(searching && tab == 2 ? View.GONE : View.VISIBLE);
-        empty.setText("正在准备电台…");
+        empty.setText(getString(R.string.loading));
         if (tab == 0) {
             if (ready) {
                 if (genre.isEmpty() && query.isEmpty()) {
@@ -625,10 +651,10 @@ public final class MainActivity extends Activity {
             count.setText(String.valueOf(rows.size()));
             empty.setText(
                     !query.isEmpty()
-                            ? "没有找到相关电台"
+                            ? getString(R.string.no_hits)
                             : tab == 1
-                                    ? "轻点电台旁的爱心，就能在这里找到它"
-                                    : tab == 2 ? "听过的电台会出现在这里" : "点右上角的加号，添加直播地址或导入 M3U 列表");
+                                    ? getString(R.string.empty_favorites)
+                                    : tab == 2 ? getString(R.string.empty_recent) : getString(R.string.empty_custom));
         }
         updatePlayer();
         list.setSelection(0);
@@ -649,14 +675,14 @@ public final class MainActivity extends Activity {
                                     loading = false;
                                     if (random) {
                                         if (!result.isEmpty()) play(result.get(0), 0);
-                                        else toast("当前筛选没有可播放的电台");
+                                        else toast(getString(R.string.no_streams));
                                         return;
                                     }
                                     hasMore = result.size() > Catalog.PAGE;
                                     rows.addAll(
                                             result.subList(
                                                     0, Math.min(result.size(), Catalog.PAGE)));
-                                    empty.setText("没有匹配的电台，试试其他关键词或地区");
+                                    empty.setText(getString(R.string.no_matches));
                                     adapter.notifyDataSetChanged();
                                 });
                     } catch (Exception e) {
@@ -665,8 +691,8 @@ public final class MainActivity extends Activity {
                                     if (closed || token != generation) return;
                                     loading = false;
                                     hasMore = false;
-                                    empty.setText("无法读取目录，请重新选择分类");
-                                    toast("目录加载失败");
+                                    empty.setText(getString(R.string.catalog_error));
+                                    toast(getString(R.string.load_error));
                                 });
                     }
                 });
@@ -677,11 +703,11 @@ public final class MainActivity extends Activity {
         else if (tab == 2) {
             if (library.recent.isEmpty()) return;
             new AlertDialog.Builder(this)
-                    .setTitle("清空收听记录？")
-                    .setMessage("收藏与自建电台会保留。")
-                    .setNegativeButton("取消", null)
+                    .setTitle(getString(R.string.clear_history))
+                    .setMessage(getString(R.string.keep_favorites))
+                    .setNegativeButton(getString(R.string.cancel), null)
                     .setPositiveButton(
-                            "清空",
+                            getString(R.string.clear),
                             (d, w) -> {
                                 library.clearRecent();
                                 refresh();
@@ -690,7 +716,7 @@ public final class MainActivity extends Activity {
         } else if (tab == 0) {
             if (ready && !loading) loadPage(true);
         } else if (!rows.isEmpty()) play(rows.get(new Random().nextInt(rows.size())), 0);
-        else toast("先收藏一些喜欢的电台");
+        else toast(getString(R.string.first_favorite));
     }
 
     private void updatePlayer() {
@@ -708,7 +734,7 @@ public final class MainActivity extends Activity {
                 name = name.substring(split + 1);
             }
             title.setText(name);
-            title.setContentDescription(selected.name + "，查看详情");
+            title.setContentDescription(getString(R.string.details_label, selected.name));
             compactTitle.setText(
                     has && service.error != null
                             ? getString(R.string.failed_station, selected.name)
@@ -716,23 +742,23 @@ public final class MainActivity extends Activity {
             status.setText(
                     getString(
                             R.string.stream_status,
-                            has ? service.status() : "待播放",
-                            selected.quality(which)
+                            has ? getString(service.status()) : getString(R.string.ready),
+                            Language.display(this, selected.quality(which))
                                     + (selected.sources.length() > 1
-                                            ? "  ·  " + (which == 0 ? "主线路" : "备用 " + which)
+                                            ? "  ·  " + (which == 0 ? getString(R.string.primary) : getString(R.string.backup, which))
                                             : "")));
             dot.setBackground(shape(has && service.playing() ? 0xff7be2ad : ORANGE, 5));
             subtitle.setText(
                     has && service.error != null
-                            ? service.error
-                            : prefix + selected.region() + "  ·  " + selected.genre);
+                            ? getString(service.error)
+                            : prefix + Language.region(this, selected) + "  ·  " + Language.display(this, selected.genre));
             toggle.set(on ? PAUSE : PLAY, INK);
             compactToggle.set(on ? PAUSE : PLAY, ORANGE);
-            toggle.setContentDescription(on ? "暂停" : "播放");
-            compactToggle.setContentDescription(on ? "暂停" : "播放");
+            toggle.setContentDescription(on ? getString(R.string.pause) : getString(R.string.play));
+            compactToggle.setContentDescription(on ? getString(R.string.pause) : getString(R.string.play));
             boolean star = library.liked(selected);
             heart.set(star ? STARRED : LIKE, star ? ORANGE : CREAM);
-            heart.setContentDescription(star ? "取消收藏" : "收藏电台");
+            heart.setContentDescription(star ? getString(R.string.unfavorite) : getString(R.string.favorite));
         }
         updateTimer();
         adapter.notifyDataSetChanged();
@@ -743,7 +769,7 @@ public final class MainActivity extends Activity {
         selected = station;
         if (service == null) {
             pendingPlay = true;
-            if (!bound) toast("播放服务未连接，请重新打开应用");
+            if (!bound) toast(getString(R.string.service_error));
             return;
         }
         pendingPlay = false;
@@ -766,7 +792,7 @@ public final class MainActivity extends Activity {
     private void step(int direction) {
         List<Station> queue = rows;
         if (queue.isEmpty()) {
-            toast("当前列表为空");
+            toast(getString(R.string.empty));
             return;
         }
         int index = -1;
@@ -802,23 +828,23 @@ public final class MainActivity extends Activity {
     private void updateTimer() {
         long remaining = service == null ? 0 : service.deadline - SystemClock.elapsedRealtime();
         timerIcon.set(TIMER, remaining > 0 ? ACCENT : INK);
-        String text = remaining > 0 ? (remaining + 59999) / 60000 + " 分钟" : "";
+        String text = remaining > 0 ? getString(R.string.minutes, (remaining + 59999) / 60000) : "";
         if (!text.contentEquals(timerLabel.getText())) timerLabel.setText(text);
     }
 
     private void timerDialog() {
         if (service == null) return;
         int[] minutes = {15, 30, 45, 60, 90, 120, 0};
-        String[] labels = {"15 分钟", "30 分钟", "45 分钟", "1 小时", "1 小时 30 分钟", "2 小时", "关闭定时"};
+        String[] labels = getResources().getStringArray(R.array.timer_choices);
         long remaining = Math.max(0, service.deadline - SystemClock.elapsedRealtime());
-        String info = remaining == 0 ? "睡眠定时" : "睡眠定时 · 剩余 " + (remaining + 59999) / 60000 + " 分钟";
+        String info = remaining == 0 ? getString(R.string.sleep) : getString(R.string.remaining, (remaining + 59999) / 60000);
         new AlertDialog.Builder(this)
                 .setTitle(info)
                 .setItems(
                         labels,
                         (d, i) -> {
                             if (service != null) service.timer(minutes[i]);
-                            toast(i == 6 ? "已关闭定时" : "将在 " + labels[i] + "后停止播放");
+                            toast(i == 6 ? getString(R.string.timer_off) : getString(R.string.timer_set, labels[i]));
                         })
                 .show();
     }
@@ -834,11 +860,11 @@ public final class MainActivity extends Activity {
                         k -> pinned.contains(k) ? pinned.indexOf(k) : pinned.size()));
         codes.add(0, "");
         List<String> texts = new ArrayList<>();
-        texts.add("全球    " + catalog.count);
+        texts.add(getString(R.string.world) + "    " + catalog.count);
         for (int i = 1; i < codes.size(); i++) {
             String key = codes.get(i);
             texts.add(
-                    Station.country(key)
+                    Language.country(this, key)
                             + "   "
                             + key
                             + "   ·   "
@@ -846,7 +872,7 @@ public final class MainActivity extends Activity {
                             + ("CN".equals(key) ? "    ›" : ""));
         }
         new AlertDialog.Builder(this)
-                .setTitle("国家和地区")
+                .setTitle(getString(R.string.countries))
                 .setItems(
                         texts.toArray(new String[0]),
                         (d, i) -> {
@@ -865,11 +891,11 @@ public final class MainActivity extends Activity {
         ArrayList<String> areas = new ArrayList<>(catalog.provinces.keySet());
         areas.add(0, "");
         String[] choices = new String[areas.size()];
-        choices[0] = "全部中国电台";
+        choices[0] = getString(R.string.all_china);
         for (int i = 1; i < areas.size(); i++)
-            choices[i] = areas.get(i) + "   ·   " + catalog.provinces.get(areas.get(i));
+            choices[i] = Language.display(this, areas.get(i)) + "   ·   " + catalog.provinces.get(areas.get(i));
         new AlertDialog.Builder(this)
-                .setTitle("中国 · 选择地区")
+                .setTitle(getString(R.string.select_area))
                 .setItems(
                         choices,
                         (d, i) -> {
@@ -892,15 +918,15 @@ public final class MainActivity extends Activity {
             Uri u = Uri.parse(station.url(i));
             options.add(
                     (current && i == service.source ? "●  " : "")
-                            + (i == 0 ? "主线路" : "备用线路 " + i)
+                            + (i == 0 ? getString(R.string.primary) : getString(R.string.backup_full, i))
                             + "  ·  "
-                            + station.quality(i)
+                            + Language.display(this, station.quality(i))
                             + "\n"
                             + u.getHost()
-                            + ("http".equalsIgnoreCase(u.getScheme()) ? "（非加密）" : ""));
+                            + ("http".equalsIgnoreCase(u.getScheme()) ? getString(R.string.insecure) : ""));
         }
-        options.add(library.liked(station) ? "取消收藏" : "加入收藏");
-        if (station.code.isEmpty()) options.add("删除自建电台");
+        options.add(library.liked(station) ? getString(R.string.unfavorite) : getString(R.string.save_favorite));
+        if (station.code.isEmpty()) options.add(getString(R.string.remove_custom));
         new AlertDialog.Builder(this)
                 .setTitle(station.name)
                 .setItems(
@@ -910,11 +936,11 @@ public final class MainActivity extends Activity {
                             else if (i == n) like(station);
                             else
                                 new AlertDialog.Builder(this)
-                                        .setTitle("删除这座电台？")
-                                        .setMessage("同时移除该台的收藏和收听记录。")
-                                        .setNegativeButton("取消", null)
+                                        .setTitle(getString(R.string.remove_confirm))
+                                        .setMessage(getString(R.string.remove_info))
+                                        .setNegativeButton(getString(R.string.cancel), null)
                                         .setPositiveButton(
-                                                "删除",
+                                                getString(R.string.remove),
                                                 (dialog, b) -> {
                                                     if (selected != null
                                                             && station.id().equals(selected.id())
@@ -927,15 +953,15 @@ public final class MainActivity extends Activity {
                                                 })
                                         .show();
                         })
-                .setNegativeButton("返回", null)
+                .setNegativeButton(getString(R.string.back), null)
                 .show();
     }
 
     private void addMenu() {
         new AlertDialog.Builder(this)
-                .setTitle("电台管理")
+                .setTitle(getString(R.string.manage))
                 .setItems(
-                        new String[] {"输入直播地址", "从文件导入 M3U / M3U8 列表", "电台列表更新", "关于波间与电台来源"},
+                        new String[] {getString(R.string.manual), getString(R.string.import_list), getString(R.string.updates), getString(R.string.attribution), getString(R.string.language)},
                         (d, i) -> {
                             if (i == 0) manual();
                             if (i == 1) {
@@ -946,11 +972,12 @@ public final class MainActivity extends Activity {
                                 try {
                                     startActivityForResult(intent, OPEN_LIST);
                                 } catch (ActivityNotFoundException e) {
-                                    toast("没有可用的文件管理器");
+                                    toast(getString(R.string.no_files));
                                 }
                             }
                             if (i == 2) updateDialog();
                             if (i == 3) about();
+                            if (i == 4) languageDialog();
                         })
                 .show();
     }
@@ -959,19 +986,19 @@ public final class MainActivity extends Activity {
         LinearLayout form = line(true);
         form.setPadding(dp(22), dp(12), dp(22), 0);
         EditText name = new EditText(this), url = new EditText(this);
-        name.setHint("电台名称（可选）");
+        name.setHint(getString(R.string.optional_name));
         name.setSingleLine(true);
         url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        url.setHint("https://…  直播流地址");
+        url.setHint(getString(R.string.stream_hint));
         url.setSingleLine(true);
         add(form, name, MATCH_PARENT, 55);
         add(form, url, MATCH_PARENT, 55);
         AlertDialog dialog =
                 new AlertDialog.Builder(this)
-                        .setTitle("添加电台")
+                        .setTitle(getString(R.string.add_station))
                         .setView(form)
-                        .setNegativeButton("取消", null)
-                        .setPositiveButton("保存", null)
+                        .setNegativeButton(getString(R.string.cancel), null)
+                        .setPositiveButton(getString(R.string.save), null)
                         .show();
         dialog.getButton(DialogInterface.BUTTON_POSITIVE)
                 .setOnClickListener(
@@ -980,7 +1007,7 @@ public final class MainActivity extends Activity {
                                     Station.custom(
                                             name.getText().toString(), url.getText().toString());
                             if (item == null) {
-                                url.setError("请输入有效的 HTTP 或 HTTPS 音频地址");
+                                url.setError(getString(R.string.invalid_url));
                                 return;
                             }
                             library.add(Collections.singletonList(item));
@@ -996,7 +1023,7 @@ public final class MainActivity extends Activity {
             return;
         Uri uri = data.getData();
         if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
-            toast("请选择本地文件");
+            toast(getString(R.string.local_file));
             return;
         }
         io.execute(
@@ -1007,7 +1034,7 @@ public final class MainActivity extends Activity {
                         byte[] block = new byte[8192];
                         int n;
                         while ((n = in.read(block)) != -1) {
-                            if (bytes.size() + n > 1024 * 1024) throw new IOException("列表超过 1 MB");
+                            if (bytes.size() + n > 1024 * 1024) throw new Library.PlaylistError(R.string.too_large);
                             bytes.write(block, 0, n);
                         }
                         List<Station> items =
@@ -1020,40 +1047,40 @@ public final class MainActivity extends Activity {
                                 () -> {
                                     if (closed || isFinishing()) return;
                                     if (items.isEmpty()) {
-                                        toast("没有找到有效的网络直播地址");
+                                        toast(getString(R.string.no_urls));
                                         return;
                                     }
                                     new AlertDialog.Builder(this)
-                                            .setTitle("导入 " + items.size() + " 个电台？")
-                                            .setMessage("请确认列表来源可信。相同地址会合并，导入后不会自动播放。")
+                                            .setTitle(getString(R.string.import_title, items.size()))
+                                            .setMessage(getString(R.string.import_message))
                                             .setPositiveButton(
-                                                    "导入",
+                                                    getString(R.string.do_import),
                                                     (d, b) -> {
                                                         library.add(items);
                                                         switchTab(3);
                                                     })
-                                            .setNegativeButton("取消", null)
+                                            .setNegativeButton(getString(R.string.cancel), null)
                                             .show();
                                 });
                     } catch (Exception e) {
                         main.post(
                                 () ->
                                         toast(
-                                                e instanceof IOException && e.getMessage() != null
-                                                        ? e.getMessage()
-                                                        : "文件读取失败"));
+                                                e instanceof Library.PlaylistError failure
+                                                        ? getString(failure.messageId)
+                                                        : getString(R.string.file_failed)));
                     }
                 });
     }
 
     private void checkCatalog(boolean manual) {
         if (checking || !ready) {
-            if (manual) toast(checking ? "正在检查更新…" : "电台列表正在加载");
+            if (manual) toast(checking ? getString(R.string.checking) : getString(R.string.catalog_loading));
             return;
         }
         if (!manual && !updates.due(System.currentTimeMillis())) return;
         checking = true;
-        if (manual) toast("正在检查电台列表…");
+        if (manual) toast(getString(R.string.checking_stations));
         network.execute(() -> {
             try {
                 boolean changed = updates.check(CatalogUpdates::download, manual);
@@ -1062,13 +1089,13 @@ public final class MainActivity extends Activity {
                     if (changed) openCatalog(true);
                     else {
                         checking = false;
-                        if (manual) toast("当前电台列表已是最新版本");
+                        if (manual) toast(getString(R.string.latest));
                     }
                 });
             } catch (Exception e) {
                 main.post(() -> {
                     checking = false;
-                    if (manual) toast("未能获取或验证更新，继续使用当前电台列表");
+                    if (manual) toast(getString(R.string.check_failed));
                 });
             }
         });
@@ -1076,46 +1103,39 @@ public final class MainActivity extends Activity {
 
     private void updateDialog() {
         long checked = updates.prefs.getLong("checked", 0);
-        String when = checked == 0 ? "尚未成功检查" :
+        String when = checked == 0 ? getString(R.string.never) :
                 java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,
-                        java.text.DateFormat.SHORT, Locale.CHINA).format(new Date(checked));
-        String source = updates.cached() == null ? "随应用安装" : "在线更新";
+                        java.text.DateFormat.SHORT, getResources().getConfiguration().getLocales().get(0)).format(new Date(checked));
+        String source = updates.cached() == null ? getString(R.string.bundled) : getString(R.string.downloaded);
         LinearLayout panel = line(true);
         panel.setPadding(dp(24), dp(14), dp(24), dp(4));
-        TextView summary = label("当前列表  ·  " + source + "  ·  " + catalog.count + " 个电台\n"
-                + "上次检查  ·  " + when + "\n\n"
-                + "打开应用时每天最多自动检查一次。有新版时会从 GitHub 下载约 6 MB，可能使用移动流量。"
-                + "更新不影响正在播放的节目。", 14, INK, false);
+        TextView summary = label(getResources().getQuantityString(R.plurals.update_summary, catalog.count, source, catalog.count, when), 14, INK, false);
         summary.setSingleLine(false);
         summary.setMaxLines(16);
         summary.setLineSpacing(dp(3), 1f);
         panel.addView(summary);
         CheckBox toggle = new CheckBox(this);
-        toggle.setText("自动更新电台列表");
+        toggle.setText(getString(R.string.auto_update));
         toggle.setChecked(updates.auto());
         toggle.setOnCheckedChangeListener((v, value) ->
                 updates.prefs.edit().putBoolean("auto", value).apply());
         panel.addView(toggle);
         new AlertDialog.Builder(this)
-                .setTitle("电台列表更新")
+                .setTitle(getString(R.string.updates))
                 .setView(panel)
-                .setNegativeButton("关闭", null)
-                .setPositiveButton("立即检查", (d, i) -> checkCatalog(true))
+                .setNegativeButton(getString(R.string.close), null)
+                .setPositiveButton(getString(R.string.check_now), (d, i) -> checkCatalog(true))
                 .show();
     }
 
     private void about() {
         new AlertDialog.Builder(this)
-                .setTitle("波间  /  AIR DIAL")
+                .setTitle(getString(R.string.about_title))
                 .setMessage(
-                        "免费网络收音机  ·  " + BuildConfig.VERSION_NAME + "\n\n"
-                                + "电台目录来自 Radio Browser 社区。条目可能失效、标注错误或存在地区限制。长按电台可以查看线路。\n\n"
-                                + "播放时设备会直接连接第三方电台，对方可获得 IP 地址。部分电台仅提供未加密的 HTTP"
-                                + " 连接。收藏、历史和自建电台仅保存在本机。\n\n"
-                                + "更新列表时会连接 GitHub，无需登录。可在「电台列表更新」中关闭自动更新。\n\n"
-                                + "请遵守所在地法规和电台使用条款。目录数据不包含节目授权。")
-                .setNeutralButton("电台列表更新", (d, i) -> updateDialog())
-                .setPositiveButton("知道了", null)
+                        getString(R.string.about_text, BuildConfig.VERSION_NAME))
+                .setNegativeButton(R.string.language_short, (d, i) -> languageDialog())
+                .setNeutralButton(getString(R.string.updates), (d, i) -> updateDialog())
+                .setPositiveButton(getString(R.string.ok), null)
                 .show();
     }
 
@@ -1144,7 +1164,7 @@ public final class MainActivity extends Activity {
             add(text, meta, MATCH_PARENT, 21);
             flex(this, text);
             add(this, wave, 30, 40);
-            touch(likeIcon, "收藏电台", () -> like(station));
+            touch(likeIcon, getString(R.string.favorite), () -> like(station));
             likeIcon.setFocusable(false);
             add(this, likeIcon, 48, 48);
         }
@@ -1155,8 +1175,8 @@ public final class MainActivity extends Activity {
             name.setText(s.name);
             name.setTextColor(on ? ACCENT : INK);
             String detail = s.sources.length() > 1
-                    ? getString(R.string.route_count, s.sources.length()) : s.format(0);
-            meta.setText(getString(R.string.station_meta, s.region(), s.genre, detail));
+                    ? getResources().getQuantityString(R.plurals.route_count, s.sources.length(), s.sources.length()) : s.format(0);
+            meta.setText(getString(R.string.station_meta, Language.region(MainActivity.this, s), Language.display(MainActivity.this, s.genre), Language.display(MainActivity.this, detail)));
             cover.seed = s.name.hashCode() & Integer.MAX_VALUE;
             if (s.name.equals("CNR-3 音乐之声")) cover.seed = 0;
             if (s.name.equals("北京交通广播")) cover.seed = 25;
@@ -1167,7 +1187,7 @@ public final class MainActivity extends Activity {
             wave.setVisibility(on && service != null && service.playing() ? VISIBLE : GONE);
             boolean liked = library.liked(s);
             likeIcon.set(liked ? STARRED : LIKE, liked ? ACCENT : 0xff8a9a96);
-            likeIcon.setContentDescription((liked ? "取消收藏" : "收藏") + s.name);
+            likeIcon.setContentDescription(getString(liked ? R.string.unlike_name : R.string.like_name, s.name));
         }
     }
 
