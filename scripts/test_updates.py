@@ -1,0 +1,88 @@
+"""Offline tests for the weekly update policy and release metadata."""
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+import catalog_release
+import update_catalog as updates
+from public_streams import public_url
+
+def fixture():
+    db=sqlite3.connect(':memory:')
+    db.executescript("""
+        create table stations(name text,code text,area text,genre text,keywords text,sources text);
+        create table cn_renames(old_name text,current_name text);
+        create table world_renames(old_code text,old_name text,current_code text,current_name text);
+        pragma user_version=3;
+    """)
+    for i in range(80):
+        code='CN' if i<20 else 'GB'
+        db.execute('insert into stations values(?,?,?,?,?,?)',
+                   (f'Radio {i}',code,'','音乐',f'radio {i}',json.dumps([[addr(i),'AAC',128]])))
+    db.commit()
+    return db
+
+def addr(i):return f'https://stream.example/live/{i}'
+
+def results(db,failed=(),status='timeout'):
+    log={}
+    for i,row in updates.rows(db).items():
+        for a,*_ in row[5]:
+            log[a]=[dict(id=i,area=row[1],name=row[0],url=a,status=status if a in failed else 'ok',
+                         codec='aac',attempt=n) for n in range(1,3 if a in failed else 2)]
+    return log
+
+def new(name,i):
+    return dict(name=name,countrycode='GB',url=addr(i),lastcheckok=1,codec='AAC',bitrate=128)
+
+class Updates(unittest.TestCase):
+    def test_add_and_group_only_verified(self):
+        old,db=fixture(),fixture()
+        updates.merge(db,[new('Radio 51 (AAC)',100),new('Fresh',101),new('Dead',102)])
+        stats=updates.select(db,old,results(db,{addr(102)}),1)
+        self.assertEqual(2,stats['added'])
+        stations=updates.rows(db)
+        self.assertEqual(len(stations),81)
+        self.assertEqual([a[0] for a in stations[52][5]],[addr(51),addr(100)])
+
+    def test_multiple_checks_same_day_do_not_retire(self):
+        old,db=fixture(),fixture()
+        for day,n in [(1,0),(1,0),(8,1)]:
+            stats=updates.select(db,old,results(db,{addr(2)}),day)
+            self.assertEqual(stats['removed'],n)
+        self.assertEqual(len(updates.rows(db)),79)
+
+    def test_recovery_resets_failure_counter(self):
+        old,db=fixture(),fixture()
+        for day,failed in [(1,{addr(3)}),(8,set()),(15,{addr(3)})]:
+            self.assertEqual(updates.select(db,old,results(db,failed),day)['removed'],0)
+
+    def test_region_is_protected(self):
+        old,db=fixture(),fixture()
+        for day in (1,8):
+            status=updates.select(db,old,results(db,{addr(i) for i in range(20)}),day)
+            self.assertEqual(['CN'],status['protected_regions'])
+            self.assertEqual(0,status['removed'])
+
+    def test_incomplete_or_failed_sweep(self):
+        db,old=fixture(),fixture()
+        log=results(db)
+        del log[addr(4)]
+        with self.assertRaises(ValueError):updates.select(db,old,log,1)
+        with self.assertRaises(ValueError):updates.select(db,old,results(db,{addr(i) for i in range(40)}),1)
+
+    def test_release_integrity(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'snapshot'
+            path.write_bytes(b'test')
+            m=dict(bytes=4,sha256=updates.sha(b'test'))
+            catalog_release.verify(path,m)
+            path.write_bytes(b'fail')
+            with self.assertRaises(ValueError):catalog_release.verify(path,m)
+
+    def test_clean_public_urls(self):
+        self.assertEqual(addr(1)+'?id=92',public_url(addr(1)+'?id=92&playSessionID=test&txSecret=x#test'))
+        self.assertIsNone(public_url('http://127.0.0.1/a'))
+
+if __name__=='__main__':unittest.main()
