@@ -1,0 +1,360 @@
+package org.airdial.radio;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.*;
+import android.graphics.*;
+import android.os.Looper;
+import android.view.*;
+import android.widget.*;
+
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.*;
+
+import java.io.*;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "zh-rCN-w393dp-h852dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+public class RadioTest {
+    private Context app;
+
+    @Before
+    public void setup() {
+        app = RuntimeEnvironment.getApplication();
+        app.getSharedPreferences("radio", 0).edit().clear().commit();
+        new CatalogUpdates(app).prefs.edit().clear().putBoolean("auto", false).commit();
+    }
+
+    @Test
+    public void automaticRefreshIsOptionalAndSameDigestSkipsPack() throws Exception {
+        CatalogUpdates update = new CatalogUpdates(app);
+        long now = System.currentTimeMillis();
+        assertFalse(update.due(now));
+        update.prefs.edit().putBoolean("auto",true).commit();
+        assertTrue(update.due(now));
+        String json = new org.json.JSONObject().put("revision", 10).put("schema", 3)
+                .put("sha256", BuildConfig.CATALOG_SHA).put("bytes", 5732451)
+                .put("stations",55448).put("streams",62047).toString();
+        AtomicInteger requests = new AtomicInteger();
+        CatalogUpdates.Fetch source = name -> {
+            requests.incrementAndGet();
+            assertEquals("manifest.json",name);
+            return new ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        };
+        assertFalse(update.check(source,false));
+        assertFalse(update.check(source,false));
+        assertEquals(1,requests.get());
+        assertTrue(update.due(System.currentTimeMillis()+CatalogUpdates.DAY));
+        assertFalse(update.check(source,true));
+        assertEquals(2,requests.get());
+    }
+
+    @Test
+    public void downloadIsAtomicAndPersistsAcrossReopen() throws Exception {
+        CatalogUpdates update = new CatalogUpdates(app);
+        byte[] packed;
+        try (InputStream stream = app.getAssets().open("stations.pack")) {
+            packed = stream.readAllBytes();
+        }
+        // Change the gzip timestamp only, simulating a new artifact with a valid database.
+        packed[4] ^= 1;
+        StringBuilder hex = new StringBuilder();
+        for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(packed))
+            hex.append(String.format(Locale.US,"%02x",b&255));
+        org.json.JSONObject manifest = new org.json.JSONObject().put("revision",100).put("schema",3)
+                .put("sha256",hex.toString()).put("bytes",packed.length)
+                .put("stations",55448).put("streams",62047);
+        CatalogUpdates.Fetch source = name -> new ByteArrayInputStream(name.equals("manifest.json")
+                ? manifest.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8) : packed);
+        assertTrue(update.check(source,true));
+        assertEquals(hex.toString(),new CatalogUpdates(app).digest());
+        assertTrue(update.cached().isFile());
+        try (Catalog reopened = new Catalog(app)) {
+            reopened.open(app);
+            assertEquals(55448,reopened.count);
+        }
+        manifest.put("revision",99).put("sha256",BuildConfig.CATALOG_SHA);
+        assertThrows(IOException.class, () -> update.check(source,true));
+        manifest.put("revision",101).put("sha256", "a".repeat(64));
+        assertThrows(IOException.class, () -> update.check(source,true));
+        assertThrows(IOException.class, () -> update.check(name -> {throw new IOException("offline");},true));
+        assertEquals(hex.toString(),update.digest());
+        assertTrue(update.cached().isFile());
+        manifest.put("bytes", 32*1024*1024);
+        assertThrows(IOException.class, () -> update.check(source,true));
+        assertEquals(hex.toString(),update.digest());
+        update.cached().delete();
+        try (Catalog recovery = new Catalog(app)) {
+            recovery.open(app);
+            assertEquals(BuildConfig.CATALOG_SHA,update.digest());
+            assertEquals(55448,recovery.count);
+        }
+        if ("1".equals(System.getenv("AIRDIAL_LIVE_CATALOG"))) {
+            // Opt-in public release check. Start from a different local digest to force the download.
+            update.prefs.edit().putString("active","b".repeat(64)).commit();
+            assertTrue(update.check(CatalogUpdates::download,true));
+            try (InputStream remote = CatalogUpdates.download("stations-" + update.digest() + ".pack")) {
+                byte[] bytes = remote.readAllBytes();
+                StringBuilder hash = new StringBuilder();
+                for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(bytes))
+                    hash.append(String.format(Locale.US,"%02x",b&255));
+                assertEquals(update.digest(),hash.toString());
+            }
+        }
+    }
+
+    @Test
+    public void snapshotSearchAndPaging() throws Exception {
+        try (Catalog catalog = new Catalog(app)) {
+            catalog.open(app);
+            assertTrue(catalog.count > 10000);
+            assertTrue(catalog.regions.size() > 100);
+            assertTrue(catalog.regions.get("CN") > 500);
+            assertFalse(catalog.page("CN", "", "音乐", "", 0).isEmpty());
+            assertFalse(catalog.page("", "", "", "英国 BBC", 0).isEmpty());
+            assertTrue(catalog.page("", "", "", "x' or 1=1 --", 0).isEmpty());
+            assertEquals(1, catalog.page("CN", "", "", "", -1).size());
+            List<Station> first = catalog.page("", "", "", "", 0);
+            List<Station> next = catalog.page("", "", "", "", Catalog.PAGE);
+            assertEquals(Catalog.PAGE + 1, first.size());
+            assertEquals(first.get(Catalog.PAGE).id(), next.get(0).id());
+        }
+    }
+
+    @Test
+    public void mergedStationsKeepSearchAliasesAndRefreshFavorites() throws Exception {
+        try (Catalog catalog = new Catalog(app)) {
+            catalog.open(app);
+            List<Station> hits = catalog.page("CN", "", "", "北京交通广播", 0);
+            assertEquals(1, hits.size());
+            Station now = hits.get(0);
+            assertTrue(now.sources.length() >= 2);
+            assertEquals(now.id(), catalog.page("CN", "", "", "Beijing Traffic", 0).get(0).id());
+            Station former = new Station("Beijing Traffic", "CN", "", "交通",
+                    Station.custom("", "https://example.org/old").sources);
+            Station personal = Station.custom("Beijing Traffic", "https://example.org/private");
+            Library lib = new Library(app);
+            lib.like(former);
+            lib.like(now);
+            lib.like(personal);
+            lib.played(former);
+            lib.refreshCatalog(catalog.replacements(lib.stars));
+            Library saved = new Library(app);
+            assertEquals(2, saved.stars.size());
+            assertTrue(saved.liked(now));
+            assertTrue(saved.liked(personal));
+            assertEquals(now.id(), saved.recent.get(0).id());
+            assertEquals(now.sources.length(), saved.recent.get(0).sources.length());
+            assertEquals(1, catalog.page("CN", "", "", "海口交通广播", 0).size());
+            assertEquals(1, catalog.page("CN", "", "", "海南交通广播", 0).size());
+            assertNotEquals(catalog.page("CN", "", "", "海口交通广播", 0).get(0).id(),
+                    catalog.page("CN", "", "", "海南交通广播", 0).get(0).id());
+        }
+    }
+
+    @Test
+    public void internationalAliasesKeepCountryAndCustomStationsSeparate() throws Exception {
+        try (Catalog catalog = new Catalog(app)) {
+            catalog.open(app);
+            String alias = "Jazz24 [AAC/64 kbit]";
+            List<Station> hits = catalog.page("US", "", "", alias, 0);
+            assertEquals(1, hits.size());
+            Station now = hits.get(0);
+            assertEquals("Jazz24", now.name);
+            assertTrue(now.sources.length() >= 2);
+            Set<String> links = new HashSet<>();
+            for (int i = 0; i < now.sources.length(); i++) assertTrue(links.add(now.url(i)));
+            Station former = new Station(alias, "US", "", "爵士",
+                    Station.custom("", "https://example.org/old-jazz").sources);
+            Station other = new Station(alias, "CA", "", "爵士",
+                    Station.custom("", "https://example.org/other-jazz").sources);
+            Station personal = Station.custom(alias, "https://example.org/custom-jazz");
+            Library lib = new Library(app);
+            for (Station station : Arrays.asList(former, other, personal, now)) {
+                lib.like(station);
+                lib.played(station);
+            }
+            lib.refreshCatalog(catalog.replacements(lib.stars));
+            Library saved = new Library(app);
+            assertEquals(3, saved.stars.size());
+            assertEquals(3, saved.recent.size());
+            assertTrue(saved.liked(now));
+            assertTrue(saved.liked(other));
+            assertTrue(saved.liked(personal));
+            assertFalse(saved.liked(former));
+            assertEquals(now.sources.length(), saved.recent.get(0).sources.length());
+        }
+    }
+
+    @Test
+    public void importedUrlsAndHls() throws Exception {
+        String data =
+                "\ufeff#EXTM3U\n"
+                    + "#EXTINF:-1,晨间\n"
+                    + "https://example.org/live.m3u8?t=123\n"
+                    + "file:///etc/hosts\n"
+                    + "http://example.org/a\n"
+                    + "http://example.org/a\n"
+                    + "ftp://radio.example\n";
+        List<Station> a = Library.parse(new StringReader(data));
+        assertEquals(2, a.size());
+        assertEquals("HLS", a.get(0).format(0));
+        assertEquals("晨间", a.get(0).name);
+        assertNull(Station.custom("", "https://user:pw@example.org/r"));
+        assertNull(Station.custom("", "content://radio/file"));
+        assertThrows(
+                IOException.class,
+                () -> Library.parse(new StringReader("#EXTM3U\n#EXT-X-VERSION:3\n")));
+    }
+
+    @Test
+    public void librarySurvivesRestartAndDeduplicates() {
+        Library store = new Library(app);
+        Station a = Station.custom("我的台", "https://example.org/a");
+        store.like(a);
+        store.played(a);
+        store.played(a);
+        store.add(Arrays.asList(a, a));
+        Library copy = new Library(app);
+        assertTrue(copy.liked(a));
+        assertEquals(1, copy.recent.size());
+        assertEquals(1, copy.added.size());
+        copy.remove(a);
+        Library deleted = new Library(app);
+        assertFalse(deleted.liked(a));
+        assertTrue(deleted.added.isEmpty());
+        assertTrue(deleted.recent.isEmpty());
+    }
+
+    @Test
+    public void failedStreamFallsBackAndCanBeStopped() throws Exception {
+        ServerSocket server = new ServerSocket();
+        server.bind(new InetSocketAddress("127.0.0.1", 0));
+        AtomicInteger fallback = new AtomicInteger();
+        Thread responder =
+                new Thread(
+                        () -> {
+                            while (!server.isClosed()) {
+                                try (Socket conn = server.accept()) {
+                                    conn.setSoTimeout(2000);
+                                    BufferedReader in =
+                                            new BufferedReader(
+                                                    new InputStreamReader(conn.getInputStream()));
+                                    String line = in.readLine();
+                                    if (line != null && line.contains("/two.mp3"))
+                                        fallback.incrementAndGet();
+                                    while (line != null && !line.isEmpty()) line = in.readLine();
+                                    conn.getOutputStream()
+                                            .write(
+                                                    "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                                                            .getBytes());
+                                } catch (IOException ignored) {
+                                }
+                            }
+                        });
+        responder.setDaemon(true);
+        responder.start();
+        RadioService service = Robolectric.setupService(RadioService.class);
+        try {
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            Station s = Station.custom("测试", base + "/one.mp3");
+            s.sources.put(Station.custom("备用", base + "/two.mp3").sources.get(0));
+            service.tune(s, 0);
+            for (int i = 0; i < 160 && service.error == null; i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(120));
+                Thread.sleep(15);
+            }
+            assertTrue("fallback should request the second URL", fallback.get() > 0);
+            assertNotNull(service.error);
+            assertFalse(service.active());
+            service.tune(s, 0);
+            service.pause();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+            assertFalse(service.active());
+            assertEquals(0, service.source);
+            service.timer(1);
+            assertTrue(service.deadline > 0);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(61));
+            assertEquals(0, service.deadline);
+        } finally {
+            service.onDestroy();
+            server.close();
+        }
+    }
+
+    private static View button(View view, String label) {
+        if (label.contentEquals(Objects.toString(view.getContentDescription(), ""))) return view;
+        if (view instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View r = button(g.getChildAt(i), label);
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
+    private static void frame(View view, int w, int h) {
+        view.measure(
+                View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, w, h);
+    }
+
+    private void capture(View root, String name, int w, int h) throws IOException {
+        frame(root, w, h);
+        Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        root.draw(new Canvas(bitmap));
+        File dir = new File("build/previews");
+        dir.mkdirs();
+        try (OutputStream os = new FileOutputStream(new File(dir, name + ".png"))) {
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, os));
+        }
+        bitmap.recycle();
+    }
+
+    @Test
+    public void homeAndFavoritesRender() throws Exception {
+        RadioService service = Robolectric.setupService(RadioService.class);
+        shadowOf(RuntimeEnvironment.getApplication())
+                .setComponentNameAndServiceForBindService(
+                        new ComponentName(app, RadioService.class),
+                        service.onBind(new Intent(RadioService.LOCAL)));
+        try (ActivityController<MainActivity> activity =
+                Robolectric.buildActivity(MainActivity.class).setup()) {
+            View root =
+                    ((ViewGroup) activity.get().findViewById(android.R.id.content)).getChildAt(0);
+            for (int i = 0; i < 150; i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(30));
+                frame(root, 1179, 2556);
+                if (button(root, "收藏电台") != null && button(root, "收藏CNR-3 音乐之声") != null) break;
+                Thread.sleep(20);
+            }
+            capture(root, "home", 1179, 2556);
+            assertNotNull(button(root, "收藏CNR-3 音乐之声"));
+            button(root, "收藏电台").performClick();
+            assertEquals(1, new Library(app).stars.size());
+            button(root, "收藏").performClick();
+            capture(root, "favorites", 1179, 2556);
+            button(root, "搜索电台").performClick();
+            capture(root, "search", 1179, 1610);
+            button(root, "退出搜索").performClick();
+            button(root, "发现").performClick();
+            button(root, "添加电台").performClick();
+            assertTrue(
+                    org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        } finally {
+            service.onDestroy();
+        }
+    }
+}

@@ -1,0 +1,121 @@
+package org.airdial.radio;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.*;
+
+import java.io.*;
+import java.util.*;
+
+final class Library {
+    private final SharedPreferences prefs;
+    final List<Station> stars, recent, added;
+
+    Library(Context context) {
+        prefs = context.getSharedPreferences("radio", Context.MODE_PRIVATE);
+        stars = read("favorites");
+        recent = read("recent");
+        added = read("custom");
+    }
+
+    private List<Station> read(String key) {
+        ArrayList<Station> result = new ArrayList<>();
+        try {
+            JSONArray all = new JSONArray(prefs.getString(key, "[]"));
+            for (int i = 0; i < all.length(); i++) result.add(Station.from(all.getJSONArray(i)));
+        } catch (JSONException ignored) {
+        }
+        return result;
+    }
+
+    private void save(String key, List<Station> rows) {
+        JSONArray out = new JSONArray();
+        for (Station item : rows) out.put(item.json());
+        prefs.edit().putString(key, out.toString()).apply();
+    }
+
+    boolean liked(Station item) {
+        for (Station s : stars) if (s.id().equals(item.id())) return true;
+        return false;
+    }
+
+    void like(Station item) {
+        if (!stars.removeIf(s -> s.id().equals(item.id()))) stars.add(0, item);
+        save("favorites", stars);
+    }
+
+    void played(Station item) {
+        recent.removeIf(s -> s.id().equals(item.id()));
+        recent.add(0, item);
+        if (recent.size() > 80) recent.remove(recent.size() - 1);
+        save("recent", recent);
+    }
+
+    void clearRecent() {
+        recent.clear();
+        save("recent", recent);
+    }
+
+    void refreshCatalog(Map<String, Station> replacements) {
+        if (replacements.isEmpty()) return;
+        updateList("favorites", stars, replacements);
+        updateList("recent", recent, replacements);
+    }
+
+    private void updateList(String key, List<Station> list, Map<String, Station> replacements) {
+        // Preserve user-defined stations and entries with no verified replacement.
+        Set<String> seen = new HashSet<>();
+        ListIterator<Station> it = list.listIterator();
+        while (it.hasNext()) {
+            Station old = it.next();
+            if (old.code.isEmpty()) continue;
+            Station next = replacements.get(old.catalogKey());
+            if (next == null) continue;
+            if (seen.add(next.id())) it.set(next);
+            else it.remove();
+        }
+        save(key, list);
+    }
+
+    void add(List<Station> items) {
+        LinkedHashMap<String, Station> unique = new LinkedHashMap<>();
+        for (Station item : items) unique.put(item.id(), item);
+        for (Station item : added) if (!unique.containsKey(item.id())) unique.put(item.id(), item);
+        added.clear();
+        added.addAll(unique.values());
+        save("custom", added);
+    }
+
+    void remove(Station item) {
+        added.removeIf(s -> s.id().equals(item.id()));
+        stars.removeIf(s -> s.id().equals(item.id()));
+        recent.removeIf(s -> s.id().equals(item.id()));
+        save("custom", added);
+        save("favorites", stars);
+        save("recent", recent);
+    }
+
+    static List<Station> parse(Reader input) throws IOException {
+        BufferedReader reader = new BufferedReader(input);
+        Map<String, Station> rows = new LinkedHashMap<>();
+        String line, name = "";
+        int size = 0;
+        while ((line = reader.readLine()) != null) {
+            size += line.length() + 1;
+            if (size > 1024 * 1024) throw new IOException("列表超过 1 MB");
+            line = line.replace("\ufeff", "").trim();
+            if (line.startsWith("#EXT-X-")) throw new IOException("这是直播分片清单，请直接添加直播网址");
+            if (line.startsWith("#EXTINF:")) {
+                int comma = line.indexOf(',');
+                name = comma < 0 ? "" : line.substring(comma + 1).trim();
+            } else if (!line.isEmpty() && !line.startsWith("#")) {
+                Station station = Station.custom(name, line);
+                if (station != null) rows.put(station.id(), station);
+                if (rows.size() > 1000) throw new IOException("单次最多导入 1000 台");
+                name = "";
+            }
+        }
+        return new ArrayList<>(rows.values());
+    }
+}
