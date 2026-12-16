@@ -1,10 +1,25 @@
 # 波间 · AirDial
 
-一款中文界面的免费 Android 网络收音机。打开就能挑台，不用注册，没有广告。内置离线电台目录，支持在线更新，听直播时手机直接连接电台。
+波间是一款免费的中文网络收音机，可在 Android、Windows、Chrome 和 Edge 上收听。无需注册，没有广告。三个客户端共用电台目录，内置 55,448 个电台，支持在线更新、搜索、收藏、自动换线和睡眠定时。收听时设备直接连接电台。
 
-<img src="docs/home.png" width="320" alt="波间首页，播放器下方可以按地区和节目类型挑选电台">
+## 下载安装
 
-## 开始收听
+| 平台 | 0.1.3 正式版 | 使用方法 |
+| --- | --- | --- |
+| Android 8.0+ | [下载已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | 在手机上打开安装包 |
+| Windows 10 / 11 x64 | [下载便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | 完整解压，双击 `AirDial.exe`。最小化后在系统托盘继续播放 |
+| Chrome / Edge 桌面版 | [下载扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | 解压，打开扩展管理页面，启用开发者模式并加载解压后的文件夹 |
+
+[发布页与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 校验文件](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [电脑端安装与构建说明](docs/desktop.md)
+
+Windows 便携版未作 Authenticode 签名，首次运行可能收到未知发布者提示。浏览器扩展尚未上架商店，安装时请保留解压后的文件夹。应用程序升级需下载新版本，电台目录单独在线更新。
+
+<img src="docs/windows.png" width="630" alt="波间 Windows 版的电台列表和播放器">
+<img src="docs/extension.png" width="235" alt="浏览器扩展正在播放 Jazz24">
+
+## Android 收听指南
+
+<img src="docs/home.png" width="270" alt="波间首页，播放器下方可以按地区和节目类型挑选电台">
 
 使用 Android 8.0 或更新版本。安装发布者提供的签名 APK 后，点一行电台即可播放。直播会消耗网络流量。
 
@@ -16,7 +31,7 @@
 
 ## 在线更新
 
-从 0.1.3 开始，更新电台列表无需重新安装 APK。点右上角「＋」或左上角「波间」，进入「电台列表更新」可立即检查、查看上次检查时间或关闭自动更新。旧版需要先升级一次。
+从 0.1.3 开始，更新电台列表无需重新安装。Android 点右上角「＋」或左上角「波间」，进入「电台列表更新」。Windows 和浏览器扩展点「设置与更新」，可立即检查、查看上次检查时间或关闭自动更新。旧版需要先升级一次。
 
 应用打开或回到前台时，每 24 小时最多自动检查一次。列表未变时只读取很小的版本清单。列表变化时，下载约 6 MB 并在后台校验，可能使用移动流量。无法访问 GitHub 或验证失败时继续使用本机目录。
 

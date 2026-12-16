@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "波间 · AirDial",
+  "version": "0.1.3",
+  "description": "收听世界各地的网络广播，支持后台播放、收藏、备用线路及电台列表更新。",
+  "minimum_chrome_version": "116",
+  "action": { "default_popup": "popup.html", "default_title": "打开波间" },
+  "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
+  "permissions": ["offscreen"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "worker.js" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; frame-src 'none'"
+  }
+}

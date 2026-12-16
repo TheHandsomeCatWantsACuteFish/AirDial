@@ -1,0 +1,51 @@
+# 电脑上收听波间
+
+<img src="windows.png" width="620" alt="波间 Windows 主窗口">
+<img src="extension.png" width="230" alt="波间浏览器扩展弹窗">
+
+从 [GitHub Releases](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest) 的 Assets 下载对应平台的压缩包。名称带有 Source code 的压缩包供开发者使用。
+
+## Windows 便携版
+
+适用于 64 位 Windows 10 / 11，需 .NET Framework 4.8 和 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。完整解压到可写文件夹，保留同目录下的 DLL 和 ui 子目录。双击 AirDial.exe 启动。此版没有 Windows 代码签名。可在 PowerShell 用 `Get-FileHash 文件路径` 比对发布页的 SHA256SUMS.txt。
+
+点击最小化会隐藏到系统托盘。双击托盘图标可以恢复窗口，右键可以停止或退出。点击窗口关闭按钮会结束收听。收藏、偏好和更新目录保存在当前用户的 `%LOCALAPPDATA%\AirDial` 下。
+
+## Chrome 或 Edge 桌面版
+
+建议使用最新的桌面浏览器，扩展使用 Manifest V3、后台音频页面和 Chrome 116 起提供的上下文查询接口。
+
+1. 下载 `AirDial-Chrome-Edge-0.1.3.zip`，解压到准备长期保留的文件夹。
+2. 在 Chrome 地址栏打开 `chrome://extensions`，或在 Edge 地址栏打开 `edge://extensions`。
+3. 启用「开发者模式」，点击「加载已解压的扩展程序」或「加载解压缩的扩展」，选中**直接包含 manifest.json 的文件夹**。
+4. 在扩展菜单中固定「波间」。点击图标收听，关闭弹窗后可以继续播放。右上角的展开按钮可打开完整播放器。要停止播放，点播放器中的方形停止键。
+
+详见 [Chrome 加载扩展说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) 和 [Edge 加载扩展说明](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading)。开发者模式下更新程序时，将新版本解压到原文件夹并在扩展管理页面重新加载。移动文件夹或卸载扩展可能丢失个人记录。
+
+扩展请求访问 HTTP 和 HTTPS 网站的权限，以连接不同域名下的电台、HLS 分片和 GitHub 目录。扩展没有网页内容脚本，不读取网页内容或浏览历史。使用[离屏文档](https://developer.chrome.com/docs/extensions/reference/api/offscreen)播放，退出浏览器后会停止。部分工作或学校管理的浏览器可能不允许自行安装扩展。
+
+## 搜索和更新
+
+用 Ctrl K 搜索，例如输入「英国 BBC」。选择中国后可继续按地区筛选。点击曲目旁的「···」或播放器上的线路编号选择备选地址。连接失败时会自动尝试其他线路。点击月亮可定时停止。加号支持手工添加直播地址及导入 UTF-8 编码的 M3U 列表。各终端独立保存个人数据。直播受地区、网络、编解码器和电台策略影响。
+
+内置目录可离线浏览，直播需要联网。点击「设置与更新」可手动检查更新或关闭每日自动检查。与 Android 共用 catalog-v1 清单和压缩数据库。先校验文件大小、SHA-256、版本及电台数量，再写入本机缓存。更新失败时继续使用此前可用的目录。
+
+## 本地开发
+
+在 Windows x64 上安装 Node.js 24 和 .NET Framework 4.8，使用 PowerShell 在仓库根目录执行以下命令。
+
+```powershell
+npm ci --prefix clients
+./clients/build.ps1
+```
+
+脚本会下载并校验固定版本的 WebView2 SDK，以系统 C# 编译器生成桌面程序，输出两个压缩包到 out 目录。只构建扩展可运行 `node clients/build.mjs`。如果替换内置目录，请同时更新 clients/ui/catalog.js 里的内置摘要及版本时间。
+
+```powershell
+./clients/node_modules/.bin/playwright.cmd install chromium
+node clients/test.mjs
+$env:TEST_CHANNEL = 'msedge'
+node clients/test.mjs
+```
+
+测试使用临时浏览器配置，通过 Chrome for Testing 和已安装的 Edge 联网检查 HLS、直接音频流、备用线路、更新校验及关闭页面后的播放。部分测试依赖实时网络和电台在线状态。Windows 版可在临时工作目录中使用 `AirDial.exe --smoke-test`，会在独立配置中静音测试两种直播及更新，保存窗口截图和测试日志后退出。

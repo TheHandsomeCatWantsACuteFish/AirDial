@@ -1,0 +1,64 @@
+name: Publish signed Android and desktop packages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-airdial
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'TheHandsomeCatWantsACuteFish/AirDial' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      VERSION: v0.1.3
+      # Temporary file transfer commit. The source branch never contains compiled packages.
+      INPUT_COMMIT: 5109a2979bab830dd5ed423d0d65cf1e82b9a53e
+    steps:
+      - name: Fetch the three locally tested files and verify their SHA-256 digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > SHA256SUMS.txt <<'SUMS'
+          deac4a0ecf12a0db616eab79e033a15de1f73a8537d7d585c5ded921e3a72d66  AirDial-0.1.3.apk
+          167c073b66deaf277444cec3eb8a7550e3c16e027c8a31c2f206d490874a7f73  AirDial-Windows-x64-0.1.3.zip
+          566eed0c51d0999007d9fd596ec78b79eb3bb08a4ebe203a0cb7eb24a8a462d6  AirDial-Chrome-Edge-0.1.3.zip
+          SUMS
+          while read -r hash name; do
+            curl --fail --silent --show-error --location --retry 4 --max-time 120 \
+              "https://raw.githubusercontent.com/$GH_REPO/$INPUT_COMMIT/$name" -o "$name"
+          done < SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+          unzip -tq AirDial-Windows-x64-0.1.3.zip
+          unzip -tq AirDial-Chrome-Edge-0.1.3.zip
+      - name: Publish with the exact source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'NOTES'
+          ## 波间 · AirDial 0.1.3
+
+          共享电台目录，内置 55,448 个电台和 62,047 条线路。支持自动换线、收藏、睡眠定时及在线目录更新。
+
+          | 平台 | 下载与安装 |
+          | --- | --- |
+          | Android 8.0+ | [下载已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) |
+          | Windows 10 / 11 x64 | [下载便携版](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip)，完整解压后打开 AirDial.exe。未作 Windows 代码签名，需要 WebView2。 |
+          | Chrome / Edge 桌面版 | [下载扩展](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip)，解压后启用开发者模式，加载包含 manifest.json 的文件夹。 |
+
+          [电脑端安装图文说明](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.3/docs/desktop.md) · 下方提供文件校验值和完整源码。各地区可收听的电台会随网络和电台策略变化。
+
+          Android 签名证书 SHA-256 为 `3c88182ef014171aa9f5ba302bea51383daf917a833514c93edd79f761c773e2`。
+          NOTES
+          gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
+            --title "波间 AirDial 0.1.3 · Android / Windows / Chrome / Edge" --notes-file notes.md \
+            AirDial-0.1.3.apk AirDial-Windows-x64-0.1.3.zip AirDial-Chrome-Edge-0.1.3.zip SHA256SUMS.txt

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; frame-src 'none'; base-uri 'none'; img-src 'self' data:">
+<title>波间 · AirDial</title><link rel="icon" href="48.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside>
+  <div class="brand"><img src="48.png" width="43" alt=""><div>波间<small>AirDial</small></div></div>
+  <nav>
+    <button data-view="discover" data-icon="compass" class="selected">发现电台</button>
+    <button data-view="favorites" data-icon="heart">我的收藏</button>
+    <button data-view="recent" data-icon="recent">最近收听</button>
+    <button data-view="custom" data-icon="radio">自建电台</button>
+  </nav>
+  <div class="tools">
+    <button id="add" data-icon="plus" title="添加电台"><span>添加电台</span></button>
+    <button id="settings" data-icon="settings" title="设置与更新"><span>设置与更新</span></button>
+    <button id="expand" data-icon="expand" title="打开大窗口" hidden></button>
+  </div>
+</aside>
+<main>
+  <header>
+    <h1 id="heading">发现电台</h1><span id="count">加载中…</span>
+    <label class="search" data-icon="search"><input type="search" id="search" placeholder="搜索电台、地区或类型" aria-label="搜索电台"><kbd>Ctrl K</kbd></label>
+  </header>
+  <section id="deck" aria-label="播放器">
+    <svg id="land" viewBox="0 0 490 205" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="haze"><stop stop-color="#103d3d"/><stop offset="1" stop-color="#103d3d" stop-opacity="0"/></linearGradient></defs>
+      <circle cx="341" cy="85" r="48" fill="#ff8650"/>
+      <path fill="#376964" d="M0 125Q80 116 143 90T270 88T369 76T490 63V205H0Z"/>
+      <path fill="#295952" d="M0 112Q115 59 212 105T392 95T490 92V205H0Z"/>
+      <path fill="#164846" d="M0 118Q140 98 260 128T434 112T490 103V205H0Z"/>
+      <g id="ticks"></g>
+      <path d="M340 65v80" stroke="#fff5da" stroke-width="2"/>
+      <rect width="195" height="205" fill="url(#haze)"/>
+    </svg>
+    <div class="now"><i></i><span id="status" aria-live="polite">准备收听</span></div>
+    <h2 id="title">波间 · AirDial</h2>
+    <div id="subtitle">正在加载电台目录</div>
+    <div class="controls">
+      <button id="prev" data-icon="prev" title="上一个电台"></button>
+      <button id="play" data-icon="play" title="播放"></button>
+      <button id="next" data-icon="next" title="下一个电台"></button>
+      <button id="shuffle" data-icon="shuffle" title="随机收听"></button>
+      <button id="star" data-icon="heart" title="收藏"></button>
+      <div class="spacer"></div>
+      <button id="line" data-icon="line" title="选择线路"><span>线路</span></button>
+      <button id="sleep" data-icon="moon" title="睡眠定时"><span></span></button>
+      <button id="mute" data-icon="volume" title="静音"></button>
+      <input id="volume" type="range" min="0" max="100" aria-label="音量">
+    </div>
+  </section>
+  <div class="filters">
+    <select id="region" title="地区" aria-label="地区"><option value="">全球</option></select>
+    <select id="area" title="中国地区" aria-label="中国地区" hidden></select>
+    <div id="genres"></div>
+  </div>
+  <section id="list" aria-label="电台列表"></section>
+</main>
+<dialog id="panel">
+  <div class="heading"><h3></h3><button id="close" data-icon="close" title="关闭"></button></div>
+  <div id="options" hidden></div>
+  <div id="preferences" hidden>
+    <h4>电台列表更新</h4>
+    <p id="summary"></p>
+    <label><input id="auto" type="checkbox"> 每天自动检查一次</label>
+    <p id="checked"></p>
+    <button id="update" class="primary" disabled>立即检查</button>
+    <p>波间 · AirDial 0.1.3<br>直播直连电台，目录从 GitHub 更新。收藏和收听记录保存在本机。</p>
+  </div>
+  <form id="customForm" hidden>
+    <label>电台名称<input id="customName" required maxlength="100" placeholder="例如 我的音乐台"></label>
+    <label>播放地址<input id="url" type="url" required maxlength="4096" placeholder="https://…"></label>
+    <button class="primary">添加电台</button>
+    <p>也可导入 UTF-8 编码的 M3U 电台列表</p>
+    <input id="file" type="file" accept=".m3u,.m3u8">
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="sql-wasm.js"></script><script src="sha256.min.js"></script>
+<script src="catalog.js"></script><!--audio--><script src="app.js"></script>
+</body></html>
