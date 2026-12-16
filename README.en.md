@@ -1,0 +1,142 @@
+<img src="clients/logo.svg" align="right" width="76" alt="AirDial icon">
+
+# AirDial · 波间
+
+[简体中文](README.md)　|　**English**　·　[Latest release](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[Report a problem](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
+
+AirDial is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. **The app interface is currently in Simplified Chinese.** The listening guide below pairs the Chinese controls with their English meanings.
+
+All three clients share a station catalog. AirDial groups multiple streams for the same station into one entry and **automatically tries another stream if a connection fails**. You can browse and search offline. Live audio requires an internet connection.
+
+<p align="center">
+  <img src="docs/home.png" width="17%" alt="Discover stations on Android">
+  <img src="docs/windows.png" width="53%" alt="Windows player showing CNR Music Radio and the worldwide station list">
+  <img src="docs/extension.png" width="26%" alt="Browser extension playing Jazz24">
+</p>
+
+## Download and install
+
+| Platform | Version 0.1.3 | Installation |
+| --- | --- | --- |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+
+The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
+
+**Install the browser extension**
+
+1. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+2. Enable **Developer mode**, choose **Load unpacked**, and select the folder that directly contains `manifest.json`.
+3. Pin **波间** to your toolbar. Click the icon to listen or use the expand button in the upper right to open the full player. The extension is not yet listed in either browser store. Keep the extracted folder in place.
+
+## Start listening
+
+- **Find a station.** Open 全球 (Worldwide) to choose a country or region. Select 中国 (China) for a second regional filter. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
+- **Switch streams.** On Android, press and hold a station or tap the player's **···** button. On desktop, click 线路 (Stream) or **···** beside the station. If a station has only one stream, AirDial retries it once.
+- **Save a station or set a timer.** Tap the heart to add a favorite. Open 收藏 (Favorites) or 最近 (Recently played) to find it again. The moon sets a sleep timer for 15 to 120 minutes.
+- **Listen in the background.** Android supports system media controls. Minimize the Windows app to the system tray. You can close the extension popup and keep listening while the browser stays open.
+- **Add a station.** Use **＋** to enter an HTTP or HTTPS stream URL or import a UTF-8 M3U station list. Each import can contain up to 1,000 stations in a file of up to 1 MB. For an HLS stream, paste the stream URL directly.
+
+## Where the stations come from
+
+AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.3**, dated December 16, 2026. Counts change as the catalog updates.
+
+| Coverage and test reports | Stations | Streams | Stations with backups |
+| --- | ---: | ---: | ---: |
+| [China (CN)](docs/CN-check.md) | 1,412 | 2,332 | 517 |
+| [Other regions](docs/world-check.md) | 54,036 | 59,715 | 4,505 |
+| **Total** | **55,448** | **62,047** | **5,022** |
+
+### How updates work
+
+[GitHub Actions](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/actions/workflows/catalog.yml) is scheduled to check existing streams and new candidates every Sunday at 19:37 UTC. The checks decode a short audio sample and, for HLS, verify that the live playlist advances. New streams must pass before they enter the catalog. One failed check moves an existing stream down the list. Removal requires repeated failures. See the [catalog maintenance guide in Chinese](docs/updates.md) for the safeguards.
+
+Starting with version 0.1.3, AirDial checks for updates at most once every 24 hours when you open it or return to it. If the catalog has changed, the client downloads about 6 MB and verifies the new file before switching. If the update fails, the local catalog stays available. **Catalog updates do not require reinstalling AirDial.** App upgrades still require a new download.
+
+You can check manually, see the last check time, or turn off automatic updates on any platform. On Android, tap **＋** or **波间** at the top, then choose 电台列表更新 (Station list updates). On Windows and in the extension, open 设置与更新 (Settings and updates).
+
+## Privacy and feedback
+
+Searches, favorites, listening history, and custom stations stay on the device. They do not sync across devices. When AirDial recognizes a saved station after an update, it uses the new streams. It keeps custom stations and unmatched entries.
+
+- Your device connects directly to the broadcaster. AirDial has no analytics service and does not record or relay programs. Broadcasters and their providers receive network information such as your IP address. Some streams use unencrypted HTTP. Prefer HTTPS and import only trusted lists.
+- Update checks send requests to GitHub and its file servers. The extension needs HTTP and HTTPS host permissions to retrieve streams and HLS segments across many domains. It does not read web pages or browsing history.
+- Stations may go offline or restrict access by region. Genre labels come from station names and tags, and stations with similar names can be grouped incorrectly. [Open an issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new) with the station name, region, platform, stream hostname, and what happened. Omit personal information, private URLs, and access tokens.
+
+## Build and maintain AirDial
+
+The repository includes the Android app in `app/`, the shared Windows and extension interface and player in `clients/`, and catalog tools in `scripts/`. The bundled `app/src/main/assets/stations.pack` is a gzip-compressed SQLite database. You can build all clients without scanning the stations again.
+
+<details>
+<summary><strong>Build Android, Windows, and the browser extension</strong></summary>
+
+### Android
+
+Install JDK 17, Android SDK Platform 36, and Build Tools 35.0.0. Open the repository root in Android Studio or set `JAVA_HOME` and `ANDROID_HOME` and run the following command.
+
+```powershell
+.\gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleRelease
+```
+
+On Linux and macOS, replace `.\gradlew.bat` with `./gradlew`. Robolectric tests cover search, pagination, imports, persistence, rendering, stream fallback, and the sleep timer. Test previews are in `app/build/previews/`.
+
+- The debug build is `app/build/outputs/apk/debug/app-debug.apk`. Its package name ends in `.debug`.
+- The unsigned release is `app/build/outputs/apk/release/app-release-unsigned.apk`.
+
+### Windows and the extension
+
+On Windows x64, install Node.js 24 and .NET Framework 4.8. Run these commands from the repository root to create both ZIP files in `out/`.
+
+```powershell
+npm ci --prefix clients
+./clients/build.ps1
+```
+
+To build just the extension, install the dependencies and run `node clients/build.mjs`. Load the unpacked extension directory from `out/`. The [desktop guide in Chinese](docs/desktop.md) covers the live playback tests.
+
+</details>
+
+<details>
+<summary><strong>Rebuild the station catalog from scratch</strong></summary>
+
+The [Radio catalog workflow](.github/workflows/catalog.yml) handles routine updates. To regenerate the bundled snapshot, use Python 3.11 or newer. The final command writes to `app/src/main/assets/stations.pack`. The first step retrieves entries marked available by the [Radio Browser API](https://api.radio-browser.info/). Add `--input stations.json` to use an existing JSON array. The checks cover China first, then the remaining regions.
+
+```sh
+python scripts/catalog.py --save-export out/stations.json
+python -m pip install aiohttp av numpy Babel
+python scripts/probe_cn.py out/raw.pack out/check.jsonl
+python scripts/probe_cn.py out/raw.pack out/check.jsonl --attempt 2 --all
+python scripts/probe_cn.py out/raw.pack out/check.jsonl --attempt 3
+python scripts/filter_cn.py out/raw.pack out/check.jsonl out/cn.pack out/report.csv
+python scripts/probe_world.py out/cn.pack out/world.jsonl
+python scripts/probe_world.py out/cn.pack out/world.jsonl --attempt 2 --jobs 48 --timeout 18 --connect 10
+python scripts/probe_world.py out/cn.pack out/world.jsonl --attempt 3 --jobs 40 --timeout 20 --connect 12
+python scripts/test_world.py
+python scripts/filter_world.py out/cn.pack out/world.jsonl app/src/main/assets/stations.pack out/streams.csv out/regions.csv --export out/stations.json
+```
+
+Use new export and log filenames for each rebuild. Reuse the same log across attempts for a given region set. Repeat the same command to resume an interrupted run. Wait at least a minute between attempts and add a fourth or fifth pass if needed. Lower `--jobs` and `--host-jobs` to reduce concurrency. With `probe_world.py`, use `--system-proxy` to use the system HTTP proxy.
+
+A full scan consumes considerable bandwidth and results depend on the network and time of day. Before publishing, review reports, aliases, session parameters, and changed URLs. Run `python scripts/update_catalog.py check`. Update the expected counts in Android tests and the bundled digest and revision in `clients/ui/catalog.js`, then rebuild and test. Keep raw exports and per-stream logs local.
+
+</details>
+
+<details>
+<summary><strong>Sign and publish a release</strong></summary>
+
+Separate workflows handle the [Android build](.github/workflows/android.yml), [catalog updates](.github/workflows/catalog.yml), and [package publishing](.github/workflows/publish.yml). Keep signing keys local. Sign the release APK in Android Studio or run `./scripts/sign.ps1` on Windows after building it.
+
+Use `./scripts/sign.ps1 -Initialize` only when creating signing credentials for a new app. Reuse the original credentials for upgrades and increment the version in `app/build.gradle`. Credentials default to `.android/airdial-signing` under the current user's home directory. Back up keys and passwords securely in encrypted storage. Never commit them or attach them to releases.
+
+On a physical phone, test lock-screen playback, Bluetooth disconnection, incoming calls, poor connectivity, and the sleep timer. Verify the signed packages and SHA-256 checksums. The version, filenames, input commit, and digests in the publishing workflow must match the release files.
+
+</details>
+
+## Credits and rights
+
+Thanks to the [Radio Browser community](https://www.radio-browser.info/) for the public directory. AirDial uses [AndroidX Media3](https://developer.android.com/media/media3/session/background-playback) on Android and components including WebView2, hls.js, and sql.js on desktop. See [third-party notices](docs/NOTICE.md). The project has not yet specified a license for its original code.
+
+The directory's terms do not cover broadcasts, station names, or trademarks. AirDial respects subscriptions, sign-in requirements, and regional restrictions. Follow local rules and station terms, and check permissions before redistribution. Rights holders can request corrections or removal through [Issues](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues).

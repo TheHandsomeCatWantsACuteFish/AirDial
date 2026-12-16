@@ -1,82 +1,108 @@
+<img src="clients/logo.svg" align="right" width="76" alt="波间图标">
+
 # 波间 · AirDial
 
-波间是一款免费的中文网络收音机，可在 Android、Windows、Chrome 和 Edge 上收听。无需注册，没有广告。三个客户端共用电台目录，内置 55,448 个电台，支持在线更新、搜索、收藏、自动换线和睡眠定时。收听时设备直接连接电台。
+**简体中文**　|　[English](README.en.md)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-## 下载安装
+波间是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。
 
-| 平台 | 0.1.3 正式版 | 使用方法 |
+三个客户端共用一份电台目录。**同一个电台的多条播放地址会合并为备用线路**，连接失败时播放器自动尝试下一条。目录可离线搜索，收听直播需要联网。
+
+<p align="center">
+  <img src="docs/home.png" width="17%" alt="Android 版的发现电台页面">
+  <img src="docs/windows.png" width="53%" alt="Windows 版正在显示音乐之声和全球电台列表">
+  <img src="docs/extension.png" width="26%" alt="浏览器扩展正在收听 Jazz24">
+</p>
+
+## 下载与安装
+
+| 平台 | 0.1.3 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0+ | [下载已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | 在手机上打开安装包 |
-| Windows 10 / 11 x64 | [下载便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | 完整解压，双击 `AirDial.exe`。最小化后在系统托盘继续播放 |
-| Chrome / Edge 桌面版 | [下载扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | 解压，打开扩展管理页面，启用开发者模式并加载解压后的文件夹 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-0.1.3.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Windows-x64-0.1.3.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/AirDial-Chrome-Edge-0.1.3.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布页与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 校验文件](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [电脑端安装与构建说明](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.3) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.3/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
-Windows 便携版未作 Authenticode 签名，首次运行可能收到未知发布者提示。浏览器扩展尚未上架商店，安装时请保留解压后的文件夹。应用程序升级需下载新版本，电台目录单独在线更新。
+Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
-<img src="docs/windows.png" width="630" alt="波间 Windows 版的电台列表和播放器">
-<img src="docs/extension.png" width="235" alt="浏览器扩展正在播放 Jazz24">
+**安装浏览器扩展**
 
-## Android 收听指南
+1. 在地址栏打开 `chrome://extensions` 或 `edge://extensions`。
+2. 开启「开发者模式」，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
+3. 在工具栏固定「波间」。点击图标就能收听，点击右上角的展开按钮可打开完整播放器。扩展尚未上架商店，安装后请保留解压文件夹。
 
-<img src="docs/home.png" width="270" alt="波间首页，播放器下方可以按地区和节目类型挑选电台">
+## 开始收听
 
-使用 Android 8.0 或更新版本。安装发布者提供的签名 APK 后，点一行电台即可播放。直播会消耗网络流量。
+- **找电台**　点「全球」选择国家或地区，选择「中国」后可继续按地区筛选。也可以搜索台名、地区或类型，试试 `英国 BBC`。电脑上按 `Ctrl+K` 可直接搜索。
+- **切换线路**　Android 长按电台或点播放器的「···」。电脑上点线路编号或电台旁的「···」。只有一条线路时，连接失败会重试一次。
+- **收藏与定时**　点爱心收藏电台，在「最近」里找回听过的电台。点月亮可设置 15 至 120 分钟后停止播放。
+- **后台播放**　Android 支持系统媒体控制。Windows 最小化后可在系统托盘控制播放。关闭扩展弹窗后，保持浏览器运行即可继续收听。
+- **添加自己的电台**　点「＋」输入 HTTP 或 HTTPS 直播地址，或导入 UTF-8 编码的 M3U 电台列表。每次最多 1 MB、1,000 个电台。HLS 直播请直接粘贴播放地址。
 
-- 点「全球」选择国家或地区，进入「中国」后可继续选地区。类型栏可以左右滑动。
-- 用放大镜搜索台名、地区或类型。例如在「发现」中输入 `英国 BBC`。
-- 有备用线路的电台会在台名下方显示线路数。长按电台或点播放器的「···」可手动切换。连接失败时播放器会依次尝试剩余线路，单线路电台会重试一次。
-- 点爱心收藏，点月亮设置 15 至 120 分钟的睡眠定时。支持后台播放和系统媒体控制。
-- 点加号添加 HTTP 或 HTTPS 直播地址，也可导入 UTF-8 编码的 M3U、M3U8 电台列表。每次最多 1 MB、1,000 个电台。HLS 直播请直接输入播放网址，分片清单不能当作电台列表导入。
+## 电台从哪里来
 
-## 在线更新
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.3 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
-从 0.1.3 开始，更新电台列表无需重新安装。Android 点右上角「＋」或左上角「波间」，进入「电台列表更新」。Windows 和浏览器扩展点「设置与更新」，可立即检查、查看上次检查时间或关闭自动更新。旧版需要先升级一次。
-
-应用打开或回到前台时，每 24 小时最多自动检查一次。列表未变时只读取很小的版本清单。列表变化时，下载约 6 MB 并在后台校验，可能使用移动流量。无法访问 GitHub 或验证失败时继续使用本机目录。
-
-GitHub Actions 计划每周一北京时间 03:37 检查线上目录的全部线路和新增候选。详见[自动检测与发布说明](docs/updates.md)及[运行记录](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/actions/workflows/catalog.yml)。
-
-## 目录与隐私
-
-0.1.3 版使用 [Radio Browser](https://www.radio-browser.info/) 的公开目录，初始快照日期为 2026 年 12 月 16 日。内置 **55,448 个电台、62,047 条线路**，其中 5,022 个电台有备用线路。后续每次在线更新的数量以实际下载的目录为准。
-
-| 目录范围 | 电台 | 线路 | 有备用线路的电台 |
+| 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |
-| [CN 目录的原始核验记录](docs/CN-check.md) | 1,412 | 2,332 | 517 |
-| [其余地区的原始核验记录](docs/world-check.md) | 54,036 | 59,715 | 4,505 |
+| [中国（CN）](docs/CN-check.md) | 1,412 | 2,332 | 517 |
+| [其他地区](docs/world-check.md) | 54,036 | 59,715 | 4,505 |
+| **合计** | **55,448** | **62,047** | **5,022** |
 
-升级后，能匹配到新目录的收藏和收听历史会改用新线路。自建电台以及无法匹配的个人记录仍然保留。某些电台在不同国家、网络或时段的可用性会有变化。
+### 目录如何更新
 
-第三方可能修改地址、暂停直播、限制收听地区。相同地区的同名台可能合并，分类由标签和台名推断。发现错误可向目录社区反馈，或在本仓库提 issue，注明台名、地区、线路域名和问题。请勿附上个人信息、私有链接、密钥或带令牌的完整网址。
+[GitHub Actions](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/actions/workflows/catalog.yml) 计划在每周一北京时间 03:37 检查已有线路和新增候选。检测会尝试解码音频，对 HLS 直播还会检查分片是否更新。新线路通过检测后才会加入，已有线路一次失败会先降低优先级，连续多轮失败后才考虑移除。详见[检测与发布规则](docs/updates.md)。
 
-- 电台检索、收藏和收听记录都在本机处理。应用不设账号系统、广告、分析服务或音频中转服务器。卸载会移除应用内的数据。
-- 检查更新和下载目录时会连接 GitHub 及其文件服务器。它们会收到 IP 地址和请求信息。应用不会上传收藏、搜索、收听历史或自建地址。
-- 播放时电台及其服务商会收到 IP 地址等网络请求信息。部分第三方线路只提供未加密的 HTTP，优先选 HTTPS。请只从可信来源导入电台。
-- 目录数据的公开许可不涵盖广播节目、名称或商标。项目不提供节目文件，不绕过付费、登录或地区限制。请按所在地规则和电台条款收听。对外分发前请核对内容授权、资质和备案要求。权利人需要更正或移除条目时，可通过仓库 issue 联系维护者。
+从 0.1.3 起，应用在启动或回到前台时自动检查目录更新，每 24 小时最多一次。目录有变化时，客户端会下载约 6 MB 的文件，校验通过后再切换。更新失败时仍可使用本机目录。**更新电台列表无需重新安装应用**，升级应用本身仍需下载新版本。
 
-## 从源码构建
+各端都可以手动检查、查看上次检查时间或关闭自动更新。Android 用户点右上角「＋」或左上角「波间」，选择「电台列表更新」。在 Windows 和浏览器扩展中，打开「设置与更新」即可。
 
-准备 JDK 17、Android SDK Platform 36 和 Build Tools 35.0.0。可在 Android Studio 中打开仓库根目录，或者设置 `JAVA_HOME` 和 `ANDROID_HOME` 后运行以下命令。首次构建需要下载依赖，无需重新获取电台目录。
+## 隐私与反馈
+
+收藏、搜索、收听记录和自建电台都在本机处理，各设备独立保存。目录更新时，能匹配的收藏和历史记录会使用新线路。自建电台及未匹配的记录会保留。
+
+- 设备直接连接电台，波间不存储或转播节目，也没有分析服务。电台及其服务商可收到 IP 地址等请求信息。部分线路使用未加密的 HTTP，请优先选择 HTTPS，只导入可信来源。
+- 检查更新时会访问 GitHub 和文件服务器，它们会收到网络请求信息。扩展需要访问不同域名下的直播和分片，因此申请 HTTP 和 HTTPS 网站权限。扩展不读取网页内容或浏览历史。
+- 电台可能临时停播或限制收听地区。分类由台名和标签推断，同名台偶尔会被误合并。遇到失效线路、错误归类或合并问题，请[提交 Issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new)，附上台名、地区、使用平台、线路域名和现象。请勿公开个人信息、私有地址或带令牌的完整网址。
+
+## 构建与维护
+
+源码包含 Android 客户端 `app/`、Windows 和扩展共用的界面与播放器 `clients/`，以及目录生成和检测脚本 `scripts/`。仓库已包含 `app/src/main/assets/stations.pack`，这是经 gzip 压缩的 SQLite 目录，构建客户端时无需重新检测电台。
+
+<details>
+<summary><strong>构建 Android、Windows 和浏览器扩展</strong></summary>
+
+### Android
+
+准备 JDK 17、Android SDK Platform 36 和 Build Tools 35.0.0。用 Android Studio 打开仓库根目录，或设置 `JAVA_HOME` 和 `ANDROID_HOME` 后运行以下命令。
 
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleRelease
 ```
 
-Linux 和 macOS 将命令开头换成 `./gradlew`。测试使用 Robolectric 运行，覆盖目录检索、翻页、导入、持久化、页面渲染、切换故障线路及定时停止。测试预览在 `app/build/previews/`。屏幕截图由 Android 测试环境渲染。
+Linux 和 macOS 将命令开头换成 `./gradlew`。Robolectric 测试覆盖检索、翻页、导入、持久化、界面渲染、线路切换和定时停止。测试预览位于 `app/build/previews/`。
 
-| 文件 | 用途 |
-| --- | --- |
-| `app/build/outputs/apk/debug/app-debug.apk` | 调试版，包名带 .debug 后缀 |
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | 待签名的发布包 |
-| `app/src/main/assets/stations.pack` | 经 gzip 压缩的 SQLite 电台目录 |
-| `scripts/catalog.py` | 生成目录的 Python 脚本 |
+- 调试版位于 `app/build/outputs/apk/debug/app-debug.apk`，包名带 `.debug` 后缀。
+- 待签名的发布包位于 `app/build/outputs/apk/release/app-release-unsigned.apk`。
 
-## 从头重建初始目录
+### Windows 与扩展
 
-日常更新由 [Radio catalog](.github/workflows/catalog.yml) 自动完成。以下步骤用于重新生成初始快照。发布前需清理会话参数、核验变化的地址，并运行 `python scripts/update_catalog.py check` 检查分发包。更换内置快照时，请同步更新安卓测试的预期数量。
+Windows x64 需要 Node.js 24 和 .NET Framework 4.8。在仓库根目录运行以下命令，两个 ZIP 会生成在 `out/` 下。
 
-使用 Python 3.11 或更高版本。以下命令通过 [Radio Browser API](https://api.radio-browser.info/) 获取社区标记可用的记录，先检测 CN，再检测其余地区。保留本轮的原始导出，便于区分不同地区的同名电台。也可在第一步加 `--input stations.json` 指定已有的 JSON 数组。客户端不会在后台下载目录。
+```powershell
+npm ci --prefix clients
+./clients/build.ps1
+```
+
+只构建扩展时，在安装依赖后运行 `node clients/build.mjs`，从 `out/` 加载扩展文件夹。详见[构建与实播测试说明](docs/desktop.md)。
+
+</details>
+
+<details>
+<summary><strong>从头重建电台目录</strong></summary>
+
+日常更新由 [Radio catalog](.github/workflows/catalog.yml) 完成。以下命令用于重新生成内置快照，最后一步会写入 `app/src/main/assets/stations.pack`。使用 Python 3.11 或更高版本，通过 [Radio Browser API](https://api.radio-browser.info/) 获取社区标记可用的记录，先检测 CN，再检测其余地区。第一步也可加 `--input stations.json` 使用已有的 JSON 数组。
 
 ```sh
 python scripts/catalog.py --save-export out/stations.json
@@ -92,18 +118,25 @@ python scripts/test_world.py
 python scripts/filter_world.py out/cn.pack out/world.jsonl app/src/main/assets/stations.pack out/streams.csv out/regions.csv --export out/stations.json
 ```
 
-请为每次更新指定新的导出文件名和记录文件名。同一范围内各轮共用一份日志。中断后可按原命令续测。建议给清单留出至少一分钟的刷新时间，再复测。必要时增加第 4 或第 5 轮，可降低 `--jobs` 和 `--host-jobs` 控制并发。已在系统中启用本机 HTTP 代理的环境，可为 `probe_world.py` 添加 `--system-proxy` 使用现有设置。
+每次重新生成请使用新的导出和日志文件名。同一范围的多轮检测共用一份日志，中断后可以按原命令续测。建议各轮间隔至少一分钟，必要时追加第 4 或第 5 轮。可降低 `--jobs` 和 `--host-jobs` 控制并发，`probe_world.py` 可加 `--system-proxy` 使用本机 HTTP 代理。
 
-脚本会直接读取第三方直播，完整检测消耗较多流量，结果受网络和时段影响。生成后请核对报告、别名和数量，重新构建并测试。原始导出、检测日志和地址明细留在本地。
+全量检测会读取第三方直播，流量较大，结果受网络和时段影响。发布前检查报告、别名、会话参数和变更地址，运行 `python scripts/update_catalog.py check`。同步更新 Android 测试的预期数量和 `clients/ui/catalog.js` 中的内置摘要及版本时间，再重新构建测试。原始导出、逐地址日志和明细请留在本地。
 
-## 维护与发布
+</details>
 
-GitHub Actions 分开处理 Android 构建和目录更新。构建任务运行测试并保留调试 APK，不持有 Android 发布密钥。目录任务只发布电台数据。正式发布 APK 可使用 Android Studio 的签名功能，或在 Windows 上运行 `./scripts/sign.ps1` 为已构建的发布包签名。
+<details>
+<summary><strong>签名与发布</strong></summary>
 
-首次建立**全新应用**的签名凭据时使用 `./scripts/sign.ps1 -Initialize`。后续更新务必沿用原有凭据，递增 `app/build.gradle` 里的版本号并重新构建。脚本默认将凭据保存在当前用户的 `.android/airdial-signing` 中。密钥和密码文件应一起加密备份，切勿提交到仓库或上传至 Releases。签名和校验通过后，发布 `out/` 中的 APK 与同名 SHA-256 校验文件。
+GitHub Actions 分开处理 [Android 构建](.github/workflows/android.yml)、[目录更新](.github/workflows/catalog.yml)和[安装包发布](.github/workflows/publish.yml)。发布密钥保留在本机。可使用 Android Studio 签名，或在 Windows 上运行 `./scripts/sign.ps1` 为已构建的发布包签名。
 
-发布前请用实体手机复查锁屏收听、蓝牙耳机断开、来电抢占音频、弱网切换和定时停止。Android 机型和电池策略可能影响后台行为。
+仅在为全新应用创建签名凭据时使用 `./scripts/sign.ps1 -Initialize`。后续更新请沿用原有凭据，递增 `app/build.gradle` 中的版本号。凭据默认保存在当前用户的 `.android/airdial-signing` 中，请加密备份密钥和密码文件，切勿提交或上传到 Releases。
 
-## 致谢
+正式发布前，在实体手机上复查锁屏播放、蓝牙耳机断开、来电、弱网切换和定时停止。签名通过后，核对安装包及 SHA-256 校验值。发布工作流中的版本、文件名、输入提交和摘要都需要与待发布文件一致。
 
-目录来自 [Radio Browser 社区](https://www.radio-browser.info/)，其网站将目录数据标为公有领域。播放使用 [AndroidX Media3](https://developer.android.com/media/media3/session/background-playback)。构建使用 Gradle Wrapper。相关组件遵循各自的许可，见 [第三方说明](docs/NOTICE.md)。
+</details>
+
+## 致谢与权利说明
+
+感谢 [Radio Browser 社区](https://www.radio-browser.info/) 提供公开目录。Android 使用 [AndroidX Media3](https://developer.android.com/media/media3/session/background-playback)，电脑端使用 WebView2、hls.js 和 sql.js 等组件。相关许可见[第三方说明](docs/NOTICE.md)。项目目前未为原创代码指定许可证。
+
+目录数据的许可不涵盖广播节目、台名或商标。波间不绕过付费、登录或地区限制。请遵守所在地规则及电台条款，分发前核对所需授权。权利人可通过 [Issues](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues) 联系维护者更正或移除条目。
