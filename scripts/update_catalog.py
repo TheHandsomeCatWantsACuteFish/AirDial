@@ -176,6 +176,19 @@ def select(db, previous, history, day):
     if len(old.keys() & passed)<len(old)*.70:
         raise ValueError('Mass connectivity failure, keep the last release')
     frozen={cc for cc,n in totals.items() if n>=20 and successes[cc]<n*.5}
+    # Resolve redirect aliases globally, including candidates entered under other countries.
+    # Keep established working URLs first. A common audio intro alone is never identity.
+    known=set()
+    redundant=set()
+    for addr in sorted(passed,key=lambda a:(a not in old,not a.startswith('https:'),len(a),a)):
+        identities={('path',world.endpoint(addr))}
+        target=next((p['target'] for p in reversed(history[addr])
+                     if p['status']=='ok' and p.get('target')),None)
+        if target: identities.add(('destination',target))
+        if addr not in old and known.intersection(identities):
+            redundant.add(addr)
+        else:
+            known.update(identities)
     db.execute('create table if not exists failures(digest text primary key,day integer)')
     failed=dict(db.execute('select * from failures'))
     db.execute('delete from failures')
@@ -184,6 +197,7 @@ def select(db, previous, history, day):
         validated,grace=[],[]
         for stream in row[5]:
             addr=stream[0]
+            if addr in redundant:continue
             h=history[addr]
             if addr in passed:
                 success=[r for r in h if r['status']=='ok']
@@ -208,12 +222,8 @@ def select(db, previous, history, day):
             host=urlsplit(validated[0][0]).hostname
             alt=next((k for k,s in enumerate(validated) if urlsplit(s[0]).hostname!=host),None)
             if alt:validated.insert(1,validated.pop(alt))
-        unique=set()
         result=[]
         for stream in validated+grace:
-            key=world.endpoint(stream[0])
-            if key in unique:continue
-            unique.add(key)
             kept.add(stream[0])
             result.append(stream)
         if not result:
@@ -224,7 +234,7 @@ def select(db, previous, history, day):
         raise ValueError('Too many removals in one update')
     clean_aliases(db)
     return dict(probed=len(routes),valid=len(passed),added=len(kept-old.keys()),
-                removed=len(old.keys()-kept),retained_unconfirmed=len(kept-passed),
+                duplicates=len(redundant),removed=len(old.keys()-kept),retained_unconfirmed=len(kept-passed),
                 protected_regions=sorted(frozen))
 
 def manifest(pack, revision):

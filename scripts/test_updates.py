@@ -53,6 +53,16 @@ class Updates(unittest.TestCase):
             self.assertEqual(stats['removed'],n)
         self.assertEqual(len(updates.rows(db)),79)
 
+    def test_new_redirects_do_not_resurrect_duplicates(self):
+        old,db=fixture(),fixture()
+        updates.merge(db,[new('Unrelated alias',101),new('Different feed',102)])
+        log=results(db)
+        log[addr(5)][0]['target']=log[addr(101)][0]['target']='same-endpoint'
+        log[addr(5)][0]['hash']=log[addr(102)][0]['hash']='same-intro'
+        stats=updates.select(db,old,log,1)
+        self.assertEqual((stats['duplicates'],stats['added'],stats['removed']),(1,1,0))
+        self.assertIn('Different feed',[r[0] for r in updates.rows(db).values()])
+
     def test_recovery_resets_failure_counter(self):
         old,db=fixture(),fixture()
         for day,failed in [(1,{addr(3)}),(8,set()),(15,{addr(3)})]:
