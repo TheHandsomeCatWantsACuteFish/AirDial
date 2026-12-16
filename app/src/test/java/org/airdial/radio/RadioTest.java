@@ -354,7 +354,7 @@ public class RadioTest {
             org.robolectric.Shadows.shadowOf(languages).clickOnItem(1);
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals("zh", Language.mode(app));
-            assertEquals("波间", activity.get().getString(R.string.app_name));
+            assertEquals("世界之声", activity.get().getString(R.string.app_name));
             assertNotNull(button(activity.get().findViewById(android.R.id.content), "搜索电台"));
         }
         assertEquals(1, new Library(app).stars.size());
@@ -362,7 +362,7 @@ public class RadioTest {
                 Robolectric.buildActivity(MainActivity.class).setup()) {
             View root = reopened.get().findViewById(android.R.id.content);
             assertNotNull(button(root, "搜索电台"));
-            assertEquals("波间", reopened.get().getString(R.string.app_name));
+            assertEquals("世界之声", reopened.get().getString(R.string.app_name));
         }
         Language.set(app, "system");
         assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
@@ -413,7 +413,7 @@ public class RadioTest {
 
     @Test
     public void chineseSystemAndManualEnglish() {
-        assertEquals("波间", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("世界之声", Language.wrap(app).getString(R.string.app_name));
         Language.set(app, "en");
         assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
         assertEquals("News", Language.display(Language.wrap(app), "新闻"));

@@ -1,10 +1,10 @@
 <img src="clients/logo.svg" align="right" width="76" alt="AirDial icon">
 
-# AirDial · 波间
+# AirDial · 世界之声
 
 [简体中文](README.md)　|　**English**　·　[Latest release](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[Report a problem](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-AirDial is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. The interface is available in **English and Simplified Chinese**.
+AirDial (世界之声) is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. The interface is available in **English and Simplified Chinese**.
 
 All three clients share a station catalog. AirDial groups multiple streams for the same station into one entry and **automatically tries another stream if a connection fails**. You can browse and search offline. Live audio requires an internet connection.
 
@@ -16,13 +16,13 @@ All three clients share a station catalog. AirDial groups multiple streams for t
 
 ## Download and install
 
-| Platform | Version 0.1.5 | Installation |
+| Platform | Version 0.1.6 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-0.1.5.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Windows-x64-0.1.5.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Chrome-Edge-0.1.5.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-0.1.6.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Windows-x64-0.1.6.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Chrome-Edge-0.1.6.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.5) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.6) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -34,7 +34,7 @@ The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://d
 
 ## Change the language
 
-Version 0.1.5 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
+Version 0.1.6 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
 
 - **Android** — Tap **＋** → **Language · 界面语言**. You can also tap the app name in the upper left and select **Language**.
 - **Windows and the extension** — Open **Settings** (设置与更新) and use the language selector at the top.
@@ -51,7 +51,7 @@ Choose **System default**, **简体中文**, or **English**. Each client remembe
 
 ## Where the stations come from
 
-AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.5**, dated December 16, 2026. Counts change as the catalog updates.
+AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.6**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |

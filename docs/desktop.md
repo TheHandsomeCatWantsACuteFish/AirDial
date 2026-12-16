@@ -1,7 +1,7 @@
-# 电脑上收听波间
+# 电脑上收听世界之声
 
-<img src="windows.png" width="620" alt="波间 Windows 主窗口">
-<img src="extension.png" width="230" alt="波间浏览器扩展弹窗">
+<img src="windows.png" width="620" alt="世界之声 Windows 主窗口">
+<img src="extension.png" width="230" alt="世界之声浏览器扩展弹窗">
 
 从 [GitHub Releases](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest) 的 Assets 下载对应平台的压缩包。名称带有 Source code 的压缩包供开发者使用。
 
@@ -15,10 +15,10 @@
 
 建议使用最新的桌面浏览器，扩展使用 Manifest V3、后台音频页面和 Chrome 116 起提供的上下文查询接口。
 
-1. 下载 `AirDial-Chrome-Edge-0.1.5.zip`，解压到准备长期保留的文件夹。
+1. 下载 `AirDial-Chrome-Edge-0.1.6.zip`，解压到准备长期保留的文件夹。
 2. 在 Chrome 地址栏打开 `chrome://extensions`，或在 Edge 地址栏打开 `edge://extensions`。
 3. 启用「开发者模式」，点击「加载已解压的扩展程序」或「加载解压缩的扩展」，选中**直接包含 manifest.json 的文件夹**。
-4. 在扩展菜单中固定「波间」。点击图标收听，关闭弹窗后可以继续播放。右上角的展开按钮可打开完整播放器。要停止播放，点播放器中的方形停止键。
+4. 在扩展菜单中固定「世界之声」。点击图标收听，关闭弹窗后可以继续播放。右上角的展开按钮可打开完整播放器。要停止播放，点播放器中的方形停止键。
 
 详见 [Chrome 加载扩展说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) 和 [Edge 加载扩展说明](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading)。开发者模式下更新程序时，将新版本解压到原文件夹并在扩展管理页面重新加载。移动文件夹或卸载扩展可能丢失个人记录。
 

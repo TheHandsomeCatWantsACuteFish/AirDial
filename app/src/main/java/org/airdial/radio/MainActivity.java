@@ -428,13 +428,22 @@ public final class MainActivity extends Activity {
         Icon brand = button(BRAND, INK, 28, getString(R.string.about), this::about);
         add(toolbar, brand, 32, MATCH_PARENT);
         space(toolbar, 8);
+        LinearLayout wordmark = line(false);
+        flex(toolbar, wordmark);
         TextView logo = label(getString(R.string.app_name), 23, INK, true);
+        logo.setAutoSizeTextTypeUniformWithConfiguration(
+                15, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         touch(logo, getString(R.string.about), this::about);
-        add(toolbar, logo, WRAP_CONTENT, MATCH_PARENT);
-        space(toolbar, 9);
-        TextView english = label(getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh") ? "AIR DIAL" : "", 10, 0xff4f706d, true);
-        english.setLetterSpacing(.15f);
-        flex(toolbar, english);
+        add(wordmark, logo, WRAP_CONTENT, MATCH_PARENT);
+        if (getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh")) {
+            TextView english = label("AirDial", 11, 0xff4f706d, true);
+            english.setLetterSpacing(.06f);
+            space(wordmark, 8);
+            flex(wordmark, english);
+            english.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) ->
+                    v.setVisibility(r - l >= english.getPaint().measureText("AirDial") + dp(2)
+                            ? View.VISIBLE : View.INVISIBLE));
+        }
         add(toolbar, button(SEARCH, INK, 23, getString(R.string.search), () -> showSearch(true)), 46, 46);
         FrameLayout timerContainer = new FrameLayout(this);
         timerIcon = new Icon(this, TIMER, INK, 23);

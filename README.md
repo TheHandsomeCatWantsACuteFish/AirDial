@@ -1,10 +1,10 @@
-<img src="clients/logo.svg" align="right" width="76" alt="波间图标">
+<img src="clients/logo.svg" align="right" width="76" alt="世界之声图标">
 
-# 波间 · AirDial
+# 世界之声 · AirDial
 
 **简体中文**　|　[English](README.en.md)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-波间是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
+世界之声（AirDial）是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
 
 三个客户端共用一份电台目录。**同一个电台的多条播放地址会合并为备用线路**，连接失败时播放器自动尝试下一条。目录可离线搜索，收听直播需要联网。
 
@@ -16,13 +16,13 @@
 
 ## 下载与安装
 
-| 平台 | 0.1.5 正式版 | 安装方法 |
+| 平台 | 0.1.6 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-0.1.5.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Windows-x64-0.1.5.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Chrome-Edge-0.1.5.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-0.1.6.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Windows-x64-0.1.6.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Chrome-Edge-0.1.6.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.5) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.6) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -30,11 +30,11 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 1. 在地址栏打开 `chrome://extensions` 或 `edge://extensions`。
 2. 开启「开发者模式」，点击「加载已解压的扩展程序」，选择直接包含 `manifest.json` 的文件夹。
-3. 在工具栏固定「波间」。点击图标就能收听，点击右上角的展开按钮可打开完整播放器。扩展尚未上架商店，安装后请保留解压文件夹。
+3. 在工具栏固定「世界之声」。点击图标就能收听，点击右上角的展开按钮可打开完整播放器。扩展尚未上架商店，安装后请保留解压文件夹。
 
 ## 切换语言
 
-0.1.5 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
+0.1.6 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
 
 - **Android**　点右上角「＋」→「界面语言 · Language」，也可以点左上角应用名称进入「关于」后选择语言。
 - **Windows 和浏览器扩展**　打开「设置与更新 / Settings」，在顶部选择语言。
@@ -51,7 +51,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.5 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.6 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |
@@ -65,13 +65,13 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 从 0.1.3 起，应用在启动或回到前台时自动检查目录更新，每 24 小时最多一次。目录有变化时，客户端会下载约 6 MB 的文件，校验通过后再切换。更新失败时仍可使用本机目录。**更新电台列表无需重新安装应用**，升级应用本身仍需下载新版本。
 
-各端都可以手动检查、查看上次检查时间或关闭自动更新。Android 用户点右上角「＋」或左上角「波间」，选择「电台列表更新」。在 Windows 和浏览器扩展中，打开「设置与更新」即可。
+各端都可以手动检查、查看上次检查时间或关闭自动更新。Android 用户点右上角「＋」或左上角「世界之声」，选择「电台列表更新」。在 Windows 和浏览器扩展中，打开「设置与更新」即可。
 
 ## 隐私与反馈
 
 收藏、搜索、收听记录和自建电台都在本机处理，各设备独立保存。目录更新时，能匹配的收藏和历史记录会使用新线路。自建电台及未匹配的记录会保留。
 
-- 设备直接连接电台，波间不存储或转播节目，也没有分析服务。电台及其服务商可收到 IP 地址等请求信息。部分线路使用未加密的 HTTP，请优先选择 HTTPS，只导入可信来源。
+- 设备直接连接电台，世界之声不存储或转播节目，也没有分析服务。电台及其服务商可收到 IP 地址等请求信息。部分线路使用未加密的 HTTP，请优先选择 HTTPS，只导入可信来源。
 - 检查更新时会访问 GitHub 和文件服务器，它们会收到网络请求信息。扩展需要访问不同域名下的直播和分片，因此申请 HTTP 和 HTTPS 网站权限。扩展不读取网页内容或浏览历史。
 - 电台可能临时停播或限制收听地区。分类由台名和标签推断，同名台偶尔会被误合并。遇到失效线路、错误归类或合并问题，请[提交 Issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new)，附上台名、地区、使用平台、线路域名和现象。请勿公开个人信息、私有地址或带令牌的完整网址。
 
@@ -148,4 +148,4 @@ GitHub Actions 分开处理 [Android 构建](.github/workflows/android.yml)、[�
 
 感谢 [Radio Browser 社区](https://www.radio-browser.info/) 提供公开目录。Android 使用 [AndroidX Media3](https://developer.android.com/media/media3/session/background-playback)，电脑端使用 WebView2、hls.js 和 sql.js 等组件。相关许可见[第三方说明](docs/NOTICE.md)。项目目前未为原创代码指定许可证。
 
-目录数据的许可不涵盖广播节目、台名或商标。波间不绕过付费、登录或地区限制。请遵守所在地规则及电台条款，分发前核对所需授权。权利人可通过 [Issues](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues) 联系维护者更正或移除条目。
+目录数据的许可不涵盖广播节目、台名或商标。世界之声不绕过付费、登录或地区限制。请遵守所在地规则及电台条款，分发前核对所需授权。权利人可通过 [Issues](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues) 联系维护者更正或移除条目。

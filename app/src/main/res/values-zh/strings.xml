@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">波间</string>
+    <string name="app_name">世界之声</string>
     <string name="discover">发现</string>
     <string name="favorites">收藏</string>
     <string name="recent">最近</string>
@@ -15,7 +15,7 @@
     <string name="catalog_retry">电台目录加载失败，请检查剩余空间后点此重试</string>
     <string name="loading">正在准备电台…</string>
     <string name="shuffle">随机听</string>
-    <string name="about">关于波间</string>
+    <string name="about">关于世界之声</string>
     <string name="search">搜索电台</string>
     <string name="sleep">睡眠定时</string>
     <string name="add_station">添加电台</string>
@@ -71,7 +71,7 @@
     <string name="manual">输入直播地址</string>
     <string name="import_list">从文件导入 M3U / M3U8 列表</string>
     <string name="updates">电台列表更新</string>
-    <string name="attribution">关于波间与电台来源</string>
+    <string name="attribution">关于世界之声与电台来源</string>
     <string name="no_files">没有可用的文件管理器</string>
     <string name="optional_name">电台名称（可选）</string>
     <string name="stream_hint">https://…  直播流地址</string>
@@ -98,7 +98,7 @@
     <string name="auto_update">自动更新电台列表</string>
     <string name="close">关闭</string>
     <string name="check_now">立即检查</string>
-    <string name="about_title">波间  /  AIR DIAL</string>
+    <string name="about_title">世界之声 · AirDial</string>
     <string name="about_text">免费网络收音机  ·  %1$s\n\n电台目录来自 Radio Browser 社区。条目可能失效、标注错误或存在地区限制。长按电台可以查看线路。\n\n播放时设备会直接连接第三方电台，对方可获得 IP 地址。部分电台仅提供未加密的 HTTP 连接。收藏、历史和自建电台仅保存在本机。\n\n更新列表时会连接 GitHub，无需登录。可在「电台列表更新」中关闭自动更新。\n\n请遵守所在地法规和电台使用条款。目录数据不包含节目授权。</string>
     <string name="ok">知道了</string>
     <string name="like_name">收藏%1$s</string>

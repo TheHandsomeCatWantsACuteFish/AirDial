@@ -3,7 +3,7 @@ import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const ext = resolve('../out/AirDial-Chrome-Edge-0.1.5')
+const ext = resolve('../out/AirDial-Chrome-Edge-0.1.6')
 const dist = resolve('../build/clients')
 const ctx = await chromium.launchPersistentContext('', {
   channel:process.env.TEST_CHANNEL || 'chromium', headless:true, args:['--mute-audio','--load-extension='+ext,'--disable-extensions-except='+ext],
@@ -35,11 +35,19 @@ try {
   assert.equal(await p.locator('html').getAttribute('lang'),auto)
   await change('en')
   assert.equal(await p.locator('#heading').textContent(),'Discover')
+  assert.equal(await p.title(),'AirDial')
+  assert.equal(await p.locator('.brand').innerText(),'AirDial')
   await p.selectOption('#region','CN')
   await p.selectOption('#area','北京')
   assert.equal(await p.locator('#area option:checked').textContent(),'Beijing')
   await change('zh')
   assert.equal(await p.locator('#area option:checked').textContent(),'北京')
+  assert.equal(await p.title(),'世界之声 · AirDial')
+  assert.match(await p.locator('.brand').innerText(),/世界之声/)
+  for (const width of [800,1080]) {
+    await p.setViewportSize({width,height:738})
+    assert.ok(await p.locator('.brand').evaluate(el => el.scrollWidth <= el.clientWidth && el.offsetHeight < 60))
+  }
   const regions = [
     ['HK','香港','中国香港','Hong Kong, China'],
     ['MO','澳门','中国澳门','Macao, China'],

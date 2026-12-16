@@ -18,27 +18,27 @@ jobs:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      VERSION: v0.1.5
+      VERSION: v0.1.6
       # Temporary file transfer commit. The source branch never contains compiled packages.
-      INPUT_COMMIT: 6b0b2e4d5a91e352cb99b5b104884e50de99626e
+      INPUT_COMMIT: 906bc0fbbab1139bd912953bd0be993c2577d1d0
     steps:
       - name: Fetch the three locally tested files and verify their SHA-256 digests
         shell: bash
         run: |
           set -euo pipefail
           cat > SHA256SUMS.txt <<'SUMS'
-          1859161e51ba751727f0bf160c0c27da95b3238fce724aef442f82e2b8856be4  AirDial-0.1.5.apk
-          9ff9a25ec9a168f8f19abc8ee5aafa26e713c94a2a84641b6ca74becffaa1be2  AirDial-Windows-x64-0.1.5.zip
-          6aada2373c4e9136ad25ceef9651337ea0d8a318a1bc352074249f9118903650  AirDial-Chrome-Edge-0.1.5.zip
+          0803a42fff09a4d0a99899de43098769e387996bc165bbfcbf8b67c7468c0c6e  AirDial-0.1.6.apk
+          99a55a2f3bdc42b899f1e810cb043bb59f6651f91569ad9c2a4c819c361f5a43  AirDial-Windows-x64-0.1.6.zip
+          28625a2916644030e8425841324c69211eabd509c0fb12f4fd2ba8c7228d6f59  AirDial-Chrome-Edge-0.1.6.zip
           SUMS
           curl --fail --silent --show-error --location --retry 4 --max-time 180 \
             "https://codeload.github.com/$GH_REPO/zip/$INPUT_COMMIT" -o transfer.zip
           while read -r hash name; do
-            unzip -p transfer.zip "*/transfer5/$name.??" > "$name"
+            unzip -p transfer.zip "*/transfer6/$name.??" > "$name"
           done < SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
-          unzip -tq AirDial-Windows-x64-0.1.5.zip
-          unzip -tq AirDial-Chrome-Edge-0.1.5.zip
+          unzip -tq AirDial-Windows-x64-0.1.6.zip
+          unzip -tq AirDial-Chrome-Edge-0.1.6.zip
       - name: Publish with the exact source revision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,28 +46,37 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<'NOTES'
-          ## 波间 · AirDial 0.1.5
+          ## 世界之声 · AirDial 0.1.6
 
-          **地区名称更新 · Region labels**
+          **中文名称更新 · New Chinese name**
 
-          Android、Windows 和 Chrome / Edge 扩展统一显示中国香港、中国澳门、中国台湾。地区筛选、电台信息和搜索使用相同的中英文名称，电台原名和收藏保持不变。
+          中文名称正式改为「世界之声」，英文名称仍为 AirDial。安卓版、Windows 便携版和 Chrome / Edge 扩展已同步更新，支持跟随系统或手动选择简体中文、英文。
 
-          The region picker, station details and search now use **Hong Kong, China**, **Macao, China** and **Taiwan, China** across Android, Windows and the browser extension. Existing station names and favorites stay intact.
+          Android 可直接覆盖升级。Windows 请先退出程序，再完整解压。扩展请解压到原文件夹，在扩展管理页面重新加载，以保留本地设置和收藏。
 
-          [中文指南](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.5/README.md) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.5/README.en.md)
+          **AirDial** now uses **世界之声** as its Chinese name across Android, Windows, Chrome and Edge. The English name stays AirDial. The Android package ID and signing certificate are unchanged, so you can install this update over your existing app.
+
+          [中文指南](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.6/README.md) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.6/README.en.md)
 
           | 平台 | 下载与安装 |
           | --- | --- |
-          | Android 8.0+ | [下载 APK · Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-0.1.5.apk) |
-          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Windows-x64-0.1.5.zip)，完整解压后打开 AirDial.exe。未作 Windows 代码签名，需要 WebView2。 |
-          | Chrome / Edge 桌面版 | [扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Chrome-Edge-0.1.5.zip)，解压后启用开发者模式，加载包含 manifest.json 的文件夹。 |
+          | Android 8.0+ | [下载 APK · Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-0.1.6.apk) |
+          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Windows-x64-0.1.6.zip)，完整解压后打开 AirDial.exe。未作 Windows 代码签名，需要 WebView2。 |
+          | Chrome / Edge 桌面版 | [扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Chrome-Edge-0.1.6.zip)，解压后启用开发者模式，加载包含 manifest.json 的文件夹。 |
 
-          [电脑端安装图文说明](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.5/docs/desktop.md) · 下方提供文件校验值和完整源码。各地区可收听的电台会随网络和电台策略变化。
+          [电脑端安装图文说明](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.6/docs/desktop.md) · 下方提供文件校验值和完整源码。各地区可收听的电台会随网络和电台策略变化。
 
           Windows is unsigned. For an extension upgrade, extract over the original folder and reload the extension.
 
           Android 签名证书 SHA-256 为 `3c88182ef014171aa9f5ba302bea51383daf917a833514c93edd79f761c773e2`。
           NOTES
+          # Keep the live catalog tag, manifest and station assets unchanged.
+          if [[ "$VERSION" == "v0.1.6" ]]; then
+            catalog_id=$(gh api "repos/$GH_REPO/releases/tags/catalog-v1" --jq 'select(.prerelease == true) | .id')
+            if [[ -n "$catalog_id" ]]; then
+              gh api --method PATCH "repos/$GH_REPO/releases/$catalog_id" -f name='世界之声 · 在线电台目录' --silent
+            fi
+          fi
           gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
-            --title "波间 AirDial 0.1.5 · Android / Windows / Chrome / Edge" --notes-file notes.md \
-            AirDial-0.1.5.apk AirDial-Windows-x64-0.1.5.zip AirDial-Chrome-Edge-0.1.5.zip SHA256SUMS.txt
+            --title "世界之声 AirDial 0.1.6 · Android / Windows / Chrome / Edge" --notes-file notes.md \
+            AirDial-0.1.6.apk AirDial-Windows-x64-0.1.6.zip AirDial-Chrome-Edge-0.1.6.zip SHA256SUMS.txt

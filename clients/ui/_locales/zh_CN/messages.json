@@ -1,11 +1,11 @@
 {
   "appName": {
-    "message": "波间 · AirDial"
+    "message": "世界之声 · AirDial"
   },
   "description": {
     "message": "收听世界各地的网络广播，支持后台播放、收藏、备用线路及电台列表更新。"
   },
   "action": {
-    "message": "打开波间"
+    "message": "打开世界之声"
   }
 }

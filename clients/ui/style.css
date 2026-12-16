@@ -10,7 +10,8 @@ button:hover,select:hover{background:#e7ede8}
 button:disabled{opacity:.6}
 .icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
 aside{display:flex;flex-direction:column;width:194px;flex-shrink:0;border-right:1px solid var(--line);background:#f0f1ea;padding:30px 16px 20px}
-.brand{font-size:22px;font-weight:800;display:flex;align-items:center;gap:12px;line-height:1.12;margin:0 14px 42px;letter-spacing:2px}
+.brand{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px;line-height:1.12;margin:0 7px 42px;letter-spacing:1px;white-space:nowrap}
+.brand img{flex:none}
 small{display:block;font:600 13px 'Segoe UI',sans-serif;letter-spacing:.9px;margin-top:2px}
 nav,.tools{display:grid;gap:6px}
 aside button{justify-content:flex-start;padding:14px 19px;gap:13px;font-size:15px;white-space:nowrap}
@@ -83,6 +84,8 @@ dialog input:not([type=checkbox]){padding:10px;width:100%;border:1px solid var(-
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:11px 18px;white-space:nowrap}
 @media(max-width:960px){
   aside{width:152px;padding-inline:10px}
+  .brand{font-size:18px;gap:7px;margin-inline:4px}
+  .brand img{width:36px}
   aside button{padding-inline:12px}
   main{padding:18px 20px 0}
   .controls{gap:3px}

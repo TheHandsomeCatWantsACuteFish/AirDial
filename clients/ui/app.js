@@ -91,7 +91,7 @@ async function dispatch(type, extra={}) {
     if (result?.error) throw Error(result.error)
     if (type === 'state' && !result?.station) reflect({...state, status:'idle',until:0})
     else if (type !== 'volume') reflect(result)
-  } catch (e) { console.warn(e); notice(tr('播放器连接失败，请重新打开波间')) }
+  } catch (e) { console.warn(e); notice(tr('播放器连接失败，请重新打开世界之声')) }
 }
 if (desktop) window.addEventListener('tuned',e => reflect(e.detail))
 else chrome.runtime.onMessage.addListener(msg => { if (msg.to === 'ui') reflect(msg.state) })

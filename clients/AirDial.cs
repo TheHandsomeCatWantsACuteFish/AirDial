@@ -9,8 +9,8 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyProduct("波间 · AirDial")]
-[assembly: System.Reflection.AssemblyVersion("0.1.5.0")]
+[assembly: System.Reflection.AssemblyProduct("世界之声 · AirDial")]
+[assembly: System.Reflection.AssemblyVersion("0.1.6.0")]
 
 sealed class AirDial : Form
 {
@@ -41,7 +41,7 @@ sealed class AirDial : Form
         profile = check ? Path.Combine(Path.GetTempPath(), "AirDialTest-" + Guid.NewGuid())
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AirDial");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = systemChinese ? "波间 · AirDial" : "AirDial";
+        Text = systemChinese ? "世界之声 · AirDial" : "AirDial";
         MinimumSize = new Size(760, 565);
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1080, 738);
@@ -54,7 +54,7 @@ sealed class AirDial : Form
         tray.Text = Text;
         tray.DoubleClick += delegate { Restore(); };
         var menu = new ContextMenuStrip();
-        menu.Items.Add("打开波间", null, delegate { Restore(); });
+        menu.Items.Add("打开世界之声", null, delegate { Restore(); });
         menu.Items.Add("停止播放", null, delegate { if (view.CoreWebView2 != null) view.ExecuteScriptAsync("window.radioCommand({type:'stop'})"); });
         menu.Items.Add("退出", null, delegate { Close(); });
         tray.ContextMenuStrip = menu;
@@ -68,9 +68,9 @@ sealed class AirDial : Form
 
     void SetLanguage(bool chinese)
     {
-        Text = tray.Text = chinese ? "波间 · AirDial" : "AirDial";
+        Text = tray.Text = chinese ? "世界之声 · AirDial" : "AirDial";
         var items = tray.ContextMenuStrip.Items;
-        items[0].Text = chinese ? "打开波间" : "Open AirDial";
+        items[0].Text = chinese ? "打开世界之声" : "Open AirDial";
         items[1].Text = chinese ? "停止播放" : "Stop playback";
         items[2].Text = chinese ? "退出" : "Quit";
     }
@@ -104,7 +104,7 @@ sealed class AirDial : Form
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
                 systemChinese ? "window.airDialSystem='zh'" : "window.airDialSystem='en'");
             core.DocumentTitleChanged += delegate {
-                if (core.DocumentTitle == "AirDial" || core.DocumentTitle == "波间 · AirDial")
+                if (core.DocumentTitle == "AirDial" || core.DocumentTitle == "世界之声 · AirDial")
                     SetLanguage(core.DocumentTitle != "AirDial");
             };
             if (test) core.IsMuted = true;
@@ -133,7 +133,7 @@ sealed class AirDial : Form
                 || (target.Scheme != "http" && target.Scheme != "https") || target.IsLoopback || target.UserInfo.Length != 0)
                 throw new InvalidDataException();
             using (var req = new HttpRequestMessage(HttpMethod.Get, target)) {
-                req.Headers.UserAgent.ParseAdd("AirDial/0.1.5");
+                req.Headers.UserAgent.ParseAdd("AirDial/0.1.6");
                 if (e.Request.Headers.Contains("Range")) req.Headers.Range =
                     System.Net.Http.Headers.RangeHeaderValue.Parse(e.Request.Headers.GetHeader("Range"));
                 using (var response = await client.SendAsync(req)) {
