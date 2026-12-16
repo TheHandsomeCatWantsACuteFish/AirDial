@@ -16,13 +16,13 @@ All three clients share a station catalog. AirDial groups multiple streams for t
 
 ## Download and install
 
-| Platform | Version 0.1.6 | Installation |
+| Platform | Version 0.1.8 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-0.1.6.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Windows-x64-0.1.6.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Chrome-Edge-0.1.6.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-0.1.8.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Windows-x64-0.1.8.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Chrome-Edge-0.1.8.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.6) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.8) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -34,7 +34,7 @@ The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://d
 
 ## Change the language
 
-Version 0.1.6 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
+Version 0.1.8 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
 
 - **Android** — Tap **＋** → **Language · 界面语言**. You can also tap the app name in the upper left and select **Language**.
 - **Windows and the extension** — Open **Settings** (设置与更新) and use the language selector at the top.
@@ -51,7 +51,7 @@ Choose **System default**, **简体中文**, or **English**. Each client remembe
 
 ## Where the stations come from
 
-AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.6**, dated December 16, 2026. Counts change as the catalog updates.
+AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.8**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |
@@ -67,12 +67,18 @@ Starting with version 0.1.3, AirDial checks for updates at most once every 24 ho
 
 You can check manually, see the last check time, or turn off automatic updates on any platform. On Android, tap **＋** or **AirDial** at the top, then choose **Station updates**. On Windows and in the extension, open **Settings**.
 
+**Station updates** (mirror and offline imports require 0.1.8 or later)
+
+- Choose **＋ → Station updates** on Android or **Settings** on Windows and in the extension. Select **Update now** at any time, even with automatic checks off.
+- **Automatic** tries GitHub first and switches to jsDelivr if needed. Choose **GitHub direct** or **jsDelivr mirror** to use just one source. The mirror may lag behind GitHub. Availability varies by network.
+- If neither source is reachable, ask someone you trust to [download the latest offline file](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/AirDial-stations.airdial) and send you `AirDial-stations.airdial`. Choose **Import file** or **Import offline file**. The import works offline and keeps custom stations. Use **＋** to import personal M3U playlists separately.
+
 ## Privacy and feedback
 
 Searches, favorites, listening history, and custom stations stay on the device. They do not sync across devices. When AirDial recognizes a saved station after an update, it uses the new streams. It keeps custom stations and unmatched entries.
 
 - Your device connects directly to the broadcaster. AirDial has no analytics service and does not record or relay programs. Broadcasters and their providers receive network information such as your IP address. Some streams use unencrypted HTTP. Prefer HTTPS and import only trusted lists.
-- Update checks send requests to GitHub and its file servers. The extension needs HTTP and HTTPS host permissions to retrieve streams and HLS segments across many domains. It does not read web pages or browsing history.
+- Online checks contact GitHub and its file servers or jsDelivr, depending on the selected source. The extension needs HTTP and HTTPS host permissions to retrieve streams and HLS segments across many domains. It does not read web pages or browsing history.
 - Stations may go offline or restrict access by region. Genre labels come from station names and tags, and stations with similar names can be grouped incorrectly. [Open an issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new) with the station name, region, platform, stream hostname, and what happened. Omit personal information, private URLs, and access tokens.
 
 ## Build and maintain AirDial
@@ -129,7 +135,7 @@ python scripts/filter_world.py out/cn.pack out/world.jsonl app/src/main/assets/s
 
 Use new export and log filenames for each rebuild. Reuse the same log across attempts for a given region set. Repeat the same command to resume an interrupted run. Wait at least a minute between attempts and add a fourth or fifth pass if needed. Lower `--jobs` and `--host-jobs` to reduce concurrency. With `probe_world.py`, use `--system-proxy` to use the system HTTP proxy.
 
-A full scan consumes considerable bandwidth and results depend on the network and time of day. Before publishing, review reports, aliases, session parameters, and changed URLs. Run `python scripts/update_catalog.py check`. Update the expected counts in Android tests and the bundled digest and revision in `clients/ui/catalog.js`, then rebuild and test. Keep raw exports and per-stream logs local.
+A full scan consumes considerable bandwidth and results depend on the network and time of day. Before publishing, review reports, aliases, session parameters, and changed URLs. Run `python scripts/update_catalog.py check`. Update the expected counts in Android tests, `CatalogUpdates.BUNDLED_REVISION` and the bundled digest and revision in `clients/ui/catalog.js`, then rebuild and test. Keep raw exports and per-stream logs local.
 
 </details>
 

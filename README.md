@@ -16,13 +16,13 @@
 
 ## 下载与安装
 
-| 平台 | 0.1.6 正式版 | 安装方法 |
+| 平台 | 0.1.8 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-0.1.6.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Windows-x64-0.1.6.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/AirDial-Chrome-Edge-0.1.6.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-0.1.8.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Windows-x64-0.1.8.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Chrome-Edge-0.1.8.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.6) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.6/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.8) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -34,7 +34,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 切换语言
 
-0.1.6 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
+0.1.8 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
 
 - **Android**　点右上角「＋」→「界面语言 · Language」，也可以点左上角应用名称进入「关于」后选择语言。
 - **Windows 和浏览器扩展**　打开「设置与更新 / Settings」，在顶部选择语言。
@@ -51,7 +51,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.6 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.8 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |
@@ -65,14 +65,20 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 从 0.1.3 起，应用在启动或回到前台时自动检查目录更新，每 24 小时最多一次。目录有变化时，客户端会下载约 6 MB 的文件，校验通过后再切换。更新失败时仍可使用本机目录。**更新电台列表无需重新安装应用**，升级应用本身仍需下载新版本。
 
-各端都可以手动检查、查看上次检查时间或关闭自动更新。Android 用户点右上角「＋」或左上角「世界之声」，选择「电台列表更新」。在 Windows 和浏览器扩展中，打开「设置与更新」即可。
+各端都可以手动检查、查看上次检查时间或关闭自动更新。Android 用户点右上角「＋」或左上角「世界之声」，选择「播放源更新」。在 Windows 和浏览器扩展中，打开「设置与更新」即可。
+
+**播放源更新**（0.1.8 起支持镜像和离线包）
+
+- Android 点「＋」→「播放源更新」。Windows 和扩展打开「设置与更新」。点「立即更新」可以随时检查，关闭每日自动检查也能使用。
+- 「自动切换」先连接 GitHub，失败后尝试 jsDelivr。也可以固定选「GitHub 直连」或「jsDelivr 镜像」。镜像有时会比 GitHub 稍晚同步，实际可用性取决于网络。
+- 如果两条线路都不可用，请能访问 GitHub 的朋友[下载最新离线包](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/AirDial-stations.airdial)，把 `AirDial-stations.airdial` 传给你。点「导入离线包」，选择收到的文件。只导入可信文件。导入不需要访问 GitHub，也不会覆盖自建电台。M3U 自建列表请从「＋」单独导入。
 
 ## 隐私与反馈
 
 收藏、搜索、收听记录和自建电台都在本机处理，各设备独立保存。目录更新时，能匹配的收藏和历史记录会使用新线路。自建电台及未匹配的记录会保留。
 
 - 设备直接连接电台，世界之声不存储或转播节目，也没有分析服务。电台及其服务商可收到 IP 地址等请求信息。部分线路使用未加密的 HTTP，请优先选择 HTTPS，只导入可信来源。
-- 检查更新时会访问 GitHub 和文件服务器，它们会收到网络请求信息。扩展需要访问不同域名下的直播和分片，因此申请 HTTP 和 HTTPS 网站权限。扩展不读取网页内容或浏览历史。
+- 在线更新按所选线路访问 GitHub 及其文件服务器或 jsDelivr，它们会收到网络请求信息。扩展需要访问不同域名下的直播和分片，因此申请 HTTP 和 HTTPS 网站权限。扩展不读取网页内容或浏览历史。
 - 电台可能临时停播或限制收听地区。分类由台名和标签推断，同名台偶尔会被误合并。遇到失效线路、错误归类或合并问题，请[提交 Issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new)，附上台名、地区、使用平台、线路域名和现象。请勿公开个人信息、私有地址或带令牌的完整网址。
 
 ## 构建与维护
@@ -129,7 +135,7 @@ python scripts/filter_world.py out/cn.pack out/world.jsonl app/src/main/assets/s
 
 每次重新生成请使用新的导出和日志文件名。同一范围的多轮检测共用一份日志，中断后可以按原命令续测。建议各轮间隔至少一分钟，必要时追加第 4 或第 5 轮。可降低 `--jobs` 和 `--host-jobs` 控制并发，`probe_world.py` 可加 `--system-proxy` 使用本机 HTTP 代理。
 
-全量检测会读取第三方直播，流量较大，结果受网络和时段影响。发布前检查报告、别名、会话参数和变更地址，运行 `python scripts/update_catalog.py check`。同步更新 Android 测试的预期数量和 `clients/ui/catalog.js` 中的内置摘要及版本时间，再重新构建测试。原始导出、逐地址日志和明细请留在本地。
+全量检测会读取第三方直播，流量较大，结果受网络和时段影响。发布前检查报告、别名、会话参数和变更地址，运行 `python scripts/update_catalog.py check`。同步更新 Android 测试的预期数量、`CatalogUpdates.BUNDLED_REVISION` 和 `clients/ui/catalog.js` 中的内置摘要及版本时间，再重新构建测试。原始导出、逐地址日志和明细请留在本地。
 
 </details>
 
