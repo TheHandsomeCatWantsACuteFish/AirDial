@@ -78,6 +78,16 @@ jobs:
 
           Android 签名证书 SHA-256 为 `3c88182ef014171aa9f5ba302bea51383daf917a833514c93edd79f761c773e2`。
           NOTES
-          gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
-            --title "世界之声 AirDial 0.1.8 · Android / Windows / Chrome / Edge" --notes-file notes.md \
-            AirDial-0.1.8.apk AirDial-Windows-x64-0.1.8.zip AirDial-Chrome-Edge-0.1.8.zip SHA256SUMS.txt
+          # A retry must never replace a published package or change an existing release tag.
+          if gh release view "$VERSION" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release already exists. Verifying its public files."
+          else
+            gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
+              --title "世界之声 AirDial 0.1.8 · Android / Windows / Chrome / Edge" --notes-file notes.md \
+              AirDial-0.1.8.apk AirDial-Windows-x64-0.1.8.zip AirDial-Chrome-Edge-0.1.8.zip SHA256SUMS.txt
+          fi
+          test "$(gh release view "$VERSION" --repo "$GH_REPO" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          gh release download "$VERSION" --repo "$GH_REPO" --dir readback \
+            --pattern 'AirDial-*' --pattern 'SHA256SUMS.txt'
+          cmp SHA256SUMS.txt readback/SHA256SUMS.txt
+          (cd readback && sha256sum --check --strict ../SHA256SUMS.txt)
