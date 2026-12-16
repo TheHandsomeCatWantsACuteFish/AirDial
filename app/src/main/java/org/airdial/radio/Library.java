@@ -23,7 +23,20 @@ final class Library {
         ArrayList<Station> result = new ArrayList<>();
         try {
             JSONArray all = new JSONArray(prefs.getString(key, "[]"));
-            for (int i = 0; i < all.length(); i++) result.add(Station.from(all.getJSONArray(i)));
+            for (int i = 0; i < all.length(); i++) {
+                try {
+                    Station row = Station.from(all.getJSONArray(i));
+                    if (row.sources.length() == 0) continue;
+                    for (int j = 0; j < row.sources.length(); j++) {
+                        JSONArray route = row.sources.getJSONArray(j);
+                        route.getString(0);
+                        route.getString(1);
+                    }
+                    result.add(row);
+                } catch (JSONException invalidRow) {
+                    // A single unreadable saved entry should not hide all later entries.
+                }
+            }
         } catch (JSONException ignored) {
         }
         return result;

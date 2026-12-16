@@ -10,16 +10,22 @@ import org.json.JSONObject;
 
 import java.io.*;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 import javax.net.ssl.HttpsURLConnection;
 
-/** Downloads are confined to one public GitHub release. No station selections are sent. */
+/** Use the GitHub release or the same repository via jsDelivr. No station selections are sent. */
 final class CatalogUpdates {
     static final String ROOT = "https://github.com/" + BuildConfig.CATALOG_REPO
             + "/releases/download/catalog-v1/";
+    static final String MIRROR = "https://cdn.jsdelivr.net/gh/" + BuildConfig.CATALOG_REPO
+            + "@airdial-data/";
+    static final long BUNDLED_REVISION = 1797408251L;
+    private static final int MAX_MANIFEST = 16384;
     static final long DAY = TimeUnit.DAYS.toMillis(1);
     private static final int MAX_PACK = 24 * 1024 * 1024;
     private static final int MAX_DB = 128 * 1024 * 1024;
@@ -53,7 +59,8 @@ final class CatalogUpdates {
     }
 
     void reset() {
-        prefs.edit().remove("active").remove("revision").remove("lastAttempt").remove("checked").apply();
+        prefs.edit().remove("active").remove("revision").remove("lastAttempt").remove("checked")
+                .remove("lastRoute").apply();
     }
 
     interface Fetch {
@@ -61,11 +68,15 @@ final class CatalogUpdates {
     }
 
     static InputStream download(String name) throws IOException {
-        URL url = new URL(ROOT + name);
+        return download(name, false);
+    }
+
+    private static InputStream download(String name, boolean mirror) throws IOException {
+        URL url = new URL((mirror ? MIRROR : ROOT) + name);
         for (int hop = 0; hop < 6; hop++) {
             String host = url.getHost().toLowerCase(Locale.ROOT);
             if (!url.getProtocol().equals("https") || url.getUserInfo() != null
-                    || !(host.equals("github.com") || host.equals("release-assets.githubusercontent.com")
+                    || !(mirror ? host.equals("cdn.jsdelivr.net") : host.equals("github.com") || host.equals("release-assets.githubusercontent.com")
                     || host.equals("objects.githubusercontent.com")
                     || host.equals("github-releases.githubusercontent.com"))
                     || (url.getPort() != -1 && url.getPort() != 443)) {
@@ -74,8 +85,8 @@ final class CatalogUpdates {
             HttpsURLConnection conn = (HttpsURLConnection) url.openConnection();
             conn.setInstanceFollowRedirects(false);
             conn.setUseCaches(false);
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(20000);
+            conn.setConnectTimeout(6000);
+            conn.setReadTimeout(name.equals("manifest.json") ? 8000 : 20000);
             conn.setRequestProperty("Accept-Encoding", "identity");
             conn.setRequestProperty("User-Agent", "AirDial/" + BuildConfig.VERSION_NAME);
             boolean keep = false;
@@ -109,7 +120,7 @@ final class CatalogUpdates {
             if (Thread.currentThread().isInterrupted() || (length += n) > max)
                 throw new IOException("Update interrupted or too large");
             if (digest != null) digest.update(bytes, 0, n);
-            out.write(bytes, 0, n);
+            if (out != null) out.write(bytes, 0, n);
         }
         return length;
     }
@@ -152,59 +163,122 @@ final class CatalogUpdates {
         }
     }
 
-    // Serialize publication across activity recreation. Never overwrite an open database.
-    boolean check(Fetch fetch, boolean manual) throws Exception {
+    String route() {
+        String mode = prefs.getString("route", "auto");
+        return "github".equals(mode) || "cdn".equals(mode) ? mode : "auto";
+    }
+
+    boolean check(boolean manual) throws Exception {
+        return check(CatalogUpdates::download, name -> download(name, true), manual);
+    }
+
+    // Serialize publication across activity recreation. Keep the verified manifest if just the pack failed.
+    boolean check(Fetch github, Fetch cdn, boolean manual) throws Exception {
         synchronized (CatalogUpdates.class) {
             long now = System.currentTimeMillis();
             if (!manual && !due(now)) return false;
             prefs.edit().putLong("lastAttempt", now).apply();
-            ByteArrayOutputStream body = new ByteArrayOutputStream();
-            try (InputStream in = fetch.open("manifest.json")) {
-                copy(in, body, 16384, null);
+            String mode = route();
+            if ("cdn".equals(mode)) return apply(readManifest(cdn), cdn, "cdn");
+            Manifest candidate = null;
+            try {
+                candidate = readManifest(github);
+                return apply(candidate, github, "github");
+            } catch (Exception e) {
+                if (!"auto".equals(mode) || Thread.currentThread().isInterrupted()) throw e;
+                return apply(candidate == null ? readManifest(cdn) : candidate, cdn, "cdn");
             }
-            JSONObject m = new JSONObject(body.toString("UTF-8"));
-            String sha = m.getString("sha256");
-            int size = m.getInt("bytes"), stations = m.getInt("stations"), streams = m.getInt("streams");
-            long revision = m.getLong("revision");
-            long current = prefs.getLong("revision", 0);
-            if (m.getInt("schema") != 3 || !sha.matches("[a-f0-9]{64}") || revision <= 0
-                    || size < 1 || size > MAX_PACK || stations < 30000 || stations > 150000
-                    || streams < stations || streams > 300000) throw new IOException("Invalid manifest");
-            if (revision < current || (revision==current && !sha.equals(digest())))
-                throw new IOException("Stale manifest");
-            if (sha.equals(digest())) {
-                prefs.edit().putLong("checked", now).putLong("revision", revision).apply();
-                return false;
-            }
-            File old = cached();
-            if (!sha.equals(BuildConfig.CATALOG_SHA)) install(fetch, sha, size, stations, streams);
-            if (!prefs.edit().putString("active",sha).putLong("revision",revision)
-                    .putLong("checked", now).commit()) throw new IOException("Cannot save update");
-            if (old != null) old.delete();
-            return true;
         }
     }
 
-    private void install(Fetch fetch, String sha, int size, int stations, int streams) throws Exception {
+    private Manifest readManifest(Fetch fetch) throws Exception {
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        try (InputStream in = fetch.open("manifest.json")) {
+            copy(in, body, MAX_MANIFEST, null);
+        }
+        return new Manifest(body);
+    }
+
+    boolean importFile(InputStream input) throws Exception {
+        synchronized (CatalogUpdates.class) {
+            BufferedInputStream in = new BufferedInputStream(input);
+            ByteArrayOutputStream line = new ByteArrayOutputStream();
+            for (int c; (c = in.read()) != '\n'; ) {
+                if (c == -1 || line.size() >= MAX_MANIFEST) throw new IOException("Missing manifest");
+                line.write(c);
+            }
+            Manifest m = new Manifest(line);
+            if (m.revision > (System.currentTimeMillis() + DAY) / 1000)
+                throw new IOException("Future catalog");
+            // No network requests, even when the file uses a known digest.
+            return apply(m, name -> in, "offline");
+        }
+    }
+
+    private final class Manifest {
+        final String sha;
+        final long revision;
+        final int size, stations, streams;
+
+        Manifest(ByteArrayOutputStream body) throws Exception {
+            JSONObject m = new JSONObject(body.toString("UTF-8"));
+            for (String key : new String[]{"schema","revision","bytes","stations","streams"}) {
+                Object value = m.get(key);
+                if (!(value instanceof Integer || value instanceof Long)) throw new IOException("Invalid number");
+            }
+            sha = m.getString("sha256");
+            revision = m.getLong("revision");
+            size = Math.toIntExact(m.getLong("bytes"));
+            stations = Math.toIntExact(m.getLong("stations"));
+            streams = Math.toIntExact(m.getLong("streams"));
+            if (m.getLong("schema") != 3 || !sha.matches("[a-f0-9]{64}")
+                    || size < 1 || size > MAX_PACK || stations < 30000 || stations > 150000
+                    || streams < stations || streams > 300000) throw new IOException("Invalid manifest");
+            long current = Math.max(BUNDLED_REVISION, prefs.getLong("revision", 0));
+            String expected = current == BUNDLED_REVISION ? BuildConfig.CATALOG_SHA : digest();
+            if (revision < current || (revision == current && !sha.equals(expected)))
+                throw new IOException("Stale manifest");
+        }
+    }
+
+    private boolean apply(Manifest m, Fetch fetch, String route) throws Exception {
+        boolean changed = !m.sha.equals(digest());
+        File old = cached();
+        if (changed && !m.sha.equals(BuildConfig.CATALOG_SHA)) install(fetch, m);
+        else if ("offline".equals(route)) verifyPack(fetch, m, null);
+        if (!prefs.edit().putString("active",m.sha).putLong("revision",m.revision)
+                .putString("lastRoute",route).putLong("checked",System.currentTimeMillis()).commit())
+            throw new IOException("Cannot save update");
+        if (changed && old != null) old.delete();
+        return changed;
+    }
+
+    private static void verifyPack(Fetch fetch, Manifest m, OutputStream out) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = fetch.open("stations-" + m.sha + ".pack")) {
+            if (copy(in, out, m.size, digest) != m.size) throw new IOException("Truncated catalog");
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte b : digest.digest()) hex.append(String.format(Locale.US, "%02x", b & 255));
+        if (!m.sha.contentEquals(hex)) throw new IOException("Checksum mismatch");
+    }
+
+    private void install(Fetch fetch, Manifest m) throws Exception {
         File compressed = File.createTempFile("catalog", ".gz", directory);
         File temp = null;
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            try (InputStream in = fetch.open("stations-" + sha + ".pack");
-                 OutputStream out = new FileOutputStream(compressed)) {
-                if (copy(in, out, size, digest) != size) throw new IOException("Truncated catalog");
+            try (OutputStream out = new FileOutputStream(compressed)) {
+                verifyPack(fetch, m, out);
             }
-            StringBuilder hex = new StringBuilder();
-            for (byte b : digest.digest()) hex.append(String.format(Locale.US, "%02x", b & 255));
-            if (!sha.contentEquals(hex)) throw new IOException("Checksum mismatch");
             temp = File.createTempFile("catalog", ".db", directory);
             try (InputStream in = new GZIPInputStream(new FileInputStream(compressed), 65536);
                  FileOutputStream out = new FileOutputStream(temp)) {
                 copy(in, out, MAX_DB, null);
                 out.getFD().sync();
             }
-            verify(temp, stations, streams);
-            if (!temp.renameTo(path(sha))) throw new IOException("Cannot install catalog");
+            verify(temp, m.stations, m.streams);
+            Files.move(temp.toPath(), path(m.sha).toPath(),
+                    StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             compressed.delete();
             if (temp != null) temp.delete();

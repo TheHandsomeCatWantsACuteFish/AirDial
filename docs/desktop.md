@@ -22,7 +22,7 @@
 
 详见 [Chrome 加载扩展说明](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) 和 [Edge 加载扩展说明](https://learn.microsoft.com/microsoft-edge/extensions/getting-started/extension-sideloading)。开发者模式下更新程序时，将新版本解压到原文件夹并在扩展管理页面重新加载。移动文件夹或卸载扩展可能丢失个人记录。
 
-扩展请求访问 HTTP 和 HTTPS 网站的权限，以连接不同域名下的电台、HLS 分片和 GitHub 目录。扩展没有网页内容脚本，不读取网页内容或浏览历史。使用[离屏文档](https://developer.chrome.com/docs/extensions/reference/api/offscreen)播放，退出浏览器后会停止。部分工作或学校管理的浏览器可能不允许自行安装扩展。
+扩展请求访问 HTTP 和 HTTPS 网站的权限，以连接不同域名下的电台、HLS 分片和 GitHub 或 jsDelivr 上的目录。扩展没有网页内容脚本，不读取网页内容或浏览历史。使用[离屏文档](https://developer.chrome.com/docs/extensions/reference/api/offscreen)播放，退出浏览器后会停止。部分工作或学校管理的浏览器可能不允许自行安装扩展。
 
 ## 界面语言
 
@@ -33,6 +33,8 @@
 用 Ctrl K 搜索，例如输入「英国 BBC」。选择中国后可继续按地区筛选。点击曲目旁的「···」或播放器上的线路编号选择备选地址。连接失败时会自动尝试其他线路。点击月亮可定时停止。加号支持手工添加直播地址及导入 UTF-8 编码的 M3U 列表。各终端独立保存个人数据。直播受地区、网络、编解码器和电台策略影响。
 
 内置目录可离线浏览，直播需要联网。点击「设置与更新」可手动检查更新或关闭每日自动检查。与 Android 共用 catalog-v1 清单和压缩数据库。先校验文件大小、SHA-256、版本及电台数量，再写入本机缓存。更新失败时继续使用此前可用的目录。
+
+0.1.8 可在「设置与更新」的「播放源更新」中选择自动切换、GitHub 直连或 jsDelivr 镜像。镜像完成首次同步后可用。在扩展中，建议先点右上角展开完整播放器，避免关闭弹窗中断下载。用「导入离线包」打开可信来源的 `.airdial` 文件，无需登录或联网。
 
 ## 本地开发
 
@@ -47,6 +49,7 @@ npm ci --prefix clients
 
 ```powershell
 ./clients/node_modules/.bin/playwright.cmd install chromium
+node clients/test-offline.mjs
 node clients/test.mjs
 $env:TEST_CHANNEL = 'msedge'
 node clients/test.mjs

@@ -28,7 +28,14 @@ public final class RadioService extends MediaSessionService {
     private ExoPlayer player;
     private MediaSession session;
     private final Runnable watchdog = this::recover;
-    private final Runnable retry = this::open;
+    private final Runnable retry = () -> {
+        // A headset or media control can pause during the gap between streams.
+        if (player.getPlayWhenReady()) open();
+        else cancelRecovery();
+    };
+    private final Runnable stablePlayback = () -> {
+        if (player.isPlaying()) attempts = 0;
+    };
     private final Runnable sleep =
             () -> {
                 deadline = 0;
@@ -47,7 +54,7 @@ public final class RadioService extends MediaSessionService {
         super.onCreate();
         DefaultHttpDataSource.Factory http =
                 new DefaultHttpDataSource.Factory()
-                        .setUserAgent("AirDial/0.1 (Android)")
+                        .setUserAgent("AirDial/" + BuildConfig.VERSION_NAME + " (Android)")
                         .setAllowCrossProtocolRedirects(true)
                         .setConnectTimeoutMs(8000)
                         .setReadTimeoutMs(14000);
@@ -69,7 +76,14 @@ public final class RadioService extends MediaSessionService {
         player.addListener(
                 new Player.Listener() {
                     @Override
+                    public void onIsPlayingChanged(boolean playing) {
+                        handler.removeCallbacks(stablePlayback);
+                        if (playing) handler.postDelayed(stablePlayback, 30000);
+                    }
+
+                    @Override
                     public void onEvents(Player p, Player.Events events) {
+                        if (reconnecting && !p.getPlayWhenReady()) cancelRecovery();
                         if (!reconnecting && station != null) {
                             if (p.isPlaying()) {
                                 handler.removeCallbacks(watchdog);
@@ -160,6 +174,7 @@ public final class RadioService extends MediaSessionService {
         reconnecting = false;
         handler.removeCallbacks(watchdog);
         handler.removeCallbacks(retry);
+        handler.removeCallbacks(stablePlayback);
     }
 
     void pause() {

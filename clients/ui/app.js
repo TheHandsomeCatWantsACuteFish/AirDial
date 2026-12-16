@@ -47,10 +47,14 @@ if (location.search === '?popup') {
 const list = $('list')
 let catalog, view = 'discover', genre = '全部', results = [], rendered = 0
 let state = {status:'idle', line:0, station:read('last', null)}
-let favorites = read('favorites', []), volume = read('volume', 0.7)
+let recentQueue = [], volume = read('volume', 0.7)
+const currentEntry = s => catalog?.lookup.get(stationId(s)) || s
+const currentId = s => stationId(currentEntry(s))
+const favoriteKeys = () => new Set(read('favorites',[]).map(currentId))
+let favoriteIds = favoriteKeys()
 const playing = () => ['loading','live'].includes(state.status)
-const same = (a,b) => a && b && stationId(a) === stationId(b)
-const favorite = s => favorites.some(item => same(item,s))
+const same = (a,b) => a && b && currentId(a) === currentId(b)
+const favorite = s => favoriteIds.has(currentId(s))
 
 let hideNotice
 function notice(text) {
@@ -60,6 +64,15 @@ function notice(text) {
   toast.hidden = false
   clearTimeout(hideNotice)
   hideNotice = setTimeout(() => toast.hidden = true, 2600)
+}
+function store(key, value) {
+  try {
+    localStorage.setItem(key,key === pref ? value : JSON.stringify(value))
+    return true
+  } catch {
+    notice(tr('无法保存到本机，请检查可用空间。'))
+    return false
+  }
 }
 function updateTimer() {
   $('sleep').lastElementChild.textContent = state.until > Date.now() ? tr('{n}分', Math.ceil((state.until-Date.now())/60000)) : ''
@@ -71,8 +84,9 @@ function reflect(s) {
   state = s
   const current = s.station
   if (s.status === 'live' && (old.status !== 'live' || !same(old.station,current))) {
-    store('recent',[current,...read('recent',[]).filter(i => !same(i,current))].slice(0,100))
-    if (view === 'recent') filter()
+    const latest = compact(currentEntry(current))
+    store('recent',[latest,...read('recent',[]).filter(i => !same(i,latest))].slice(0,100))
+    if (view === 'recent') appendRecent(latest)
   }
   $('title').textContent = $('title').title = current.name
   $('subtitle').textContent = label(current) + '  ·  ' + tr(current.sources[s.line][1])
@@ -106,7 +120,8 @@ function play(item, line = 0) {
 $('play').onclick = () => playing() ? dispatch('stop') : play(state.station,state.line)
 function step(by) {
   if (!results.length) return notice(tr('列表中暂无电台'))
-  const i = results.findIndex(item => same(item,state.station))
+  const key = state.station && currentId(state.station)
+  const i = results.findIndex(item => stationId(item) === key)
   play(results[(i < 0 ? (by > 0 ? 0 : results.length-1) : (i + by + results.length)%results.length)])
 }
 $('prev').onclick = () => step(-1)
@@ -130,9 +145,11 @@ $('mute').onclick = () => {
 }
 function toggle(s) {
   if (!s) return
-  if (favorite(s)) favorites = favorites.filter(i => !same(i,s))
-  else favorites.unshift(compact(s))
-  store('favorites',favorites)
+  const favorites = read('favorites',[])
+  const next = favorites.filter(i => !same(i,s))
+  if (next.length === favorites.length) next.unshift(compact(currentEntry(s)))
+  if (!store('favorites',next)) return
+  favoriteIds = new Set(next.map(currentId))
   reflect(state)
   if (view === 'favorites') filter()
   for(const row of list.children) if (row.station) row.querySelector('.fav').classList.toggle('filled',favorite(row.station))
@@ -175,6 +192,14 @@ function draw() {
   }
 }
 list.onscroll = () => { if (list.scrollHeight-list.scrollTop-list.clientHeight < 480) draw() }
+// Keep the visible order until the user reopens History. Playback still updates recency on disk.
+function appendRecent(item) {
+  if (item && !recentQueue.some(s => same(s,item))) {
+    if (recentQueue.length >= 100) recentQueue.pop()
+    recentQueue.push(item)
+    filter()
+  }
+}
 function filter() {
   const region = $('region').value
   $('area').hidden = region !== 'CN'
@@ -182,7 +207,7 @@ function filter() {
   $('region').classList.toggle('full-region',fixedRegions.has(region))
   $('area').classList.toggle('full-region',fixedAreas.has(area))
   const terms = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const base = view === 'discover' ? catalog?.stations || [] : read(view,[])
+  const base = view === 'discover' ? catalog?.stations || [] : view === 'recent' ? recentQueue : read(view,[])
   results = base.filter(s => (!region || region === s.code) && (!area || area === s.area) &&
     (genre === '全部' || genre === s.genre) && terms.every(t => (s.keywords || searchLabels(s)).includes(t)))
   $('count').textContent = tr('{n} 个电台',results.length)
@@ -214,6 +239,7 @@ new ResizeObserver(updateGenreScroll).observe($('genres'))
 $('genres').onwheel = e => { $('genres').scrollLeft += e.deltaY }
 function selectView(next) {
   view = next
+  if (view === 'recent') recentQueue = read('recent',[])
   all('[data-view]').forEach(b => {
     b.classList.toggle('selected',b.dataset.view===view)
     if (b.dataset.view === view) $('heading').textContent = b.textContent
@@ -248,7 +274,7 @@ function lines(s) {
   if (!s) return
   const options = s.sources.map(([url,format,kbps],i) => [
     (i+1)+' · '+tr(format)+(kbps ? ' '+kbps+' kbps':'')+' · '+new URL(url).hostname,
-    () => play(s,i), same(s,state.station) && state.line === i])
+    () => play(s,i), same(s,state.station) && state.station.sources[state.line]?.[0] === url])
   if (view === 'custom' && !s.code) options.push([tr('从自建电台中移除'), () => {
     store('custom',read('custom',[]).filter(item => !same(item,s)))
     filter()
@@ -271,7 +297,7 @@ function custom(name, url) {
 function insert(entries) {
   const merged = new Map(read('custom',[]).map(s => [stationId(s),s]))
   for (const s of entries) merged.set(stationId(s),s)
-  store('custom',[...merged.values()])
+  if (!store('custom',[...merged.values()])) return
   $('panel').close()
   $('customForm').reset()
   selectView('custom')
@@ -303,13 +329,26 @@ $('file').onchange = async e => {
 }
 function install(data) {
   catalog = data
-  const {stations, lookup} = data
-  const refresh = item => compact(lookup.get(stationId(item)) || item)
-  for (const key of ['favorites','recent']) store(key,read(key,[]).map(refresh))
-  favorites = read('favorites',[])
+  const {stations} = data
+  const refresh = item => compact(currentEntry(item))
+  const refreshList = items => {
+    const seen = new Set()
+    return items.map(refresh).filter(item => {
+      const key = stationId(item)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }
+  for (const key of ['favorites','recent']) {
+    const items = read(key,[])
+    if (items.length) store(key,refreshList(items))
+  }
+  if (view === 'recent') recentQueue = refreshList(recentQueue)
+  favoriteIds = favoriteKeys()
   if (!state.station) reflect({...state,station:compact(stations[0])})
   else if (!playing()) reflect({...state,station:refresh(state.station),line:0})
-  $('update').disabled = false
+  if (!activeRoute) busy(false)
   renderFilters()
 }
 function renderFilters() {
@@ -328,39 +367,77 @@ function renderFilters() {
   $('summary').textContent = tr('当前目录共 {n} 个电台',stations.length)
   filter()
 }
-function checked() {
-  const time = read('checked',0)
-  $('checked').textContent = time ? tr('上次检查于 {n}',new Date(time).toLocaleString(locale)) : tr('尚未检查更新')
+function routeMode() {
+  const mode = read('route','auto')
+  return ['github','cdn'].includes(mode) ? mode : 'auto'
 }
-async function check(manual) {
-  if (!catalog || $('update').disabled) return
-  if (!manual && (!read('auto',true) || Date.now()-read('attempt',0)<86400000)) return
-  store('attempt',Date.now())
-  $('update').disabled = true
-  $('checked').textContent = tr('正在检查…')
+const sourceLabel = route => ({github:'GitHub',cdn:'jsDelivr',offline:tr('离线包')})[route] || ''
+let activeRoute = ''
+function checked() {
+  if (activeRoute) {
+    $('checked').textContent = activeRoute === 'offline' ? tr('正在校验离线包…') :
+      sourceLabel(activeRoute) + ' · ' + tr('正在检查…')
+    return
+  }
+  const time = read('checked',0)
+  const source = sourceLabel(read('lastRoute',''))
+  $('checked').textContent = time ? [source,tr('上次检查于 {n}',new Date(time).toLocaleString(locale))].filter(Boolean).join(' · ') : tr('尚未检查更新')
+}
+function busy(value) {
+  for (const id of ['update','route','offline']) $(id).disabled = value
+}
+async function check(manual, file) {
+  if (!catalog || activeRoute) return
+  const elapsed = Date.now()-read('attempt',0)
+  if (!manual && (!read('auto',true) || (elapsed >= 0 && elapsed < 86400000))) return
+  busy(true)
+  const report = route => { activeRoute = route; checked() }
   try {
-    const result = await updateCatalog(catalog.manifest)
+    if (file) report('offline')
+    const result = file ? await importCatalog(file,catalog.manifest) :
+      await updateCatalog(catalog.manifest,routeMode(),report)
     if (result) install(result)
+    store('lastRoute',activeRoute)
     store('checked',Date.now())
+    activeRoute = ''
     checked()
     $('checked').textContent = (result ? tr('已更新。'):tr('已是最新。')) + $('checked').textContent
   } catch (e) {
     console.warn(e)
-    $('checked').textContent = tr('更新失败，继续使用本机目录。')
-  } finally { $('update').disabled = false }
+    $('checked').textContent = file ? tr('离线包无效或版本过旧。已保留原目录。') : tr('更新失败，继续使用本机目录。')
+  } finally {
+    activeRoute = ''
+    busy(false)
+    if (!file) store('attempt',Date.now())
+  }
+}
+$('route').value = routeMode()
+$('route').onchange = e => {
+  if (!store('route',e.target.value)) e.target.value = routeMode()
+}
+$('offline').onclick = () => $('offlineFile').click()
+$('offlineFile').onchange = e => {
+  const file = e.target.files[0]
+  e.target.value = ''
+  if (file) check(true,file)
 }
 $('settings').onclick = () => panel(tr('设置与更新'),'preferences')
 $('update').onclick = () => check(true)
 $('auto').checked = read('auto',true)
-$('auto').onchange = e => store('auto',e.target.checked)
+$('auto').onchange = e => {
+  if (!store('auto',e.target.checked)) e.target.checked = read('auto',true)
+}
 checked()
 document.addEventListener('visibilitychange',() => {
   if (!document.hidden) { dispatch('state'); check(false) }
 })
 window.addEventListener('storage', e => {
-  if (e.key === 'favorites') { favorites = read('favorites',[]); reflect(state); filter() }
+  if (e.key === 'route') $('route').value = routeMode()
+  if (e.key === 'auto') $('auto').checked = read('auto',true)
+  if (e.key === 'favorites') { favoriteIds = favoriteKeys(); reflect(state); filter() }
   if (e.key === 'volume') { volume = read('volume',0.7); displayVolume() }
-  if (e.key === view) filter()
+  if (view === 'recent' && e.key === 'recent') appendRecent(read('recent',[])[0])
+  if (view === 'custom' && e.key === 'custom') filter()
 })
 loadCatalog().then(data => { install(data); check(false) }).catch(e => {
   console.error(e)
@@ -375,13 +452,12 @@ function changeLanguage() {
   $('heading').textContent = document.querySelector('nav .selected').textContent
   if ($('panel').open && !$('preferences').hidden) $('panel').querySelector('h3').textContent = tr('设置与更新')
   if (catalog) renderFilters()
-  if (catalog && $('update').disabled) $('checked').textContent = tr('正在检查…')
-  else checked()
+  checked()
   reflect(state)
   displayVolume()
 }
 $('language').onchange = e => {
-  localStorage.setItem(pref,e.target.value)
+  store(pref,e.target.value)
   changeLanguage()
 }
 window.addEventListener('storage',e => { if (e.key === pref) changeLanguage() })

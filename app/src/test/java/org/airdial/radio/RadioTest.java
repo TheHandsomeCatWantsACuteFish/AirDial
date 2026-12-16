@@ -44,7 +44,7 @@ public class RadioTest {
         assertFalse(update.due(now));
         update.prefs.edit().putBoolean("auto",true).commit();
         assertTrue(update.due(now));
-        String json = new org.json.JSONObject().put("revision", 10).put("schema", 3)
+        String json = new org.json.JSONObject().put("revision", CatalogUpdates.BUNDLED_REVISION).put("schema", 3)
                 .put("sha256", BuildConfig.CATALOG_SHA).put("bytes", 5732451)
                 .put("stations",55448).put("streams",62047).toString();
         AtomicInteger requests = new AtomicInteger();
@@ -53,11 +53,11 @@ public class RadioTest {
             assertEquals("manifest.json",name);
             return new ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         };
-        assertFalse(update.check(source,false));
-        assertFalse(update.check(source,false));
+        assertFalse(update.check(source,source,false));
+        assertFalse(update.check(source,source,false));
         assertEquals(1,requests.get());
         assertTrue(update.due(System.currentTimeMillis()+CatalogUpdates.DAY));
-        assertFalse(update.check(source,true));
+        assertFalse(update.check(source,source,true));
         assertEquals(2,requests.get());
     }
 
@@ -73,27 +73,27 @@ public class RadioTest {
         StringBuilder hex = new StringBuilder();
         for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(packed))
             hex.append(String.format(Locale.US,"%02x",b&255));
-        org.json.JSONObject manifest = new org.json.JSONObject().put("revision",100).put("schema",3)
+        org.json.JSONObject manifest = new org.json.JSONObject().put("revision",CatalogUpdates.BUNDLED_REVISION+100).put("schema",3)
                 .put("sha256",hex.toString()).put("bytes",packed.length)
                 .put("stations",55448).put("streams",62047);
         CatalogUpdates.Fetch source = name -> new ByteArrayInputStream(name.equals("manifest.json")
                 ? manifest.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8) : packed);
-        assertTrue(update.check(source,true));
+        assertTrue(update.check(source,source,true));
         assertEquals(hex.toString(),new CatalogUpdates(app).digest());
         assertTrue(update.cached().isFile());
         try (Catalog reopened = new Catalog(app)) {
             reopened.open(app);
             assertEquals(55448,reopened.count);
         }
-        manifest.put("revision",99).put("sha256",BuildConfig.CATALOG_SHA);
-        assertThrows(IOException.class, () -> update.check(source,true));
-        manifest.put("revision",101).put("sha256", "a".repeat(64));
-        assertThrows(IOException.class, () -> update.check(source,true));
-        assertThrows(IOException.class, () -> update.check(name -> {throw new IOException("offline");},true));
+        manifest.put("revision",CatalogUpdates.BUNDLED_REVISION+99).put("sha256",BuildConfig.CATALOG_SHA);
+        assertThrows(IOException.class, () -> update.check(source,source,true));
+        manifest.put("revision",CatalogUpdates.BUNDLED_REVISION+101).put("sha256", "a".repeat(64));
+        assertThrows(IOException.class, () -> update.check(source,source,true));
+        assertThrows(IOException.class, () -> update.check(name -> {throw new IOException("offline");},name -> {throw new IOException("offline");},true));
         assertEquals(hex.toString(),update.digest());
         assertTrue(update.cached().isFile());
         manifest.put("bytes", 32*1024*1024);
-        assertThrows(IOException.class, () -> update.check(source,true));
+        assertThrows(IOException.class, () -> update.check(source,source,true));
         assertEquals(hex.toString(),update.digest());
         update.cached().delete();
         try (Catalog recovery = new Catalog(app)) {
@@ -104,7 +104,7 @@ public class RadioTest {
         if ("1".equals(System.getenv("AIRDIAL_LIVE_CATALOG"))) {
             // Opt-in public release check. Start from a different local digest to force the download.
             update.prefs.edit().putString("active","b".repeat(64)).commit();
-            assertTrue(update.check(CatalogUpdates::download,true));
+            assertTrue(update.check(true));
             try (InputStream remote = CatalogUpdates.download("stations-" + update.digest() + ".pack")) {
                 byte[] bytes = remote.readAllBytes();
                 StringBuilder hash = new StringBuilder();
@@ -113,6 +113,76 @@ public class RadioTest {
                 assertEquals(update.digest(),hash.toString());
             }
         }
+    }
+
+    private byte[] offlineCatalog(long revision) throws Exception {
+        byte[] pack;
+        try (InputStream in = app.getAssets().open("stations.pack")) {
+            pack = in.readAllBytes();
+        }
+        pack[4] ^= 1;
+        StringBuilder hash = new StringBuilder();
+        for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(pack))
+            hash.append(String.format(Locale.US,"%02x",b & 255));
+        String header = new org.json.JSONObject().put("schema",3).put("revision",revision)
+                .put("stations",55448).put("streams",62047).put("sha256",hash.toString())
+                .put("bytes",pack.length) + "\n";
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(header.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        out.write(pack);
+        return out.toByteArray();
+    }
+
+    @Test
+    public void offlineUpdateRejectsDamageAndRollback() throws Exception {
+        CatalogUpdates update = new CatalogUpdates(app);
+        byte[] file = offlineCatalog(CatalogUpdates.BUNDLED_REVISION+10);
+        assertTrue(update.importFile(new ByteArrayInputStream(file)));
+        assertEquals("offline",update.prefs.getString("lastRoute",""));
+        assertFalse(update.importFile(new ByteArrayInputStream(file)));
+        String active = update.digest();
+        file[file.length-1] ^= 1;
+        assertThrows(IOException.class, () -> update.importFile(new ByteArrayInputStream(file)));
+        byte[] older = offlineCatalog(CatalogUpdates.BUNDLED_REVISION+9);
+        assertThrows(IOException.class, () -> update.importFile(new ByteArrayInputStream(older)));
+        assertThrows(IOException.class, () -> update.importFile(new ByteArrayInputStream(new byte[20000])));
+        assertEquals(active,update.digest());
+        try (Catalog catalog = new Catalog(app)) {
+            catalog.open(app);
+            assertEquals(55448,catalog.count);
+        }
+    }
+
+    @Test
+    public void automaticAndFixedUpdateRoutes() throws Exception {
+        CatalogUpdates update = new CatalogUpdates(app);
+        byte[] file = offlineCatalog(CatalogUpdates.BUNDLED_REVISION+10);
+        int end = 0;
+        while (file[end] != '\n') end++;
+        final int cut = end+1;
+        CatalogUpdates.Fetch manifest = name -> {
+            assertEquals("manifest.json", name);
+            return new ByteArrayInputStream(file,0,cut);
+        };
+        CatalogUpdates.Fetch blocked = name -> {throw new IOException("unreachable");};
+        CatalogUpdates.Fetch unused = name -> {throw new AssertionError("unexpected channel");};
+        assertTrue(update.check(blocked, name -> name.equals("manifest.json") ? manifest.open(name)
+                : new ByteArrayInputStream(file,cut,file.length-cut),true));
+        assertEquals("cdn",update.prefs.getString("lastRoute",""));
+        update.prefs.edit().putString("route","github").apply();
+        assertFalse(update.check(manifest,unused,true));
+        assertThrows(IOException.class, () -> update.check(blocked,unused,true));
+        update.prefs.edit().putString("route","cdn").apply();
+        assertFalse(update.check(unused,manifest,true));
+        assertThrows(IOException.class, () -> update.check(unused,blocked,true));
+        update.reset();
+        update.prefs.edit().putString("route","auto").apply();
+        assertTrue(update.check(name -> name.equals("manifest.json") ? manifest.open(name)
+                : new ByteArrayInputStream(new byte[6]), name -> {
+            assertTrue(name.startsWith("stations-"));
+            return new ByteArrayInputStream(file,cut,file.length-cut);
+        },true));
+        assertEquals("cdn",update.prefs.getString("lastRoute",""));
     }
 
     @Test
@@ -239,6 +309,63 @@ public class RadioTest {
     }
 
     @Test
+    public void removingCustomStationDoesNotEraseCatalogStationWithSameUrl() {
+        Station personal = Station.custom("User label", "https://example.org/shared");
+        Station listed = new Station("Public label", "GB", "", "音乐", personal.sources);
+        Library lib = new Library(app);
+        lib.add(Collections.singletonList(personal));
+        lib.like(listed);
+        lib.played(listed);
+        lib.remove(personal);
+        Library reopened = new Library(app);
+        assertTrue(reopened.liked(listed));
+        assertFalse(reopened.liked(personal));
+        assertEquals(1, reopened.recent.size());
+        assertTrue(reopened.added.isEmpty());
+    }
+
+    @Test
+    public void oneMalformedFavoriteDoesNotHideLaterStations() throws Exception {
+        Station station = Station.custom("Still saved", "https://example.org/still-saved");
+        org.json.JSONArray rows = new org.json.JSONArray().put(new org.json.JSONArray())
+                .put("invalid").put(station.json());
+        app.getSharedPreferences("radio", 0).edit().putString("favorites", rows.toString()).apply();
+        Library lib = new Library(app);
+        assertEquals(1, lib.stars.size());
+        assertTrue(lib.liked(station));
+    }
+
+    @Test
+    public void changedPrimaryStreamKeepsStationIdentity() {
+        Station old = new Station("Music", "FR", "", "音乐",
+                Station.custom("", "https://example.org/old").sources);
+        Station current = new Station("Music", "FR", "", "音乐",
+                Station.custom("", "https://example.org/new").sources);
+        Library lib = new Library(app);
+        lib.like(old);
+        lib.played(old);
+        lib.refreshCatalog(Collections.singletonMap(old.catalogKey(), current));
+        assertTrue(lib.liked(old));
+        assertTrue(lib.liked(current));
+        assertEquals(current.url(0), lib.stars.get(0).url(0));
+        lib.played(current);
+        assertEquals(1, lib.recent.size());
+        lib.like(old);
+        assertTrue(lib.stars.isEmpty());
+    }
+
+    @Test
+    public void pendingStreamFollowsUrlAcrossCatalogReorder() throws Exception {
+        Station station = Station.custom("Test", "https://example.org/one");
+        station.sources.put(Station.custom("Backup", "https://example.org/two").sources.get(0));
+        String pending = station.url(1);
+        assertEquals(1, station.lineFor(pending));
+        station.sources.remove(0);
+        assertEquals(0, station.lineFor(pending));
+        assertEquals(0, station.lineFor("https://example.org/removed"));
+    }
+
+    @Test
     public void failedStreamFallsBackAndCanBeStopped() throws Exception {
         ServerSocket server = new ServerSocket();
         server.bind(new InetSocketAddress("127.0.0.1", 0));
@@ -279,6 +406,20 @@ public class RadioTest {
             assertTrue("fallback should request the second URL", fallback.get() > 0);
             assertNotNull(service.error);
             assertFalse(service.active());
+
+            // Pause via a media control while a retry is queued, not via the app's own button.
+            service.tune(s, 0);
+            for (int i = 0; i < 160 && service.source == 0; i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(120));
+                Thread.sleep(15);
+            }
+            assertEquals(R.string.switching, service.status());
+            int requestsBeforePause = fallback.get();
+            service.onGetSession(null).getPlayer().pause();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+            assertFalse(service.active());
+            assertEquals(requestsBeforePause, fallback.get());
+
             service.tune(s, 0);
             service.pause();
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));

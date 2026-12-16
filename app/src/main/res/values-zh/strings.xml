@@ -70,7 +70,17 @@
     <string name="manage">电台管理</string>
     <string name="manual">输入直播地址</string>
     <string name="import_list">从文件导入 M3U / M3U8 列表</string>
-    <string name="updates">电台列表更新</string>
+    <string name="updates">播放源更新</string>
+    <string name="update_route">更新线路</string>
+    <string-array name="update_routes">
+        <item>自动切换</item>
+        <item>GitHub 直连</item>
+        <item>jsDelivr 镜像</item>
+    </string-array>
+    <string name="import_catalog">导入离线包</string>
+    <string name="local_catalog">离线包</string>
+    <string name="importing_catalog">正在校验离线包…</string>
+    <string name="invalid_catalog">离线包无效或版本过旧，已保留原目录。</string>
     <string name="attribution">关于世界之声与电台来源</string>
     <string name="no_files">没有可用的文件管理器</string>
     <string name="optional_name">电台名称（可选）</string>
@@ -91,15 +101,15 @@
     <string name="check_failed">未能获取或验证更新，继续使用当前电台列表</string>
     <string name="never">尚未成功检查</string>
     <string name="bundled">随应用安装</string>
-    <string name="downloaded">在线更新</string>
+    <string name="downloaded">已更新</string>
     <plurals name="update_summary">
-        <item quantity="other">当前列表  ·  %1$s  ·  %2$d 个电台\n上次检查  ·  %3$s\n\n打开应用时每天最多自动检查一次。有新版时会从 GitHub 下载约 6 MB，可能使用移动流量。更新不影响正在播放的节目。</item>
+        <item quantity="other">当前列表  ·  %1$s  ·  %2$d 个电台\n上次检查  ·  %3$s\n\n自动模式优先使用 GitHub，失败后尝试 jsDelivr。每天最多自动检查一次，新版约 6 MB。只导入可信来源的 .airdial 文件。</item>
     </plurals>
     <string name="auto_update">自动更新电台列表</string>
     <string name="close">关闭</string>
-    <string name="check_now">立即检查</string>
+    <string name="check_now">立即更新</string>
     <string name="about_title">世界之声 · AirDial</string>
-    <string name="about_text">免费网络收音机  ·  %1$s\n\n电台目录来自 Radio Browser 社区。条目可能失效、标注错误或存在地区限制。长按电台可以查看线路。\n\n播放时设备会直接连接第三方电台，对方可获得 IP 地址。部分电台仅提供未加密的 HTTP 连接。收藏、历史和自建电台仅保存在本机。\n\n更新列表时会连接 GitHub，无需登录。可在「电台列表更新」中关闭自动更新。\n\n请遵守所在地法规和电台使用条款。目录数据不包含节目授权。</string>
+    <string name="about_text">免费网络收音机  ·  %1$s\n\n电台目录来自 Radio Browser 社区。条目可能失效、标注错误或存在地区限制。长按电台可以查看线路。\n\n播放时设备会直接连接第三方电台，对方可获得 IP 地址。部分电台仅提供未加密的 HTTP 连接。收藏、历史和自建电台仅保存在本机。\n\n更新会连接 GitHub 或 jsDelivr，无需登录。可在「播放源更新」中关闭自动更新。\n\n请遵守所在地法规和电台使用条款。目录数据不包含节目授权。</string>
     <string name="ok">知道了</string>
     <string name="like_name">收藏%1$s</string>
     <string name="unlike_name">取消收藏%1$s</string>

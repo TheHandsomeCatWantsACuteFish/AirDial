@@ -26,11 +26,11 @@ import java.util.concurrent.*;
 
 @androidx.media3.common.util.UnstableApi
 public final class MainActivity extends Activity {
-    private static final int OPEN_LIST = 7;
+    private static final int OPEN_LIST = 7, OPEN_CATALOG = 8;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private CatalogUpdates updates;
-    private boolean checking;
+    private boolean checking, awaitingCatalog;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Station> rows = new ArrayList<>();
     private String[] tabs;
@@ -43,8 +43,9 @@ public final class MainActivity extends Activity {
     private Library library;
     private RadioService service;
     private Station selected, fallback;
-    private boolean ready, bound, pendingPlay, searching, hasMore, loading, compact, closed;
+    private boolean ready, bound, searching, hasMore, loading, compact, closed;
     private int tab, generation;
+    private String pendingUrl;
     private String region = "", province = "", genre = "", query = "";
     private LinearLayout root, toolbar, searchBar, heroContent, compactBar, nav;
     private FrameLayout hero;
@@ -72,9 +73,9 @@ public final class MainActivity extends Activity {
                     if (!(binder instanceof RadioService.LocalBinder local) || closed) return;
                     service = local.get();
                     service.refreshMetadata();
-                    if (service.station != null && !pendingPlay) selected = service.station;
+                    if (service.station != null && pendingUrl == null) selected = service.station;
                     service.observer = MainActivity.this::updatePlayer;
-                    if (pendingPlay) play(selected, 0);
+                    if (pendingUrl != null) play(selected, selected.lineFor(pendingUrl));
                     updatePlayer();
                 }
 
@@ -212,7 +213,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (ready) checkCatalog(false);
+        if (ready && !awaitingCatalog) checkCatalog(false);
         bound =
                 bindService(
                         new Intent(this, RadioService.class).setAction(RadioService.LOCAL),
@@ -777,11 +778,11 @@ public final class MainActivity extends Activity {
         if (station == null) return;
         selected = station;
         if (service == null) {
-            pendingPlay = true;
+            pendingUrl = station.url(source);
             if (!bound) toast(getString(R.string.service_error));
             return;
         }
-        pendingPlay = false;
+        pendingUrl = null;
         library.played(station);
         service.tune(station, source);
         // Keep the displayed history stable while stepping through it.
@@ -926,7 +927,7 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < n; i++) {
             Uri u = Uri.parse(station.url(i));
             options.add(
-                    (current && i == service.source ? "●  " : "")
+                    (current && station.url(i).equals(service.station.url(service.source)) ? "●  " : "")
                             + (i == 0 ? getString(R.string.primary) : getString(R.string.backup_full, i))
                             + "  ·  "
                             + Language.display(this, station.quality(i))
@@ -952,11 +953,11 @@ public final class MainActivity extends Activity {
                                                 getString(R.string.remove),
                                                 (dialog, b) -> {
                                                     if (selected != null
-                                                            && station.id().equals(selected.id())
-                                                            && service != null) service.forget();
-                                                    if (selected != null
-                                                            && station.id().equals(selected.id()))
+                                                            && station.id().equals(selected.id())) {
+                                                        pendingUrl = null;
+                                                        if (service != null) service.forget();
                                                         selected = fallback;
+                                                    }
                                                     library.remove(station);
                                                     refresh();
                                                 })
@@ -973,17 +974,7 @@ public final class MainActivity extends Activity {
                         new String[] {getString(R.string.manual), getString(R.string.import_list), getString(R.string.updates), getString(R.string.attribution), getString(R.string.language)},
                         (d, i) -> {
                             if (i == 0) manual();
-                            if (i == 1) {
-                                Intent intent =
-                                        new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                                                .addCategory(Intent.CATEGORY_OPENABLE)
-                                                .setType("*/*");
-                                try {
-                                    startActivityForResult(intent, OPEN_LIST);
-                                } catch (ActivityNotFoundException e) {
-                                    toast(getString(R.string.no_files));
-                                }
-                            }
+                            if (i == 1) pickFile(OPEN_LIST);
                             if (i == 2) updateDialog();
                             if (i == 3) about();
                             if (i == 4) languageDialog();
@@ -1025,14 +1016,30 @@ public final class MainActivity extends Activity {
                         });
     }
 
+    private void pickFile(int request) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+        try {
+            startActivityForResult(intent, request);
+            awaitingCatalog = request == OPEN_CATALOG;
+        } catch (ActivityNotFoundException e) {
+            toast(getString(R.string.no_files));
+        }
+    }
+
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != OPEN_LIST || result != RESULT_OK || data == null || data.getData() == null)
+        if (request == OPEN_CATALOG) awaitingCatalog = false;
+        if ((request != OPEN_LIST && request != OPEN_CATALOG) || result != RESULT_OK || data == null || data.getData() == null)
             return;
         Uri uri = data.getData();
         if (!ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
             toast(getString(R.string.local_file));
+            return;
+        }
+        if (request == OPEN_CATALOG) {
+            checkCatalog(true, uri);
             return;
         }
         io.execute(
@@ -1083,16 +1090,25 @@ public final class MainActivity extends Activity {
     }
 
     private void checkCatalog(boolean manual) {
+        checkCatalog(manual, null);
+    }
+
+    private void checkCatalog(boolean manual, Uri file) {
         if (checking || !ready) {
             if (manual) toast(checking ? getString(R.string.checking) : getString(R.string.catalog_loading));
             return;
         }
         if (!manual && !updates.due(System.currentTimeMillis())) return;
         checking = true;
-        if (manual) toast(getString(R.string.checking_stations));
+        if (manual) toast(getString(file == null ? R.string.checking_stations : R.string.importing_catalog));
         network.execute(() -> {
             try {
-                boolean changed = updates.check(CatalogUpdates::download, manual);
+                final boolean changed;
+                if (file == null) changed = updates.check(manual);
+                else try (InputStream input = getContentResolver().openInputStream(file)) {
+                    if (input == null) throw new IOException();
+                    changed = updates.importFile(input);
+                }
                 main.post(() -> {
                     if (closed) return;
                     if (changed) openCatalog(true);
@@ -1104,7 +1120,7 @@ public final class MainActivity extends Activity {
             } catch (Exception e) {
                 main.post(() -> {
                     checking = false;
-                    if (manual) toast(getString(R.string.check_failed));
+                    if (manual) toast(getString(file == null ? R.string.check_failed : R.string.invalid_catalog));
                 });
             }
         });
@@ -1116,6 +1132,12 @@ public final class MainActivity extends Activity {
                 java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,
                         java.text.DateFormat.SHORT, getResources().getConfiguration().getLocales().get(0)).format(new Date(checked));
         String source = updates.cached() == null ? getString(R.string.bundled) : getString(R.string.downloaded);
+        String lastRoute = updates.prefs.getString("lastRoute", "");
+        if (!lastRoute.isEmpty()) when += " · " + switch (lastRoute) {
+            case "cdn" -> "jsDelivr";
+            case "offline" -> getString(R.string.local_catalog);
+            default -> "GitHub";
+        };
         LinearLayout panel = line(true);
         panel.setPadding(dp(24), dp(14), dp(24), dp(4));
         TextView summary = label(getResources().getQuantityString(R.plurals.update_summary, catalog.count, source, catalog.count, when), 14, INK, false);
@@ -1123,15 +1145,39 @@ public final class MainActivity extends Activity {
         summary.setMaxLines(16);
         summary.setLineSpacing(dp(3), 1f);
         panel.addView(summary);
+        TextView routeLabel = label(getString(R.string.update_route), 14, INK, true);
+        routeLabel.setPadding(0, dp(12), 0, dp(4));
+        panel.addView(routeLabel);
+        Spinner route = new Spinner(this);
+        String[] modes = {"auto", "github", "cdn"};
+        ArrayAdapter<CharSequence> choices = ArrayAdapter.createFromResource(this,
+                R.array.update_routes, android.R.layout.simple_spinner_item);
+        choices.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        route.setAdapter(choices);
+        route.setSelection(Arrays.asList(modes).indexOf(updates.route()));
+        route.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(AdapterView<?> view, View row, int position, long id) {
+                updates.prefs.edit().putString("route", modes[position]).apply();
+            }
+            public void onNothingSelected(AdapterView<?> view) {}
+        });
+        route.setContentDescription(getString(R.string.update_route));
+        panel.addView(route, MATCH_PARENT, dp(48));
         CheckBox toggle = new CheckBox(this);
         toggle.setText(getString(R.string.auto_update));
         toggle.setChecked(updates.auto());
         toggle.setOnCheckedChangeListener((v, value) ->
                 updates.prefs.edit().putBoolean("auto", value).apply());
         panel.addView(toggle);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel);
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.updates))
-                .setView(panel)
+                .setView(scroll)
+                .setNeutralButton(R.string.import_catalog, (d, i) -> {
+                    if (checking) toast(getString(R.string.checking));
+                    else pickFile(OPEN_CATALOG);
+                })
                 .setNegativeButton(getString(R.string.close), null)
                 .setPositiveButton(getString(R.string.check_now), (d, i) -> checkCatalog(true))
                 .show();

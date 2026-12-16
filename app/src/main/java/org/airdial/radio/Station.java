@@ -71,8 +71,14 @@ final class Station {
         return sources.optJSONArray(i).optString(0);
     }
 
+    int lineFor(String address) {
+        for (int i = 0; i < sources.length(); i++) if (url(i).equals(address)) return i;
+        return 0;
+    }
+
     String id() {
-        return url(0);
+        // Catalog streams may change order. A custom station can share its URL with one.
+        return code.isEmpty() ? url(0) : catalogKey();
     }
 
     String catalogKey() {

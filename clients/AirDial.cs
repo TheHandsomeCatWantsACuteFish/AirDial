@@ -10,7 +10,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: System.Reflection.AssemblyProduct("世界之声 · AirDial")]
-[assembly: System.Reflection.AssemblyVersion("0.1.6.0")]
+[assembly: System.Reflection.AssemblyVersion("0.1.8.0")]
 
 sealed class AirDial : Form
 {
@@ -133,7 +133,7 @@ sealed class AirDial : Form
                 || (target.Scheme != "http" && target.Scheme != "https") || target.IsLoopback || target.UserInfo.Length != 0)
                 throw new InvalidDataException();
             using (var req = new HttpRequestMessage(HttpMethod.Get, target)) {
-                req.Headers.UserAgent.ParseAdd("AirDial/0.1.6");
+                req.Headers.UserAgent.ParseAdd("AirDial/0.1.8");
                 if (e.Request.Headers.Contains("Range")) req.Headers.Range =
                     System.Net.Http.Headers.RangeHeaderValue.Parse(e.Request.Headers.GetHeader("Range"));
                 using (var response = await client.SendAsync(req)) {

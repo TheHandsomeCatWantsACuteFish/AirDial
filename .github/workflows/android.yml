@@ -19,6 +19,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      # Robolectric downloads its Android images to Maven's local repository, outside the Gradle cache.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric/android-all-instrumented
+          key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'app/src/test/**/RadioTest.java') }}
+          restore-keys: robolectric-${{ runner.os }}-
       - name: Install Android SDK packages
         uses: android-actions/setup-android@v4
         with:
@@ -26,7 +32,13 @@ jobs:
       - name: Build and test
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+          tasks=(testDebugUnitTest lintDebug assembleDebug assembleRelease)
+          if ! ./gradlew --no-daemon "${tasks[@]}"; then
+            # Retry once only when the test report shows an SDK download error.
+            grep -q 'MavenArtifactFetcher' app/build/test-results/testDebugUnitTest/TEST-*.xml || exit 1
+            sleep 10
+            ./gradlew --no-daemon "${tasks[@]}"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: AirDial-debug

@@ -162,3 +162,13 @@ html:lang(en) .now{letter-spacing:0}
 /* Keep the full region name visible, including in the extension popup. */
 html:lang(en) #region.full-region,html:lang(en) #area.full-region{max-width:185px;flex:none}
 #region.full-region,#area.full-region{max-width:132px;flex:none}
+
+#preferences p{margin:8px 0;line-height:1.5}
+#preferences .language{padding-bottom:10px;margin:3px 0 12px}
+#preferences h4{margin:0}
+.route,.update-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.route select{max-width:178px;min-width:134px}
+.update-actions button{flex:1;padding:10px 6px}
+#offline{border:1px solid var(--line)}
+#checked{min-height:20px;color:var(--ink)}
+#preferences p:last-child{border-top:1px solid var(--line);padding-top:9px;margin-bottom:0}

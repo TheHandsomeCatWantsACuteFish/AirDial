@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
+import catalog_files
 import catalog_release
 import catalog
 import update_catalog as updates
@@ -111,6 +112,23 @@ class Updates(unittest.TestCase):
             catalog_release.verify(path,m)
             path.write_bytes(b'fail')
             with self.assertRaises(ValueError):catalog_release.verify(path,m)
+
+    def test_offline_package(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d)
+            data = dict(schema=3,revision=123,stations=55448,streams=62047,
+                        bytes=4,sha256=updates.sha(b'test'))
+            manifest, pack, output = path/'manifest.json', path/'stations.pack', path/'offline.airdial'
+            manifest.write_text(json.dumps(data), encoding='utf-8')
+            pack.write_bytes(b'test')
+            catalog_files.package(manifest,pack,output)
+            header, payload = output.read_bytes().split(b'\n',1)
+            self.assertEqual(json.loads(header),data)
+            self.assertEqual(payload,b'test')
+            pack.write_bytes(b'fail')
+            with self.assertRaises(ValueError):
+                catalog_files.package(manifest,pack,output)
+            self.assertEqual(output.read_bytes().split(b'\n',1)[1],b'test')
 
     def test_clean_public_urls(self):
         self.assertEqual(addr(1)+'?id=92',public_url(addr(1)+'?id=92&playSessionID=test&txSecret=x#test'))

@@ -10,8 +10,8 @@ on:
     inputs:
       task:
         type: choice
-        description: Refresh all sources, or initialize an empty release
-        options: [refresh, seed]
+        description: Refresh, initialize or sync the mirror
+        options: [refresh, seed, mirror]
         default: refresh
 permissions:
   contents: read
@@ -44,6 +44,8 @@ jobs:
             else
               echo "mode=seed" >> "$GITHUB_OUTPUT"
             fi
+          elif [ "$TASK" = mirror ]; then
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
           elif [ "$TASK" = seed ]; then
             echo "mode=seed" >> "$GITHUB_OUTPUT"
           else
@@ -100,3 +102,39 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ needs.prepare.outputs.mode }}
         run: python scripts/catalog_release.py "$MODE" checked
+
+  distribute:
+    needs: [prepare, publish]
+    if: >-
+      always() && !cancelled() && needs.prepare.result == 'success' &&
+      (needs.publish.result == 'success' || needs.prepare.outputs.mode == 'skip')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify live catalog and prepare offline file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/catalog_release.py previous mirror
+          python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/AirDial-stations.airdial
+          gh release upload catalog-v1 mirror/AirDial-stations.airdial --clobber
+          gh release download catalog-v1 -p AirDial-stations.airdial -O mirror/readback.airdial
+          cmp mirror/AirDial-stations.airdial mirror/readback.airdial
+      - name: Fast-forward the jsDelivr data branch
+        run: |
+          ref=refs/heads/airdial-data
+          parent=""
+          parents=()
+          existing=$(git ls-remote --heads origin "$ref")
+          if [ -n "$existing" ]; then
+            git fetch --depth=1 origin "$ref"
+            parent=$(git rev-parse FETCH_HEAD)
+            parents=(-p "$parent")
+          fi
+          tree=$(python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/AirDial-stations.airdial --tree --parent "$parent")
+          if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then exit 0; fi
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m "Sync verified AirDial station catalog")
+          git push origin "$commit:$ref"

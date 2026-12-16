@@ -1,9 +1,11 @@
 import {chromium} from 'playwright'
+import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const ext = resolve('../out/AirDial-Chrome-Edge-0.1.6')
+const version = JSON.parse(readFileSync('package.json','utf8')).version
+const ext = resolve('../out/AirDial-Chrome-Edge-'+version)
 const dist = resolve('../build/clients')
 const ctx = await chromium.launchPersistentContext('', {
   channel:process.env.TEST_CHANNEL || 'chromium', headless:true, args:['--mute-audio','--load-extension='+ext,'--disable-extensions-except='+ext],
@@ -92,7 +94,7 @@ try {
     const actual = await (await fetch('stations.pack')).arrayBuffer()
     const orig = download
     const valid = {schema:3, revision:catalog.manifest.revision+1, stations:catalog.stations.length,
-       bytes:actual.byteLength, sha256:sha256(new Uint8Array(actual))}
+       streams:catalog.manifest.streams, bytes:actual.byteLength, sha256:sha256(new Uint8Array(actual))}
     const old = {revision:0,sha256:'0'.repeat(64)}
     let candidate = new Uint8Array(actual)
     download = async name => name === 'manifest.json' ? new TextEncoder().encode(JSON.stringify(valid)) : candidate

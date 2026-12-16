@@ -72,6 +72,16 @@
     <string name="manual">Enter stream URL</string>
     <string name="import_list">Import an M3U or M3U8 playlist</string>
     <string name="updates">Station updates</string>
+    <string name="update_route">Update source</string>
+    <string-array name="update_routes">
+        <item>Automatic</item>
+        <item>GitHub direct</item>
+        <item>jsDelivr mirror</item>
+    </string-array>
+    <string name="import_catalog">Import file</string>
+    <string name="local_catalog">Offline file</string>
+    <string name="importing_catalog">Verifying offline file…</string>
+    <string name="invalid_catalog">Invalid or outdated file. The current catalog is unchanged.</string>
     <string name="attribution">About AirDial and station sources</string>
     <string name="no_files">No file manager available</string>
     <string name="optional_name">Station name (optional)</string>
@@ -94,14 +104,14 @@
     <string name="bundled">Bundled</string>
     <string name="downloaded">Downloaded</string>
     <plurals name="update_summary">
-        <item quantity="one">%1$s catalog · %2$d station\nLast check · %3$s\n\nAirDial checks at most once a day when opened. A new catalog downloads about 6 MB from GitHub and may use mobile data. Playback continues during updates.</item>
-        <item quantity="other">%1$s catalog · %2$d stations\nLast check · %3$s\n\nAirDial checks at most once a day when opened. A new catalog downloads about 6 MB from GitHub and may use mobile data. Playback continues during updates.</item>
+        <item quantity="one">%1$s catalog · %2$d station\nLast check · %3$s\n\nAutomatic tries GitHub first, then jsDelivr. Checks run at most once a day. Updates use about 6 MB. Only import .airdial files from a trusted source.</item>
+        <item quantity="other">%1$s catalog · %2$d stations\nLast check · %3$s\n\nAutomatic tries GitHub first, then jsDelivr. Checks run at most once a day. Updates use about 6 MB. Only import .airdial files from a trusted source.</item>
     </plurals>
     <string name="auto_update">Update stations automatically</string>
     <string name="close">Close</string>
-    <string name="check_now">Check now</string>
+    <string name="check_now">Update now</string>
     <string name="about_title">About AirDial</string>
-    <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Press and hold a station to see its streams.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates come from GitHub without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
+    <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Press and hold a station to see its streams.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates use GitHub or jsDelivr without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
     <string name="ok">OK</string>
     <string name="like_name">Add %1$s to favorites</string>
     <string name="unlike_name">Remove %1$s from favorites</string>

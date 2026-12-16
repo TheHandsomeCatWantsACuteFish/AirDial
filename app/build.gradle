@@ -13,6 +13,12 @@ def bundledDigest = java.security.MessageDigest.getInstance("SHA-256")
 
 android {
     buildFeatures { buildConfig true }
+    // Both languages must be available when the user switches offline.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     namespace 'org.airdial.radio'
     compileSdk 36
 
@@ -20,8 +26,8 @@ android {
         applicationId 'org.airdial.radio'
         minSdk 26
         targetSdk 36
-        versionCode 7
-        versionName '0.1.6'
+        versionCode 9
+        versionName '0.1.8'
         buildConfigField 'String', 'CATALOG_REPO', '"' + catalogRepo + '"'
         buildConfigField 'String', 'CATALOG_SHA', '"' + bundledDigest + '"'
     }
