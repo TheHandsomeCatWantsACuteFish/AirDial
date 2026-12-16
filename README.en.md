@@ -16,13 +16,13 @@ All three clients share a station catalog. AirDial groups multiple streams for t
 
 ## Download and install
 
-| Platform | Version 0.1.4 | Installation |
+| Platform | Version 0.1.5 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-0.1.4.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Windows-x64-0.1.4.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/AirDial-Chrome-Edge-0.1.4.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-0.1.5.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Windows-x64-0.1.5.zip) | Extract the entire archive and run `AirDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/AirDial-Chrome-Edge-0.1.5.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.4) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.4/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.5) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.5/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -34,7 +34,7 @@ The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://d
 
 ## Change the language
 
-Version 0.1.4 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
+Version 0.1.5 follows your system language by default. The extension follows the browser’s display language. AirDial uses Simplified Chinese for Chinese locales and English for all other locales.
 
 - **Android** — Tap **＋** → **Language · 界面语言**. You can also tap the app name in the upper left and select **Language**.
 - **Windows and the extension** — Open **Settings** (设置与更新) and use the language selector at the top.
@@ -43,7 +43,7 @@ Choose **System default**, **简体中文**, or **English**. Each client remembe
 
 ## Start listening
 
-- **Find a station.** Open **Worldwide** to choose a country or region. Select **China** for a second regional filter. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
+- **Find a station.** Open **Worldwide** to choose a country or region. Select **China** for a second regional filter. You can search for **Hong Kong, China**, **Macao, China**, or **Taiwan, China** by the full name shown in the region list. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
 - **Switch streams.** On Android, press and hold a station or tap the player's **···** button. On desktop, click **Stream** or **···** beside the station. If a station has only one stream, AirDial retries it once.
 - **Save a station or set a timer.** Tap the heart to add a favorite. Open **Favorites** or **Recent** to find it again. The moon sets a sleep timer for 15 to 120 minutes.
 - **Listen in the background.** Android supports system media controls. Minimize the Windows app to the system tray. You can close the extension popup and keep listening while the browser stays open.
@@ -51,7 +51,7 @@ Choose **System default**, **简体中文**, or **English**. Each client remembe
 
 ## Where the stations come from
 
-AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.4**, dated December 16, 2026. Counts change as the catalog updates.
+AirDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.5**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |

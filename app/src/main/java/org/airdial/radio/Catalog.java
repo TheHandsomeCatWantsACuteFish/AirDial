@@ -132,7 +132,15 @@ final class Catalog implements AutoCloseable {
             args.add(genre);
         }
         if (!query.isEmpty()) {
-            for (String term : query.toLowerCase(Locale.ROOT).split("\\s+")) {
+            for (String term : Language.RegionLabel.normalize(query).split("\\s+")) {
+                Language.RegionLabel fixed = Language.RegionLabel.search(term);
+                if (fixed != null) {
+                    sql.append(" AND (code=? OR (code='CN' AND area IN (?,?)))");
+                    args.add(fixed.name());
+                    args.add(fixed.area);
+                    args.add(fixed.zh);
+                    continue;
+                }
                 String matchingCode = null;
                 for (String code : regions.keySet()) {
                     Locale place = new Locale("", code);

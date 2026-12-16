@@ -3,7 +3,7 @@ import {resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const ext = resolve('../out/AirDial-Chrome-Edge-0.1.4')
+const ext = resolve('../out/AirDial-Chrome-Edge-0.1.5')
 const dist = resolve('../build/clients')
 const ctx = await chromium.launchPersistentContext('', {
   channel:process.env.TEST_CHANNEL || 'chromium', headless:true, args:['--mute-audio','--load-extension='+ext,'--disable-extensions-except='+ext],
@@ -40,6 +40,32 @@ try {
   assert.equal(await p.locator('#area option:checked').textContent(),'Beijing')
   await change('zh')
   assert.equal(await p.locator('#area option:checked').textContent(),'北京')
+  const regions = [
+    ['HK','香港','中国香港','Hong Kong, China'],
+    ['MO','澳门','中国澳门','Macao, China'],
+    ['TW','台湾','中国台湾','Taiwan, China']
+  ]
+  for (const [code,area,zh,en] of regions) {
+    await p.selectOption('#region',code)
+    assert.equal(await p.locator('#region option:checked').textContent(),zh)
+    assert.ok((await p.locator('.info small').first().textContent()).startsWith(zh+' · '))
+    await change('en')
+    assert.equal(await p.locator('#region option:checked').textContent(),en)
+    assert.ok((await p.locator('.info small').first().textContent()).startsWith(en+' · '))
+    await p.fill('#search',en)
+    await p.waitForTimeout(250)
+    assert.ok(await p.locator('.station').count())
+    await p.fill('#search','')
+    await p.selectOption('#region','CN')
+    if (await p.locator('#area option[value="'+area+'"]').count()) {
+      await p.selectOption('#area',area)
+      assert.equal(await p.locator('#area option:checked').textContent(),en)
+      assert.ok((await p.locator('.info small').first().textContent()).startsWith(en+' · '))
+    }
+    await change('zh')
+    assert.equal(await p.evaluate(area => areaName(area),area),zh)
+  }
+  console.log('Region labels verified in both languages for HK, MO and TW')
   await change('system')
   assert.equal(await p.locator('html').getAttribute('lang'),auto)
   await change('zh')
@@ -51,7 +77,9 @@ try {
   await live()
   await p.waitForFunction(() => !document.querySelector('#update').disabled,null,{timeout:63000})
   console.log('HLS', await status(),await p.locator('#checked').textContent())
-  assert.match(await p.locator('#checked').textContent(),/最新|已更新/)
+  // Switching the UI language redraws the last-check timestamp after a successful update.
+  assert.ok(await p.evaluate(() => read('checked',0) > 0), 'Catalog check did not succeed')
+  assert.doesNotMatch(await p.locator('#checked').textContent(),/失败/)
   const cacheTest = await p.evaluate(async () => {
     const actual = await (await fetch('stations.pack')).arrayBuffer()
     const orig = download
@@ -111,6 +139,9 @@ try {
   assert.equal(await status(),'Live')
   assert.equal(await p.locator('#language').inputValue(),'en')
   await p.screenshot({path:dist+'/popup-en.png'})
+  await p.selectOption('#region','HK')
+  await p.screenshot({path:dist+'/regions-en.png'})
+  await p.selectOption('#region','')
   await click('#settings')
   await p.screenshot({path:dist+'/settings-en.png'})
   await p.selectOption('#language','zh')

@@ -2,12 +2,34 @@ const releases = 'https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releas
 const bundled = '99aabaf8a32c0660193580c35f89f8dd330a263cec5ad24a3a1bfc9f44e6c830'
 const desktop = !!window.chrome?.webview
 const regionNames = Object.fromEntries(['en','zh-CN'].map(lang => [lang, new Intl.DisplayNames(lang,{type:'region'})]))
-const country = code => code === 'ZZ' ? tr('其他地区') : code ? regionNames[locale].of(code) : tr('自建')
-const searchLabels = s => [s.name,s.genre,s.area,english[s.genre],english[s.area],
-  ...(s.code ? [s.code,regionNames.en.of(s.code),regionNames['zh-CN'].of(s.code)] : [])].join(' ').toLowerCase()
+// Region codes and CN subdivisions share labels but keep their original filter keys.
+const fixedRegions = new Map([
+  ['HK', {area:'香港', 'zh-CN':'中国香港', en:'Hong Kong, China'}],
+  ['MO', {area:'澳门', 'zh-CN':'中国澳门', en:'Macao, China', alias:'Macau'}],
+  ['TW', {area:'台湾', 'zh-CN':'中国台湾', en:'Taiwan, China'}]
+])
+const fixedAreas = new Map()
+for (const entry of fixedRegions.values()) {
+  fixedAreas.set(entry.area,entry)
+  fixedAreas.set(entry['zh-CN'],entry)
+}
+const fixedRegion = s => s.code === 'CN' ? fixedAreas.get(s.area) : fixedRegions.get(s.code)
+const country = code => fixedRegions.get(code)?.[locale] ??
+  (code === 'ZZ' ? tr('其他地区') : code ? regionNames[locale].of(code) : tr('自建'))
+const areaName = area => fixedAreas.get(area)?.[locale] ?? tr(area)
+function searchLabels(s) {
+  const fixed = fixedRegion(s)
+  return [s.name, s.genre, s.area, english[s.genre], english[s.area],
+    ...(fixed ? [fixed.en, fixed['zh-CN'], fixed.alias] : []),
+    ...(s.code ? [s.code,regionNames.en.of(s.code),regionNames['zh-CN'].of(s.code)] : [])].join(' ').toLowerCase()
+}
 const store = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 const read = (key, fallback) => JSON.parse(localStorage.getItem(key) || 'null') ?? fallback
-const label = s => [country(s.code), s.code === 'CN' ? tr(s.area) : '', tr(s.genre)].filter(Boolean).join(' · ')
+function label(s) {
+  const fixed = fixedRegion(s)
+  const place = fixed ? [fixed[locale]] : [country(s.code), s.code === 'CN' ? areaName(s.area) : '']
+  return [...place, tr(s.genre)].filter(Boolean).join(' · ')
+}
 const stationId = s => s.code ? s.code + ':' + s.name : s.sources[0][0]
 function compact({name, code, area, genre, sources}) {
   return {name, code, area, genre, sources: typeof sources === 'string' ? JSON.parse(sources) : sources}

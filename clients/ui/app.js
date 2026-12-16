@@ -179,6 +179,8 @@ function filter() {
   const region = $('region').value
   $('area').hidden = region !== 'CN'
   const area = region === 'CN' ? $('area').value : ''
+  $('region').classList.toggle('full-region',fixedRegions.has(region))
+  $('area').classList.toggle('full-region',fixedAreas.has(area))
   const terms = $('search').value.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const base = view === 'discover' ? catalog?.stations || [] : read(view,[])
   results = base.filter(s => (!region || region === s.code) && (!area || area === s.area) &&
@@ -320,7 +322,7 @@ function renderFilters() {
     region.add(new Option(name,code))
   area.replaceChildren(new Option(tr('全部地区'),''))
   const provinces = stations.filter(s => s.code === 'CN').map(s => s.area).filter(Boolean)
-  for(const name of [...new Set(provinces)].sort((a,b) => sort(tr(a),tr(b)))) area.add(new Option(tr(name),name))
+  for(const name of [...new Set(provinces)].sort((a,b) => sort(areaName(a),areaName(b)))) area.add(new Option(areaName(name),name))
   region.value = before[0]
   area.value = before[1]
   $('summary').textContent = tr('当前目录共 {n} 个电台',stations.length)

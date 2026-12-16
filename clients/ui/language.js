@@ -102,7 +102,6 @@ const english = Object.freeze({
   "上海": "Shanghai",
   "云南": "Yunnan",
   "内蒙古": "Inner Mongolia",
-  "台湾": "Taiwan",
   "吉林": "Jilin",
   "四川": "Sichuan",
   "天津": "Tianjin",
@@ -129,7 +128,6 @@ const english = Object.freeze({
   "重庆": "Chongqing",
   "陕西": "Shaanxi",
   "青海": "Qinghai",
-  "香港": "Hong Kong",
   "黑龙江": "Heilongjiang"
 })
 const pref = 'language'

@@ -550,7 +550,7 @@ public final class MainActivity extends Activity {
         picker.setBackground(shape(0xffe8ebe4, 19));
         space(picker, 12);
         regionTitle = label(getString(R.string.world), 13, INK, true);
-        regionTitle.setMaxWidth(dp(115));
+        regionTitle.setMaxWidth(dp(160));
         add(picker, regionTitle, WRAP_CONTENT, 35);
         space(picker, 4);
         add(picker, new Icon(this, DOWN, INK, 15), 16, 34);
@@ -617,7 +617,7 @@ public final class MainActivity extends Activity {
         }
         filters.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
         regionTitle.setText(
-                !province.isEmpty() ? Language.display(this, province) : region.isEmpty() ? getString(R.string.world) : Language.country(this, region));
+                !province.isEmpty() ? Language.area(this, province) : region.isEmpty() ? getString(R.string.world) : Language.country(this, region));
         for (int i = 0; i < chips.size(); i++) {
             boolean on = i == 0 ? genre.isEmpty() : genre.equals(genres[i]);
             TextView t = chips.get(i);
@@ -893,7 +893,7 @@ public final class MainActivity extends Activity {
         String[] choices = new String[areas.size()];
         choices[0] = getString(R.string.all_china);
         for (int i = 1; i < areas.size(); i++)
-            choices[i] = Language.display(this, areas.get(i)) + "   ·   " + catalog.provinces.get(areas.get(i));
+            choices[i] = Language.area(this, areas.get(i)) + "   ·   " + catalog.provinces.get(areas.get(i));
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.select_area))
                 .setItems(

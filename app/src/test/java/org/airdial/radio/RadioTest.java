@@ -376,6 +376,42 @@ public class RadioTest {
     }
 
     @Test
+    public void regionLabelsAndSearchUseTheSameNames() throws Exception {
+        Context chinese = Language.wrap(app);
+        Language.set(app, "en");
+        Context english = Language.wrap(app);
+        String[][] names = {
+            {"HK", "香港", "中国香港", "Hong Kong, China"},
+            {"MO", "澳门", "中国澳门", "Macao, China"},
+            {"TW", "台湾", "中国台湾", "Taiwan, China"}
+        };
+        try (Catalog catalog = new Catalog(app)) {
+            catalog.open(app);
+            for (String[] row : names) {
+                assertEquals(row[2], Language.country(chinese, row[0]));
+                assertEquals(row[3], Language.country(english, row[0]));
+                assertEquals(row[2], Language.area(chinese, row[1]));
+                assertEquals(row[3], Language.area(english, row[1]));
+                Station station = catalog.page(row[0], "", "", "", 0).get(0);
+                assertEquals(row[2], Language.region(chinese, station));
+                assertEquals(row[3], Language.region(english, station));
+                for (String term : new String[]{row[1], row[2], row[3]}) {
+                    assertTrue(station.matches(term));
+                    assertFalse(catalog.page(row[0], "", "", term, 0).isEmpty());
+                }
+                if (catalog.provinces.containsKey(row[1])) {
+                    Station local = catalog.page("CN", row[1], "", row[3], 0).get(0);
+                    assertEquals(row[2], Language.region(chinese, local));
+                    assertEquals(row[3], Language.region(english, local));
+                    assertTrue(local.matches(row[2]));
+                }
+            }
+            assertEquals("Beijing", Language.area(english, "北京"));
+            assertEquals("China", Language.country(english, "CN"));
+        }
+    }
+
+    @Test
     public void chineseSystemAndManualEnglish() {
         assertEquals("波间", Language.wrap(app).getString(R.string.app_name));
         Language.set(app, "en");

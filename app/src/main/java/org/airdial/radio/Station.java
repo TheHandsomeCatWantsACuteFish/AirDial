@@ -89,12 +89,15 @@ final class Station {
     }
 
     boolean matches(String search) {
+        Language.RegionLabel fixed = Language.RegionLabel.find(code, area);
         String text =
                 (name + " " + Language.aliases(area) + " " + code + " " + Language.aliases(genre)
                                 + " " + new Locale("",code).getDisplayCountry(Locale.SIMPLIFIED_CHINESE)
-                                + " " + new Locale("",code).getDisplayCountry(Locale.ENGLISH))
+                                + " " + new Locale("",code).getDisplayCountry(Locale.ENGLISH)
+                                + (fixed == null ? "" : " " + fixed.zh + " " + fixed.en)
+                                + (fixed == Language.RegionLabel.MO ? " macau" : ""))
                         .toLowerCase(Locale.ROOT);
-        for (String word : search.split("\\s+")) if (!text.contains(word)) return false;
+        for (String word : Language.RegionLabel.normalize(search).split("\\s+")) if (!text.contains(word)) return false;
         return true;
     }
 }

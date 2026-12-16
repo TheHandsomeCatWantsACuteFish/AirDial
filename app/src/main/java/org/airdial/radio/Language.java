@@ -46,7 +46,6 @@ final class Language {
         labels.put("上海", "Shanghai");
         labels.put("云南", "Yunnan");
         labels.put("内蒙古", "Inner Mongolia");
-        labels.put("台湾", "Taiwan");
         labels.put("吉林", "Jilin");
         labels.put("四川", "Sichuan");
         labels.put("天津", "Tianjin");
@@ -73,7 +72,6 @@ final class Language {
         labels.put("重庆", "Chongqing");
         labels.put("陕西", "Shaanxi");
         labels.put("青海", "Qinghai");
-        labels.put("香港", "Hong Kong");
         labels.put("黑龙江", "Heilongjiang");
     }
 
@@ -93,14 +91,67 @@ final class Language {
         return value + " " + labels.getOrDefault(value, "");
     }
 
+    // The same area can be a region code or a subdivision of CN in the catalog.
+    // Keep the stored identifiers intact, including those in favorites and history.
+    enum RegionLabel {
+        HK("香港", "Hong Kong"),
+        MO("澳门", "Macao"),
+        TW("台湾", "Taiwan");
+
+        final String area, zh, en, alias;
+
+        RegionLabel(String area, String shortName) {
+            this.area = area;
+            zh = "中国" + area;
+            en = shortName + ", China";
+            alias = shortName;
+        }
+
+        static RegionLabel find(String code, String area) {
+            for (RegionLabel item : values()) {
+                if (item.name().equals(code) || ("CN".equals(code)
+                        && (item.area.equals(area) || item.zh.equals(area)))) return item;
+            }
+            return null;
+        }
+
+        String label(Context c) {
+            Locale locale = c.getResources().getConfiguration().getLocales().get(0);
+            return "zh".equals(locale.getLanguage()) ? zh : en;
+        }
+
+        static String normalize(String query) {
+            String text = query.toLowerCase(Locale.ROOT);
+            for (RegionLabel item : values()) {
+                text = text.replace(item.en.toLowerCase(Locale.ROOT), item.zh);
+            }
+            return text;
+        }
+
+        static RegionLabel search(String term) {
+            for (RegionLabel item : values()) {
+                if (item.zh.equals(term) || item.area.equals(term)
+                        || item.alias.equalsIgnoreCase(term)) return item;
+            }
+            return "macau".equals(term) ? MO : null;
+        }
+    }
+
+    static String area(Context c, String area) {
+        RegionLabel fixed = RegionLabel.find("CN", area);
+        return fixed == null ? display(c, area) : fixed.label(c);
+    }
+
     static String country(Context c, String code) {
+        RegionLabel fixed = RegionLabel.find(code, "");
+        if (fixed != null) return fixed.label(c);
         if (code.isEmpty()) return c.getString(R.string.my_station);
         if (code.equals("ZZ")) return c.getString(R.string.other_region);
         return new Locale("", code).getDisplayCountry(c.getResources().getConfiguration().getLocales().get(0));
     }
 
     static String region(Context c, Station station) {
-        if (station.code.equals("CN") && !station.area.isEmpty()) return display(c, station.area);
+        if (station.code.equals("CN") && !station.area.isEmpty()) return area(c, station.area);
         return country(c, station.code);
     }
 }

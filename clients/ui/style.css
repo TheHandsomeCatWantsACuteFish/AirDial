@@ -155,3 +155,7 @@ html:lang(en) .now{letter-spacing:0}
 }
 
 #genres.cut{mask-image:linear-gradient(to right,black calc(100% - 22px),transparent)}
+
+/* Keep the full region name visible, including in the extension popup. */
+html:lang(en) #region.full-region,html:lang(en) #area.full-region{max-width:185px;flex:none}
+#region.full-region,#area.full-region{max-width:132px;flex:none}
