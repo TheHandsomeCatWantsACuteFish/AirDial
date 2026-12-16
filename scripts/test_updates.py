@@ -3,8 +3,10 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import catalog_release
+import catalog
 import update_catalog as updates
 from public_streams import public_url
 
@@ -37,6 +39,25 @@ def new(name,i):
     return dict(name=name,countrycode='GB',url=addr(i),lastcheckok=1,codec='AAC',bitrate=128)
 
 class Updates(unittest.TestCase):
+    @patch("catalog.socket.gethostbyname_ex",side_effect=OSError)
+    @patch("catalog.time.sleep")
+    def test_directory_pages_retry_and_deduplicate(self, _sleep, _dns):
+        pages=[]
+        def page(address):
+            offset=int(address.rsplit("=",1)[1])
+            pages.append(offset)
+            if pages==[0,3000]:raise catalog.http.client.IncompleteRead(b'partial')
+            return [{"stationuuid":str(i)} for i in range(max(0,offset-1),min(12008,max(0,offset-1)+3000))]
+        with patch("catalog.fetch_page",side_effect=page):
+            self.assertEqual(12008,len(catalog.download()))
+        self.assertEqual([0,3000,3000,6000,9000,12000],pages)
+
+    @patch("catalog.socket.gethostbyname_ex",side_effect=OSError)
+    @patch("catalog.time.sleep")
+    def test_permanent_page_failure_aborts(self,_sleep,_dns):
+        with patch("catalog.fetch_page",side_effect=ValueError):
+            with self.assertRaises(RuntimeError):catalog.download()
+
     def test_add_and_group_only_verified(self):
         old,db=fixture(),fixture()
         updates.merge(db,[new('Radio 51 (AAC)',100),new('Fresh',101),new('Dead',102)])

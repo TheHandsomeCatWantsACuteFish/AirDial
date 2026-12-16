@@ -5,7 +5,7 @@ on:
     - cron: '37 19 * * 0'
   push:
     branches: [main]
-    paths: ['.github/workflows/catalog.yml']
+    paths: ['.github/workflows/catalog.yml', 'scripts/*.py', 'scripts/cn_aliases.json']
   workflow_dispatch:
     inputs:
       task:
@@ -50,7 +50,6 @@ jobs:
             echo "mode=publish" >> "$GITHUB_OUTPUT"
           fi
       - name: Install stream readers and run offline tests
-        if: steps.mode.outputs.mode != 'skip'
         run: |
           python -m pip install --only-binary=:all: "aiohttp>=3.12,<4" "av>=16,<19" "numpy>=1.26,<3"
           python scripts/test_world.py

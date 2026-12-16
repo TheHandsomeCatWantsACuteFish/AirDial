@@ -2,6 +2,7 @@
 import argparse
 import collections
 import gzip
+import http.client
 import ipaddress
 import json
 import pathlib
@@ -10,7 +11,9 @@ import re
 import shutil
 import socket
 import sqlite3
+import subprocess
 import tempfile
+import time
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -40,6 +43,21 @@ GENRES = [
 ]
 
 
+def fetch_page(address):
+    agent = "AirDial/0.1 (Android; offline directory)"
+    if shutil.which("curl"):
+        # Use the same HTTPS client as the hosted runner. A nonzero exit (including
+        # a truncated response) is a failed page even if part of the body arrived.
+        body = subprocess.run(
+            ["curl", "--disable", "--fail", "--silent", "--show-error", "--compressed",
+             "--proto", "=https", "--max-time", "60", "--user-agent", agent, address],
+            stdout=subprocess.PIPE, check=True, timeout=70).stdout
+        return json.loads(body)
+    request = urllib.request.Request(address, headers={"User-Agent": agent})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.load(response)
+
+
 def download():
     servers = set()
     try:
@@ -52,19 +70,35 @@ def download():
                 pass
     except OSError:
         pass
-    servers = list(servers or {"de1.api.radio-browser.info", "de2.api.radio-browser.info"})
+    servers = list(servers)
     random.shuffle(servers)
-    for host in servers:
-        url = f"https://{host}/json/stations/search?hidebroken=true&order=votes&reverse=true&limit=100000"
-        try:
-            request = urllib.request.Request(url, headers={"User-Agent": "AirDial/0.1 (Android; offline directory)"})
-            with urllib.request.urlopen(request, timeout=120) as response:
-                rows = json.load(response)
-                if len(rows) > 10000:
-                    return rows
-        except (OSError, ValueError) as exc:
-            print(host, exc)
-    raise RuntimeError("Directory unavailable. Use --input with a local JSON export.")
+    servers = list(dict.fromkeys(servers + ["de1.api.radio-browser.info", "de2.api.radio-browser.info"]))
+    rows = {}
+    page_size = 3000
+    for offset in range(0,100000,page_size):
+        for attempt in range(4):
+            host = servers[0]
+            endpoint = (f"https://{host}/json/stations/search?hidebroken=true&order=votes"
+                        f"&reverse=true&limit={page_size}&offset={offset}")
+            try:
+                page = fetch_page(endpoint)
+                if not isinstance(page,list) or len(page)>page_size or any(
+                        not isinstance(r,dict) or not r.get("stationuuid") for r in page):
+                    raise ValueError("Unexpected directory page")
+                break
+            except (OSError, ValueError, subprocess.SubprocessError, http.client.HTTPException) as exc:
+                print(host,offset,type(exc).__name__,flush=True)
+                if attempt==3:raise RuntimeError("Incomplete directory, publication cancelled") from exc
+                servers.append(servers.pop(0))
+                time.sleep(2**attempt)
+        before=len(rows)
+        for row in page:rows.setdefault(row["stationuuid"],row)
+        print(f"Community directory: {len(rows)} distinct records",flush=True)
+        if len(page)<page_size:
+            if len(rows)<=10000:raise RuntimeError("Unexpectedly small community directory")
+            return list(rows.values())
+        if len(rows)==before:raise RuntimeError("Community directory did not advance")
+    raise RuntimeError("Directory reached safety limit, review before publishing")
 
 
 def clean(value, size):

@@ -1,6 +1,7 @@
 name: Android build
 on:
   push:
+    paths-ignore: ['scripts/*.py', 'scripts/cn_aliases.json', 'docs/**', 'README.md', '.github/workflows/catalog.yml']
   pull_request:
   workflow_dispatch:
 permissions:
