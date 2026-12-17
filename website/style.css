@@ -136,7 +136,7 @@ footer .wordmark img{outline:1px solid #ffffff40;border-radius:10px}
   .showcase{grid-template-columns:.86fr 1fr}
   .tabs a{font-size:13px;padding:9px 10px}
   .copy{width:52%;padding:40px 0 112px}
-  .copy p,:lang(en) .copy p{font-size:16px}
+  .copy p,:lang(en) .copy p{font-size:16px;max-width:94%}
   h1{font-size:clamp(44px,6vw,54px)}
   .actions{gap:22px}
   .button{font-size:16px;padding:15px 21px}
@@ -206,5 +206,13 @@ footer .wordmark img{outline:1px solid #ffffff40;border-radius:10px}
   :lang(en) .section-top{align-items:flex-start;flex-direction:column}
   .checks{font-size:12px}
 }
-@media(max-width:365px){.wordmark span{display:none}.copy p br{display:none}.actions{gap:12px;font-size:14px}.button{padding:14px 16px}.tabs a{font-size:12px;padding-inline:7px}}
+@media(max-width:385px){
+  .actions{gap:14px;font-size:14px}
+  .button,.tour{font-size:14px;gap:7px}
+  .button{padding:14px}
+}
+@media(max-width:365px){
+  .wordmark span{display:none}
+  .tabs a{font-size:12px;padding-inline:7px}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
