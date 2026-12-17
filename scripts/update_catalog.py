@@ -282,7 +282,7 @@ def main():
         print(json.dumps(report))
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as f:
-                f.write('## AirDial 线路检测\n\n')
+                f.write('## WanderDial 线路检测\n\n')
                 for k,val in report.items():f.write(f'- {k} = {val}\n')
         write(db,output)
     else:output.write_bytes(BUNDLE.read_bytes())

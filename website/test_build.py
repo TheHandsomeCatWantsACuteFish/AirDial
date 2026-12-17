@@ -17,8 +17,8 @@ class SiteTest(unittest.TestCase):
         self.folder = Path(tmp.name)
         self.release = {"tag_name": "v9.8.7", "prerelease": False, "draft": False}
         self.prefix = build.REPO + "/releases/download/v9.8.7/"
-        names = ["AirDial-9.8.7.apk", "AirDial-Windows-x64-9.8.7.zip",
-                 "AirDial-Chrome-Edge-9.8.7.zip"]
+        names = ["WanderDial-9.8.7.apk", "WanderDial-Windows-x64-9.8.7.zip",
+                 "WanderDial-Chrome-Edge-9.8.7.zip"]
         assets = []
         sums = []
         for name in names:

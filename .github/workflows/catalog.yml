@@ -119,10 +119,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/catalog_release.py previous mirror
-          python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/AirDial-stations.airdial
+          python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/WanderDial-stations.airdial
+          gh release upload catalog-v1 mirror/WanderDial-stations.airdial --clobber
+          gh release download catalog-v1 -p WanderDial-stations.airdial -O mirror/readback.airdial
+          cmp mirror/WanderDial-stations.airdial mirror/readback.airdial
+          # Keep the original download filename working in older release notes.
+          cp mirror/WanderDial-stations.airdial mirror/AirDial-stations.airdial
           gh release upload catalog-v1 mirror/AirDial-stations.airdial --clobber
-          gh release download catalog-v1 -p AirDial-stations.airdial -O mirror/readback.airdial
-          cmp mirror/AirDial-stations.airdial mirror/readback.airdial
+          gh release edit catalog-v1 --notes "供世界之声 WanderDial 自动更新使用。请保留此标签及其附件。应用安装包单独发布。 Station catalog for WanderDial. For the app, see the latest stable release."
       - name: Fast-forward the jsDelivr data branch
         run: |
           ref=refs/heads/airdial-data
@@ -134,7 +138,7 @@ jobs:
             parent=$(git rev-parse FETCH_HEAD)
             parents=(-p "$parent")
           fi
-          tree=$(python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/AirDial-stations.airdial --tree --parent "$parent")
+          tree=$(python scripts/catalog_files.py mirror/previous.json mirror/previous.pack mirror/WanderDial-stations.airdial --tree --parent "$parent")
           if [ -n "$parent" ] && [ "$tree" = "$(git rev-parse "$parent^{tree}")" ]; then exit 0; fi
-          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m "Sync verified AirDial station catalog")
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" "${parents[@]}" -m "Sync verified WanderDial station catalog")
           git push origin "$commit:$ref"

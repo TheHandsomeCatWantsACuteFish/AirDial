@@ -1,15 +1,15 @@
 {
-  "title": "世界之声 AirDial 官网｜免费全球网络收音机 · 安卓、Windows 与浏览器扩展下载",
-  "description": "世界之声 AirDial 是一款免费的网络收音机，收录全球 55,000 多个电台。下载 Android、Windows 版或 Chrome 和 Edge 扩展，收听音乐、新闻与家乡广播。无广告，无需注册。",
+  "title": "世界之声 WanderDial 官网｜免费全球网络收音机 · 安卓、Windows 与浏览器扩展下载",
+  "description": "世界之声 WanderDial 是一款免费的网络收音机，收录全球 55,000 多个电台。下载 Android、Windows 版或 Chrome 和 Edge 扩展，收听音乐、新闻与家乡广播。无广告，无需注册。",
   "brand": "世界之声",
-  "other_name": "AirDial",
+  "other_name": "WanderDial",
   "switch": "English",
   "nav": "网站导航",
   "get": "下载应用",
   "preview": "界面预览",
   "help": "常见问题",
   "kicker": "免费全球网络收音机",
-  "headline": "打开收音机，<br>听见全世界<em>。</em>",
+  "headline": "转动旋钮，<br>漫游世界<em>。</em>",
   "lead": "从家乡的早间新闻，到巴黎的深夜爵士。<br>全球 55,000 多个电台，无广告，免注册。",
   "free": "免费下载",
   "stable": "最新正式版",
@@ -22,7 +22,7 @@
   ],
   "instructions": [
     "在手机上打开已签名的 APK，按系统提示安装。已安装旧版时，使用相同签名的新版可以直接覆盖升级。",
-    "完整解压 ZIP 后运行 <code>AirDial.exe</code>，保留同目录的文件。需要 .NET Framework 4.8 和 WebView2。程序尚未进行 Windows 代码签名。",
+    "完整解压 ZIP 后运行 <code>WanderDial.exe</code>，保留同目录的文件。需要 .NET Framework 4.8 和 WebView2。程序尚未进行 Windows 代码签名。",
     "把 ZIP 解压到固定文件夹。在浏览器的扩展管理页开启开发者模式，点击「加载已解压的扩展程序」，选择包含 <code>manifest.json</code> 的文件夹。升级时解压到原位置，再点重新加载。"
   ],
   "hash": "查看 SHA-256 校验值",

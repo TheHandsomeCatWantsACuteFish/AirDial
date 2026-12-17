@@ -9,7 +9,7 @@ import av
 import numpy as np
 
 av.logging.set_level(av.logging.PANIC)
-AGENT = "AirDial/0.1 (Android)"
+AGENT = "WanderDial/0.1 (Android)"
 def read_pack(path):
     db = sqlite3.connect(":memory:")
     db.deserialize(gzip.decompress(path.read_bytes()))

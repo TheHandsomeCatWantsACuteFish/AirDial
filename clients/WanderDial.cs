@@ -9,11 +9,12 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly: System.Reflection.AssemblyProduct("世界之声 · AirDial")]
-[assembly: System.Reflection.AssemblyVersion("0.1.8.0")]
+[assembly: System.Reflection.AssemblyProduct("世界之声 · WanderDial")]
+[assembly: System.Reflection.AssemblyVersion("0.1.9.0")]
 
-sealed class AirDial : Form
+sealed class WanderDial : Form
 {
+    // Keep the WebView origin and profile stable so upgrades retain saved stations.
     const string Root = "http://airdial.example/";
     const string Bridge = "http://bridge.airdial.example/relay?url=";
     const string Cors = "Access-Control-Allow-Origin: http://airdial.example\r\nAccess-Control-Expose-Headers: X-Final-Url\r\n";
@@ -32,16 +33,16 @@ sealed class AirDial : Form
     {
         Application.EnableVisualStyles();
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-        Application.Run(new AirDial(args.Length == 1 && args[0] == "--smoke-test"));
+        Application.Run(new WanderDial(args.Length == 1 && args[0] == "--smoke-test"));
     }
 
-    AirDial(bool check)
+    WanderDial(bool check)
     {
         test = check;
-        profile = check ? Path.Combine(Path.GetTempPath(), "AirDialTest-" + Guid.NewGuid())
+        profile = check ? Path.Combine(Path.GetTempPath(), "WanderDialTest-" + Guid.NewGuid())
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AirDial");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = systemChinese ? "世界之声 · AirDial" : "AirDial";
+        Text = systemChinese ? "世界之声 · WanderDial" : "WanderDial";
         MinimumSize = new Size(760, 565);
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = new Size(1080, 738);
@@ -68,9 +69,9 @@ sealed class AirDial : Form
 
     void SetLanguage(bool chinese)
     {
-        Text = tray.Text = chinese ? "世界之声 · AirDial" : "AirDial";
+        Text = tray.Text = chinese ? "世界之声 · WanderDial" : "WanderDial";
         var items = tray.ContextMenuStrip.Items;
-        items[0].Text = chinese ? "打开世界之声" : "Open AirDial";
+        items[0].Text = chinese ? "打开世界之声" : "Open WanderDial";
         items[1].Text = chinese ? "停止播放" : "Stop playback";
         items[2].Text = chinese ? "退出" : "Quit";
     }
@@ -104,8 +105,8 @@ sealed class AirDial : Form
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
                 systemChinese ? "window.airDialSystem='zh'" : "window.airDialSystem='en'");
             core.DocumentTitleChanged += delegate {
-                if (core.DocumentTitle == "AirDial" || core.DocumentTitle == "世界之声 · AirDial")
-                    SetLanguage(core.DocumentTitle != "AirDial");
+                if (core.DocumentTitle == "WanderDial" || core.DocumentTitle == "世界之声 · WanderDial")
+                    SetLanguage(core.DocumentTitle != "WanderDial");
             };
             if (test) core.IsMuted = true;
             core.Navigate(Root + "index.html");
@@ -133,7 +134,7 @@ sealed class AirDial : Form
                 || (target.Scheme != "http" && target.Scheme != "https") || target.IsLoopback || target.UserInfo.Length != 0)
                 throw new InvalidDataException();
             using (var req = new HttpRequestMessage(HttpMethod.Get, target)) {
-                req.Headers.UserAgent.ParseAdd("AirDial/0.1.8");
+                req.Headers.UserAgent.ParseAdd("WanderDial/0.1.9");
                 if (e.Request.Headers.Contains("Range")) req.Headers.Range =
                     System.Net.Http.Headers.RangeHeaderValue.Parse(e.Request.Headers.GetHeader("Range"));
                 using (var response = await client.SendAsync(req)) {

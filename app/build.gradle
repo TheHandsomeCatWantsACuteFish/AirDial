@@ -4,7 +4,7 @@ plugins {
 
 def catalogRepo = providers.gradleProperty("catalogRepo")
         .orElse(providers.environmentVariable("GITHUB_REPOSITORY"))
-        .getOrElse('TheHandsomeCatWantsACuteFish/AirDial')
+        .getOrElse('TheHandsomeCatWantsACuteFish/WanderDial')
 if (!(catalogRepo ==~ /[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+/)) {
     throw new GradleException('Invalid public GitHub repository')
 }
@@ -26,8 +26,8 @@ android {
         applicationId 'org.airdial.radio'
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName '0.1.8'
+        versionCode 10
+        versionName '0.1.9'
         buildConfigField 'String', 'CATALOG_REPO', '"' + catalogRepo + '"'
         buildConfigField 'String', 'CATALOG_SHA', '"' + bundledDigest + '"'
     }

@@ -8,8 +8,8 @@ const pkg = JSON.parse(read('package.json'))
 const ver = pkg.version
 const out = '../out/'
 const work = '../build/clients/'
-const ext = out + 'AirDial-Chrome-Edge-' + ver
-const win = out + 'AirDial-Windows-x64-' + ver + '/ui'
+const ext = out + 'WanderDial-Chrome-Edge-' + ver
+const win = out + 'WanderDial-Windows-x64-' + ver + '/ui'
 const css = read('ui/index.html', 'utf8')
 const pack = '../app/src/main/assets/stations.pack'
 if (!read('ui/catalog.js', 'utf8').includes(createHash('sha256').update(read(pack)).digest('hex')))

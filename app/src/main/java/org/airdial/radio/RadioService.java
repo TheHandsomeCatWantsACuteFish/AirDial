@@ -54,7 +54,7 @@ public final class RadioService extends MediaSessionService {
         super.onCreate();
         DefaultHttpDataSource.Factory http =
                 new DefaultHttpDataSource.Factory()
-                        .setUserAgent("AirDial/" + BuildConfig.VERSION_NAME + " (Android)")
+                        .setUserAgent("WanderDial/" + BuildConfig.VERSION_NAME + " (Android)")
                         .setAllowCrossProtocolRedirects(true)
                         .setConnectTimeoutMs(8000)
                         .setReadTimeoutMs(14000);

@@ -7,38 +7,38 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: publish-airdial
+  group: publish-wanderdial
   cancel-in-progress: false
 jobs:
   release:
-    if: github.repository == 'TheHandsomeCatWantsACuteFish/AirDial' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TheHandsomeCatWantsACuteFish/WanderDial' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      VERSION: v0.1.8
+      VERSION: v0.1.9
       # Temporary file transfer commit. The source branch never contains compiled packages.
-      INPUT_COMMIT: 9011d03340d47099d7a20d8da21e167b206343f0
+      INPUT_COMMIT: 3997a29bcc48229477cbd6b1395539dfe38cadb2
     steps:
       - name: Fetch the three locally tested files and verify their SHA-256 digests
         shell: bash
         run: |
           set -euo pipefail
           cat > SHA256SUMS.txt <<'SUMS'
-          beebb25d8130229332b9481e5e149716f388ffef1616e8e433242d9032053a20  AirDial-0.1.8.apk
-          1e576f4bb3a7d63c5df04f69b4830c220b92c50e85855e000986658308da0a49  AirDial-Windows-x64-0.1.8.zip
-          15fc1520ddce260a62eee1d30cac5194d41018fc7b1befff0178c78648de7561  AirDial-Chrome-Edge-0.1.8.zip
+          5487ab6ca922017909b6ab794da46f2ef3f4873ab5e786cbbac61640e85ea561  WanderDial-0.1.9.apk
+          64d79d2d034e51f6dca39a75b51a30011dcfc4ca2d8a521b007d5dd61ce01436  WanderDial-Windows-x64-0.1.9.zip
+          8e479783d432bba9ea2da0475ceda87b90a8aa57ee6062a4ba0f83a2bacdf6db  WanderDial-Chrome-Edge-0.1.9.zip
           SUMS
           curl --fail --silent --show-error --location --retry 4 --max-time 180 \
             "https://codeload.github.com/$GH_REPO/zip/$INPUT_COMMIT" -o transfer.zip
           while read -r hash name; do
-            unzip -p transfer.zip "*/transfer018/$name.??" > "$name"
+            unzip -p transfer.zip "*/transfer019/$name.??" > "$name"
           done < SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
-          unzip -tq AirDial-Windows-x64-0.1.8.zip
-          unzip -tq AirDial-Chrome-Edge-0.1.8.zip
+          unzip -tq WanderDial-Windows-x64-0.1.9.zip
+          unzip -tq WanderDial-Chrome-Edge-0.1.9.zip
       - name: Publish with the exact source revision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,48 +46,44 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<'NOTES'
-          ## 世界之声 · AirDial 0.1.8
+          ## 世界之声 · WanderDial 0.1.9
 
-          **播放源更新 · Station updates**
+          **转动旋钮，漫游世界。**<br>
+          **Turn the dial. Wander the world.**
 
-          Android 打开「＋ → 播放源更新」，Windows 和浏览器扩展打开「设置与更新」。点「立即更新」即可获取新线路，也可以保留每天自动检查。更新电台目录无需重装应用。
+          [中文官网](https://thehandsomecatwantsacutefish.github.io/WanderDial/) · [English website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/) · [源码与安装指南](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/tree/v0.1.9) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/blob/v0.1.9/README.en.md)
 
-          - 默认先试 GitHub，失败后切换到 jsDelivr 镜像。也可以固定选择其中一条线路。
-          - 两条线路都无法使用时，可让朋友[下载最新离线包](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/AirDial-stations.airdial)并转发给你。在应用内导入可信的 `.airdial` 文件即可。
-          - 修复了「最近收听」循环切台、同网址的自建电台影响收藏、切换线路时暂停后重新播放等问题。目录校验失败会保留原列表。
+          从本版起，世界之声的英文名由 AirDial 改为 **WanderDial**。三个客户端、官网和仓库均已更新。内置目录有 55,448 个电台，支持备用线路、收藏、睡眠定时及中英文界面。
 
-          Android 可覆盖安装。Windows 请先退出程序，再完整解压。扩展请解压到原文件夹并重新加载，以保留收藏和设置。
+          The new English name for 世界之声 is **WanderDial**. The Android app, Windows player and Chrome / Edge extension share a catalog of 55,448 stations with backup streams, favorites and a sleep timer.
 
-          **Android** users can open **＋ → Station updates**. On **Windows, Chrome and Edge**, open **Settings**. Use **Update now** or keep daily checks on. Station updates do not require an app reinstall.
+          | 平台 · Platform | 下载 · Download | 升级 · Upgrade |
+          | --- | --- | --- |
+          | Android 8.0+ | [签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-0.1.9.apk) | 直接覆盖安装。Install over the existing app. |
+          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Windows-x64-0.1.9.zip) | 退出旧版，完整解压到新文件夹，运行 `WanderDial.exe`。Quit the old app, extract to a fresh folder and run `WanderDial.exe`. |
+          | Chrome / Edge | [浏览器扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Chrome-Edge-0.1.9.zip) | 解压到原文件夹，重新加载扩展，保留收藏。Extract into the same folder and reload the extension to keep your favorites. |
 
-          - Automatic mode tries GitHub, then jsDelivr. You can also select either source directly.
-          - If both are unavailable, import the [latest offline catalog](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/AirDial-stations.airdial) from a trusted source.
-          - Fixes cover history navigation, favorites shared with custom URLs and pausing during stream changes. Failed updates leave your current list available.
+          **电台更新 · Station updates**
 
-          [中文指南](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.8/README.md) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.8/README.en.md)
+          在「播放源更新」或「设置与更新」里选择自动切换、GitHub 直连或 jsDelivr 镜像。也可导入[最新离线包](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/catalog-v1/WanderDial-stations.airdial)。旧版的 `.airdial` 文件仍可导入。更新电台无需重装应用。
 
-          | 平台 | 下载与安装 |
-          | --- | --- |
-          | Android 8.0+ | [下载 APK · Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-0.1.8.apk) |
-          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Windows-x64-0.1.8.zip)，完整解压后打开 AirDial.exe。未作 Windows 代码签名，需要 WebView2。 |
-          | Chrome / Edge 桌面版 | [扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Chrome-Edge-0.1.8.zip)，解压后启用开发者模式，加载包含 manifest.json 的文件夹。 |
+          Open Station updates or Settings to refresh the catalog through GitHub or jsDelivr, or import the [offline catalog](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/catalog-v1/WanderDial-stations.airdial). Existing `.airdial` files are still supported.
 
-          [电脑端安装图文说明](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/blob/v0.1.8/docs/desktop.md) · 下方提供文件校验值和完整源码。各地区可收听的电台会随网络和电台策略变化。
+          Windows 版未进行代码签名，需 .NET Framework 4.8 和 WebView2。The Windows player is unsigned and requires .NET Framework 4.8 and WebView2.
 
-          Windows is unsigned. For an extension upgrade, extract over the original folder and reload the extension.
-
-          Android 签名证书 SHA-256 为 `3c88182ef014171aa9f5ba302bea51383daf917a833514c93edd79f761c773e2`。
+          Android 签名证书 SHA-256 · Android signing certificate SHA-256<br>
+          `3c88182ef014171aa9f5ba302bea51383daf917a833514c93edd79f761c773e2`
           NOTES
           # A retry must never replace a published package or change an existing release tag.
           if gh release view "$VERSION" --repo "$GH_REPO" >/dev/null 2>&1; then
             echo "Release already exists. Verifying its public files."
           else
             gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
-              --title "世界之声 AirDial 0.1.8 · Android / Windows / Chrome / Edge" --notes-file notes.md \
-              AirDial-0.1.8.apk AirDial-Windows-x64-0.1.8.zip AirDial-Chrome-Edge-0.1.8.zip SHA256SUMS.txt
+              --title "世界之声 WanderDial 0.1.9 · Android / Windows / Chrome / Edge" --notes-file notes.md \
+              WanderDial-0.1.9.apk WanderDial-Windows-x64-0.1.9.zip WanderDial-Chrome-Edge-0.1.9.zip SHA256SUMS.txt
           fi
           test "$(gh release view "$VERSION" --repo "$GH_REPO" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
           gh release download "$VERSION" --repo "$GH_REPO" --dir readback \
-            --pattern 'AirDial-*' --pattern 'SHA256SUMS.txt'
+            --pattern 'WanderDial-*' --pattern 'SHA256SUMS.txt'
           cmp SHA256SUMS.txt readback/SHA256SUMS.txt
           (cd readback && sha256sum --check --strict ../SHA256SUMS.txt)

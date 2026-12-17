@@ -1,10 +1,13 @@
 <img src="clients/logo.svg" align="right" width="76" alt="世界之声图标">
 
-# 世界之声 · AirDial
+# 世界之声 · WanderDial
 
-**简体中文**　|　[English](README.en.md)　·　[官方网站](https://thehandsomecatwantsacutefish.github.io/AirDial/)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
+**转动旋钮，漫游世界。**<br>
+Turn the dial. Wander the world.
 
-世界之声（AirDial）是一款免费的网络收音机，收录全球 55,000 多个广播电台，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
+**简体中文**　|　[English](README.en.md)　·　[官方网站](https://thehandsomecatwantsacutefish.github.io/WanderDial/)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/issues)
+
+世界之声（WanderDial）是一款免费的网络收音机，收录全球 55,000 多个广播电台，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
 
 三个客户端共用一份电台目录。**同一个电台的多条播放地址会合并为备用线路**，连接失败时播放器自动尝试下一条。目录可离线搜索，收听直播需要联网。
 
@@ -16,15 +19,17 @@
 
 ## 下载与安装
 
-**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/AirDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.8 的 GitHub 直链。
+从 0.1.8 升级时，安卓直接覆盖安装。Windows 先退出旧版，再解压到新文件夹并打开 `WanderDial.exe`。浏览器扩展请解压到原文件夹并重新加载，以保留收藏和设置。
 
-| 平台 | 0.1.8 正式版 | 安装方法 |
+**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/WanderDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.9 的 GitHub 直链。
+
+| 平台 | 0.1.9 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-0.1.8.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Windows-x64-0.1.8.zip) | 完整解压，双击 `AirDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/AirDial-Chrome-Edge-0.1.8.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-0.1.9.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Windows-x64-0.1.9.zip) | 完整解压，双击 `WanderDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Chrome-Edge-0.1.9.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/tag/v0.1.8) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/v0.1.8/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.9) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -36,7 +41,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 切换语言
 
-0.1.8 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
+0.1.9 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
 
 - **Android**　点右上角「＋」→「界面语言 · Language」，也可以点左上角应用名称进入「关于」后选择语言。
 - **Windows 和浏览器扩展**　打开「设置与更新 / Settings」，在顶部选择语言。
@@ -53,7 +58,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.8 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.9 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |
@@ -63,7 +68,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ### 目录如何更新
 
-[GitHub Actions](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/actions/workflows/catalog.yml) 计划在每周一北京时间 03:37 检查已有线路和新增候选。检测会尝试解码音频，对 HLS 直播还会检查分片是否更新。新线路通过检测后才会加入，已有线路一次失败会先降低优先级，连续多轮失败后才考虑移除。详见[检测与发布规则](docs/updates.md)。
+[GitHub Actions](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/actions/workflows/catalog.yml) 计划在每周一北京时间 03:37 检查已有线路和新增候选。检测会尝试解码音频，对 HLS 直播还会检查分片是否更新。新线路通过检测后才会加入，已有线路一次失败会先降低优先级，连续多轮失败后才考虑移除。详见[检测与发布规则](docs/updates.md)。
 
 从 0.1.3 起，应用在启动或回到前台时自动检查目录更新，每 24 小时最多一次。目录有变化时，客户端会下载约 6 MB 的文件，校验通过后再切换。更新失败时仍可使用本机目录。**更新电台列表无需重新安装应用**，升级应用本身仍需下载新版本。
 
@@ -73,7 +78,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 - Android 点「＋」→「播放源更新」。Windows 和扩展打开「设置与更新」。点「立即更新」可以随时检查，关闭每日自动检查也能使用。
 - 「自动切换」先连接 GitHub，失败后尝试 jsDelivr。也可以固定选「GitHub 直连」或「jsDelivr 镜像」。镜像有时会比 GitHub 稍晚同步，实际可用性取决于网络。
-- 如果两条线路都不可用，请能访问 GitHub 的朋友[下载最新离线包](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/download/catalog-v1/AirDial-stations.airdial)，把 `AirDial-stations.airdial` 传给你。点「导入离线包」，选择收到的文件。只导入可信文件。导入不需要访问 GitHub，也不会覆盖自建电台。M3U 自建列表请从「＋」单独导入。
+- 如果两条线路都不可用，请能访问 GitHub 的朋友[下载最新离线包](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/catalog-v1/WanderDial-stations.airdial)，把 `WanderDial-stations.airdial` 传给你。点「导入离线包」，选择收到的文件。只导入可信文件。导入不需要访问 GitHub，也不会覆盖自建电台。M3U 自建列表请从「＋」单独导入。
 
 ## 隐私与反馈
 
@@ -81,7 +86,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 - 设备直接连接电台，世界之声不存储或转播节目，也没有分析服务。电台及其服务商可收到 IP 地址等请求信息。部分线路使用未加密的 HTTP，请优先选择 HTTPS，只导入可信来源。
 - 在线更新按所选线路访问 GitHub 及其文件服务器或 jsDelivr，它们会收到网络请求信息。扩展需要访问不同域名下的直播和分片，因此申请 HTTP 和 HTTPS 网站权限。扩展不读取网页内容或浏览历史。
-- 电台可能临时停播或限制收听地区。分类由台名和标签推断，同名台偶尔会被误合并。遇到失效线路、错误归类或合并问题，请[提交 Issue](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues/new)，附上台名、地区、使用平台、线路域名和现象。请勿公开个人信息、私有地址或带令牌的完整网址。
+- 电台可能临时停播或限制收听地区。分类由台名和标签推断，同名台偶尔会被误合并。遇到失效线路、错误归类或合并问题，请[提交 Issue](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/issues/new)，附上台名、地区、使用平台、线路域名和现象。请勿公开个人信息、私有地址或带令牌的完整网址。
 
 ## 构建与维护
 
@@ -156,4 +161,4 @@ GitHub Actions 分开处理 [Android 构建](.github/workflows/android.yml)、[�
 
 感谢 [Radio Browser 社区](https://www.radio-browser.info/) 提供公开目录。Android 使用 [AndroidX Media3](https://developer.android.com/media/media3/session/background-playback)，电脑端使用 WebView2、hls.js 和 sql.js 等组件。相关许可见[第三方说明](docs/NOTICE.md)。项目目前未为原创代码指定许可证。
 
-目录数据的许可不涵盖广播节目、台名或商标。世界之声不绕过付费、登录或地区限制。请遵守所在地规则及电台条款，分发前核对所需授权。权利人可通过 [Issues](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues) 联系维护者更正或移除条目。
+目录数据的许可不涵盖广播节目、台名或商标。世界之声不绕过付费、登录或地区限制。请遵守所在地规则及电台条款，分发前核对所需授权。权利人可通过 [Issues](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/issues) 联系维护者更正或移除条目。

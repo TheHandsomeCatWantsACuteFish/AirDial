@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AirDial</string>
+    <string name="app_name">WanderDial</string>
     <string name="discover">Discover</string>
     <string name="favorites">Favorites</string>
     <string name="recent">Recent</string>
@@ -16,7 +16,7 @@
     <string name="catalog_retry">Check free storage and tap to retry loading the catalog.</string>
     <string name="loading">Loading stations…</string>
     <string name="shuffle">Shuffle</string>
-    <string name="about">About AirDial</string>
+    <string name="about">About WanderDial</string>
     <string name="search">Search stations</string>
     <string name="sleep">Sleep timer</string>
     <string name="add_station">Add station</string>
@@ -82,7 +82,7 @@
     <string name="local_catalog">Offline file</string>
     <string name="importing_catalog">Verifying offline file…</string>
     <string name="invalid_catalog">Invalid or outdated file. The current catalog is unchanged.</string>
-    <string name="attribution">About AirDial and station sources</string>
+    <string name="attribution">About WanderDial and station sources</string>
     <string name="no_files">No file manager available</string>
     <string name="optional_name">Station name (optional)</string>
     <string name="stream_hint">https://…  Stream URL</string>
@@ -110,7 +110,7 @@
     <string name="auto_update">Update stations automatically</string>
     <string name="close">Close</string>
     <string name="check_now">Update now</string>
-    <string name="about_title">About AirDial</string>
+    <string name="about_title">About WanderDial</string>
     <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Press and hold a station to see its streams.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates use GitHub or jsDelivr without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
     <string name="ok">OK</string>
     <string name="like_name">Add %1$s to favorites</string>

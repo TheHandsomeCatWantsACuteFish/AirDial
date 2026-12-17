@@ -11,9 +11,9 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = ROOT / "build/site"
-REPO = "https://github.com/TheHandsomeCatWantsACuteFish/AirDial"
-BASE = "https://thehandsomecatwantsacutefish.github.io/AirDial/"
-OFFLINE = REPO + "/releases/download/catalog-v1/AirDial-stations.airdial"
+REPO = "https://github.com/TheHandsomeCatWantsACuteFish/WanderDial"
+BASE = "https://thehandsomecatwantsacutefish.github.io/WanderDial/"
+OFFLINE = REPO + "/releases/download/catalog-v1/WanderDial-stations.airdial"
 IMAGES = {"windows": (1080, 739), "home": (1179, 2556), "extension": (420, 574)}
 PLATFORMS = ("Android", "Windows", "Chrome / Edge")
 
@@ -31,8 +31,8 @@ def downloads(release, directory):
             digest, name = row.split()
             sums[name] = digest
     version = tag[1:]
-    names = [f"AirDial-{version}.apk", f"AirDial-Windows-x64-{version}.zip",
-             f"AirDial-Chrome-Edge-{version}.zip"]
+    names = [f"WanderDial-{version}.apk", f"WanderDial-Windows-x64-{version}.zip",
+             f"WanderDial-Chrome-Edge-{version}.zip"]
     prefix = f"{REPO}/releases/download/{tag}/"
     files = []
     for name in names:
@@ -76,7 +76,7 @@ def render(lang, version, files, checksums):
                        f'width="{width}" height="{height}" loading="lazy" decoding="async"></figure>')
     structured = {
         "@context": "https://schema.org", "@type": "SoftwareApplication",
-        "name": "世界之声" if zh else "AirDial", "alternateName": "AirDial" if zh else "世界之声",
+        "name": "世界之声" if zh else "WanderDial", "alternateName": "WanderDial" if zh else "世界之声",
         "url": BASE + path, "inLanguage": ["zh-CN","en"], "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Android, Windows, Chrome, Edge", "softwareVersion": version,
         "description": strings["description"], "image": BASE + "assets/logo.svg",
@@ -113,12 +113,12 @@ def main(manifest, packages):
             shutil.copyfile(path, assets / path.name)
     for lang in ("zh","en"):
         render(lang, version, files, checksums)
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /AirDial/\nSitemap: {BASE}sitemap.xml\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /WanderDial/\nSitemap: {BASE}sitemap.xml\n")
     locations = "".join(f"<url><loc>{BASE}{path}</loc></url>" for path in ("", "en/"))
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locations + '</urlset>\n')
     (OUT / ".nojekyll").touch()
-    print(f"AirDial {version}: verified downloads and built / and /en/")
+    print(f"WanderDial {version}: verified downloads and built / and /en/")
 
 
 if __name__ == "__main__":

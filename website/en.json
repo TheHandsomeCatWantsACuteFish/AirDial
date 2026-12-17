@@ -1,7 +1,7 @@
 {
-  "title": "AirDial · Free Internet Radio for Android, Windows, Chrome and Edge",
-  "description": "Listen to 55,000+ stations worldwide with AirDial (世界之声). Download the free internet radio player for Android, Windows, Chrome or Edge. No sign-up or in-app ads.",
-  "brand": "AirDial",
+  "title": "WanderDial · Free Internet Radio for Android, Windows, Chrome and Edge",
+  "description": "Listen to 55,000+ stations worldwide with WanderDial (世界之声). Download the free internet radio player for Android, Windows, Chrome or Edge. No sign-up or in-app ads.",
+  "brand": "WanderDial",
   "other_name": "世界之声",
   "switch": "简体中文",
   "nav": "Menu",
@@ -9,7 +9,7 @@
   "preview": "App preview",
   "help": "FAQ",
   "kicker": "Free internet radio",
-  "headline": "One radio.<br>A world of sound<em>.</em>",
+  "headline": "Turn the dial.<br>Wander the world<em>.</em>",
   "lead": "From hometown headlines to late-night jazz in Paris. 55,000+ stations. No sign-up. No in-app ads.",
   "free": "Download free",
   "stable": "Latest release",
@@ -21,8 +21,8 @@
     "Chrome or Edge on desktop"
   ],
   "instructions": [
-    "Open the signed APK on your phone and follow the prompts. Install over an older AirDial version signed with the same certificate to keep your data.",
-    "Extract the entire ZIP, keep all the files together and open <code>AirDial.exe</code>. Requires .NET Framework 4.8 and WebView2. The Windows app is unsigned.",
+    "Open the signed APK on your phone and follow the prompts. Install over an older WanderDial version signed with the same certificate to keep your data.",
+    "Extract the entire ZIP, keep all the files together and open <code>WanderDial.exe</code>. Requires .NET Framework 4.8 and WebView2. The Windows app is unsigned.",
     "Extract the ZIP to a permanent folder. Open the extensions manager, enable Developer mode, select Load unpacked and choose the folder with <code>manifest.json</code>. To upgrade, extract to the same folder and reload the extension."
   ],
   "hash": "SHA-256 checksums",
@@ -32,19 +32,19 @@
   "saved": "Favorites and history",
   "saved_text": "Tap the heart to save a station, or find it again in your listening history.",
   "routes": "Backup streams",
-  "route_text": "If the connection fails, AirDial tries another available stream. You can pick one yourself, too.",
+  "route_text": "If the connection fails, WanderDial tries another available stream. You can pick one yourself, too.",
   "sleep": "Sleep timer",
   "sleep_text": "Choose when the radio stops and drift off to music.",
   "platform": "Choose a platform to preview",
   "alts": [
-    "AirDial for Windows with search and the station list",
-    "AirDial home screen and player controls on Android",
-    "AirDial browser extension playing Jazz24"
+    "WanderDial for Windows with search and the station list",
+    "WanderDial home screen and player controls on Android",
+    "WanderDial browser extension playing Jazz24"
   ],
   "feedback": "Report an issue on GitHub",
   "questions": [
     [
-      "Is AirDial free? Do I need an account?",
+      "Is WanderDial free? Do I need an account?",
       "All versions are free, with no account or in-app advertising. Individual stations may broadcast their own ads."
     ],
     [

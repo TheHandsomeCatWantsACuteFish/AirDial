@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const version = JSON.parse(readFileSync('package.json','utf8')).version
-const ext = resolve('../out/AirDial-Chrome-Edge-'+version)
+const ext = resolve('../out/WanderDial-Chrome-Edge-'+version)
 const dist = resolve('../build/clients')
 const ctx = await chromium.launchPersistentContext('', {
   channel:process.env.TEST_CHANNEL || 'chromium', headless:true, args:['--mute-audio','--load-extension='+ext,'--disable-extensions-except='+ext],
@@ -37,14 +37,18 @@ try {
   assert.equal(await p.locator('html').getAttribute('lang'),auto)
   await change('en')
   assert.equal(await p.locator('#heading').textContent(),'Discover')
-  assert.equal(await p.title(),'AirDial')
-  assert.equal(await p.locator('.brand').innerText(),'AirDial')
+  assert.equal(await p.title(),'WanderDial')
+  assert.equal(await p.locator('.brand').innerText(),'WanderDial')
+  for (const width of [760, 800, 970, 1080]) {
+    await p.setViewportSize({width,height:738})
+    assert.ok(await p.locator('.brand').evaluate(el => el.scrollWidth <= el.clientWidth && el.offsetHeight < 60))
+  }
   await p.selectOption('#region','CN')
   await p.selectOption('#area','北京')
   assert.equal(await p.locator('#area option:checked').textContent(),'Beijing')
   await change('zh')
   assert.equal(await p.locator('#area option:checked').textContent(),'北京')
-  assert.equal(await p.title(),'世界之声 · AirDial')
+  assert.equal(await p.title(),'世界之声 · WanderDial')
   assert.match(await p.locator('.brand').innerText(),/世界之声/)
   for (const width of [800,1080]) {
     await p.setViewportSize({width,height:738})

@@ -469,7 +469,7 @@ public class RadioTest {
     @Config(qualifiers = "en-rUS-w393dp-h852dp-xxhdpi")
     public void englishSystemAndManualLanguage() throws Exception {
         assertEquals("system", Language.mode(app));
-        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("WanderDial", Language.wrap(app).getString(R.string.app_name));
         assertEquals("Beijing", Language.display(Language.wrap(app), "北京"));
         try (Catalog db = new Catalog(app)) {
             db.open(app);
@@ -506,13 +506,13 @@ public class RadioTest {
             assertEquals("世界之声", reopened.get().getString(R.string.app_name));
         }
         Language.set(app, "system");
-        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("WanderDial", Language.wrap(app).getString(R.string.app_name));
     }
 
     @Test
     @Config(qualifiers = "fr-rFR-w393dp-h852dp-xxhdpi")
     public void nonChineseDefaultsToEnglish() {
-        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("WanderDial", Language.wrap(app).getString(R.string.app_name));
         assertEquals("Search stations", Language.wrap(app).getString(R.string.search));
     }
 
@@ -556,7 +556,7 @@ public class RadioTest {
     public void chineseSystemAndManualEnglish() {
         assertEquals("世界之声", Language.wrap(app).getString(R.string.app_name));
         Language.set(app, "en");
-        assertEquals("AirDial", Language.wrap(app).getString(R.string.app_name));
+        assertEquals("WanderDial", Language.wrap(app).getString(R.string.app_name));
         assertEquals("News", Language.display(Language.wrap(app), "新闻"));
         Language.set(app, "system");
         assertEquals("新闻", Language.display(Language.wrap(app), "新闻"));

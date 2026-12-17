@@ -437,12 +437,12 @@ public final class MainActivity extends Activity {
         touch(logo, getString(R.string.about), this::about);
         add(wordmark, logo, WRAP_CONTENT, MATCH_PARENT);
         if (getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh")) {
-            TextView english = label("AirDial", 11, 0xff4f706d, true);
-            english.setLetterSpacing(.06f);
+            TextView english = label("WanderDial", 10, 0xff4f706d, true);
+            english.setLetterSpacing(.01f);
             space(wordmark, 8);
             flex(wordmark, english);
             english.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) ->
-                    v.setVisibility(r - l >= english.getPaint().measureText("AirDial") + dp(2)
+                    v.setVisibility(r - l >= english.getPaint().measureText("WanderDial") + dp(2)
                             ? View.VISIBLE : View.INVISIBLE));
         }
         add(toolbar, button(SEARCH, INK, 23, getString(R.string.search), () -> showSearch(true)), 46, 46);

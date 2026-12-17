@@ -62,7 +62,7 @@
   <rect x="349" y="229" width="203" height="85" rx="10" fill="url(#dial)" stroke="#0a211e" stroke-width="2.6"/>
   <path d="M357 233h128l-67 77h-57q-7 0-7-9v-62q0-4 3-6" fill="#fff8cf" opacity=".055"/>
   <g font-family="Arial, sans-serif" font-weight="bold" fill="#fff1cb">
-    <text x="381" y="255" font-size="20" letter-spacing="1">AirDial</text>
+    <text x="381" y="255" font-size="18" letter-spacing=".45">WanderDial</text>
     <circle cx="368" cy="248" r="4.5" fill="#ff7639"/>
     <text x="519" y="254" font-size="12" letter-spacing="1">FM</text>
     <g font-size="11"><text x="364" y="304">88</text><text x="397" y="304">92</text><text x="432" y="304">96</text><text x="465" y="304">100</text><text x="498" y="304">104</text><text x="528" y="304">108</text></g>

@@ -38,7 +38,7 @@ if (!(Test-Path -LiteralPath $key) -or !(Test-Path -LiteralPath $pass)) {
 $version = [regex]::Match((Get-Content -LiteralPath (Join-Path $root 'app\build.gradle') -Raw), "versionName\s+'([0-9.]+)'").Groups[1].Value
 $folder = Join-Path $root 'out'
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
-$apk = Join-Path $folder "AirDial-$version.apk"
+$apk = Join-Path $folder "WanderDial-$version.apk"
 & $signer sign --ks $key --ks-key-alias airdial --ks-pass "file:$pass" --out $apk $src
 if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
 & $signer verify --verbose --print-certs $apk

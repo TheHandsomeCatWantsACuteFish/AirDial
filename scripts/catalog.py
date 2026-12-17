@@ -44,7 +44,7 @@ GENRES = [
 
 
 def fetch_page(address):
-    agent = "AirDial/0.1 (Android; offline directory)"
+    agent = "WanderDial/0.1 (Android; offline directory)"
     if shutil.which("curl"):
         # Use the same HTTPS client as the hosted runner. A nonzero exit (including
         # a truncated response) is a failed page even if part of the body arrived.

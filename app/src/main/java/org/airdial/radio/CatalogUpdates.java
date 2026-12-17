@@ -88,7 +88,7 @@ final class CatalogUpdates {
             conn.setConnectTimeout(6000);
             conn.setReadTimeout(name.equals("manifest.json") ? 8000 : 20000);
             conn.setRequestProperty("Accept-Encoding", "identity");
-            conn.setRequestProperty("User-Agent", "AirDial/" + BuildConfig.VERSION_NAME);
+            conn.setRequestProperty("User-Agent", "WanderDial/" + BuildConfig.VERSION_NAME);
             boolean keep = false;
             try {
                 int code = conn.getResponseCode();

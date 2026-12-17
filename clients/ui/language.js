@@ -1,7 +1,7 @@
 // Source strings are the Chinese UI. Only static controls and explicit labels are translated.
 const english = Object.freeze({
-  "世界之声 · AirDial": "AirDial",
-  "世界之声": "AirDial",
+  "世界之声 · WanderDial": "WanderDial",
+  "世界之声": "WanderDial",
   "发现电台": "Discover",
   "我的收藏": "Favorites",
   "最近收听": "Recent",
@@ -55,7 +55,7 @@ const english = Object.freeze({
   "正在连接": "Connecting",
   "正在直播": "Live",
   "连接失败，点击播放重试": "Failed to connect. Press play to retry.",
-  "播放器连接失败，请重新打开世界之声": "Reopen AirDial to reconnect to the player.",
+  "播放器连接失败，请重新打开世界之声": "Reopen WanderDial to reconnect to the player.",
   "列表中暂无电台": "No stations in this list",
   "切换收藏": "Toggle favorite",
   "选择线路或管理电台": "Choose a stream or manage this station",
@@ -179,7 +179,7 @@ function localize() {
   englishUI = (mode === 'system' ? systemLanguage() : mode) !== 'zh'
   locale = englishUI ? 'en' : 'zh-CN'
   document.documentElement.lang = locale
-  document.title = tr('世界之声 · AirDial')
+  document.title = tr('世界之声 · WanderDial')
   document.getElementById('language').value = mode
   for (const update of staticLabels) update()
   if (window.chrome?.action) chrome.action.setTitle({title:document.title})

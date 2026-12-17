@@ -1,4 +1,4 @@
-const repository = 'TheHandsomeCatWantsACuteFish/AirDial'
+const repository = 'TheHandsomeCatWantsACuteFish/WanderDial'
 const channels = {
   github: 'https://github.com/'+repository+'/releases/download/catalog-v1/',
   cdn: 'https://cdn.jsdelivr.net/gh/'+repository+'@airdial-data/'

@@ -26,16 +26,16 @@ GitHub 只在默认分支运行定时任务。高峰期可能延迟，公开仓�
 
 默认线路保留 GitHub Releases 的 `catalog-v1`。在应用里选择「自动切换」，GitHub 无法连接时会尝试 [jsDelivr 的 GitHub 分支地址](https://github.com/jsdelivr/jsdelivr#github)。如果已读到有效清单，下载文件时换线仍使用同一个 SHA-256。固定线路模式只请求对应服务。镜像有缓存延迟，各地网络的可用性可能不同。
 
-工作流的 `distribute` 任务回读已发布的目录并校验。它会在 `catalog-v1` 中附加 `AirDial-stations.airdial`，同时以快进方式更新独立分支 `airdial-data`，供 jsDelivr 读取。分支包含清单、本次压缩目录以及不同内容的上版目录，便于缓存尚未刷新的客户端使用。首次部署这份工作流时，如果已有目录，推送触发的任务可直接同步。也可手动运行 **Radio catalog → mirror**，无需重新检测全库。同步失败时，GitHub 直连仍能使用原有发布页。发布后应验证镜像的清单版本与目录摘要。
+工作流的 `distribute` 任务回读已发布的目录并校验。它会在 `catalog-v1` 中附加 `WanderDial-stations.airdial`，同时以快进方式更新独立分支 `airdial-data`，供 jsDelivr 读取。分支包含清单、本次压缩目录以及不同内容的上版目录，便于缓存尚未刷新的客户端使用。首次部署这份工作流时，如果已有目录，推送触发的任务可直接同步。也可手动运行 **Radio catalog → mirror**，无需重新检测全库。同步失败时，GitHub 直连仍能使用原有发布页。发布后应验证镜像的清单版本与目录摘要。
 
 离线文件首行是单行 UTF-8 JSON 清单，以 LF 结束，随后是原始 gzip 目录。文件校验可发现损坏或截断，不能证明发送者身份。仅导入信任的发布者或联系人提供的文件。离线导入不会从文件内的地址联网下载。下面的命令可在本机从同一轮清单和目录生成离线包，不会上传文件。
 
 ```sh
-python scripts/catalog_files.py manifest.json stations.pack AirDial-stations.airdial
+python scripts/catalog_files.py manifest.json stations.pack WanderDial-stations.airdial
 ```
 
 ## 维护自己的分支
 
-GitHub Actions 构建会使用当前仓库的 GITHUB_REPOSITORY。自行从源码构建时，可通过 `-PcatalogRepo=用户名/仓库名` 指定自己的公开仓库。默认使用 [AirDial](https://github.com/TheHandsomeCatWantsACuteFish/AirDial)。桌面与扩展版在 `clients/ui/catalog.js` 中指定 `repository`。分支仓库首次使用时需先启用 Actions，并在空发布页运行一次 seed。
+GitHub Actions 构建会使用当前仓库的 GITHUB_REPOSITORY。自行从源码构建时，可通过 `-PcatalogRepo=用户名/仓库名` 指定自己的公开仓库。默认使用 [WanderDial](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial)。桌面与扩展版在 `clients/ui/catalog.js` 中指定 `repository`。分支仓库首次使用时需先启用 Actions，并在空发布页运行一次 seed。
 
 初始目录从 0.1.2 的 62,078 条线路中移除了临时会话或签名参数，复测了 589 个改动后的不同地址。未通过复测的地址以及清理后重复的入口不保留，最终减少 31 条线路、20 个电台。

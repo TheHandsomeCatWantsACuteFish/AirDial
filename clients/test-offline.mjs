@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url'
 import {strict as assert} from 'node:assert'
 
 const version = JSON.parse(readFileSync(new URL('package.json',import.meta.url))).version
-const ext = fileURLToPath(new URL('../out/AirDial-Chrome-Edge-'+version,import.meta.url))
+const ext = fileURLToPath(new URL('../out/WanderDial-Chrome-Edge-'+version,import.meta.url))
 const ctx = await chromium.launchPersistentContext('',{
   channel:process.env.TEST_CHANNEL || 'chromium', headless:true, offline:true,
   args:['--mute-audio','--load-extension='+ext,'--disable-extensions-except='+ext]

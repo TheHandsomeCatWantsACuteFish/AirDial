@@ -47,7 +47,7 @@ h1 em{font-style:normal;color:var(--orange)}
 .scene{pointer-events:none;width:56%;position:absolute;right:-2%;top:51%;transform:translateY(-50%)}
 .radio{width:100%}
 :lang(en) .eyebrow{text-transform:uppercase;font-size:13px}
-:lang(en) h1{font-size:clamp(46px,4.4vw,68px);line-height:1.07;letter-spacing:-.063em;margin-block:21px 24px}
+:lang(en) h1{font-size:clamp(45px,4.18vw,65px);line-height:1.07;letter-spacing:-.063em;margin-block:21px 24px}
 :lang(en) .copy p{max-width:460px;line-height:1.68;font-size:18px}
 .downloads{padding-block:70px 74px}
 .section-top{justify-content:space-between;gap:10px;margin-bottom:30px}
@@ -118,7 +118,7 @@ footer .wordmark img{outline:1px solid #ffffff40;border-radius:10px}
   .gallery.ready .shots{height:395px}
   .tools{gap:14px}
   .lang:before{margin-right:5px}
-  :lang(en) h1{font-size:4.9vw}
+  :lang(en) h1{font-size:4.45vw}
 }
 @media(max-width:900px){
   .top{height:72px}
@@ -159,7 +159,7 @@ footer .wordmark img{outline:1px solid #ffffff40;border-radius:10px}
   .button{border-radius:10px}
   h1,:lang(en) h1{margin:13px 0 15px}
   h1{font-size:clamp(40px,10.6vw,59px)}
-  :lang(en) h1{font-size:clamp(32px,8.8vw,52px)}
+  :lang(en) h1{font-size:clamp(29px,8.35vw,52px)}
   .land{background-size:142% 59%;background-position:50% 100%;background-image:linear-gradient(to bottom,var(--warm),transparent 32%),url(hills.svg)}
   .scene{position:relative;width:min(108%,440px);top:auto;right:auto;left:50%;transform:translateX(-50%);margin:13px 0 0}
   .radio{margin-inline:auto}
@@ -211,8 +211,8 @@ footer .wordmark img{outline:1px solid #ffffff40;border-radius:10px}
   .button,.tour{font-size:14px;gap:7px}
   .button{padding:14px}
 }
+@media(max-width:440px){header .wordmark span{display:none}}
 @media(max-width:365px){
-  .wordmark span{display:none}
   .tabs a{font-size:12px;padding-inline:7px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

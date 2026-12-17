@@ -51,7 +51,7 @@ def publish(folder,seed):
         # Never overwrite an existing catalog on a code push or a repeated seed request.
         gh('create',TAG,str(asset),str(folder/'manifest.json'),'--target',os.environ['GITHUB_SHA'],
            '--title','世界之声 · 在线电台目录','--notes',
-           '供 AirDial 自动更新使用。请保留此标签及其附件。应用安装包单独发布。',
+           '供 WanderDial 自动更新使用。请保留此标签及其附件。应用安装包单独发布。',
            '--prerelease','--latest=false')
     else:
         download('manifest.json',folder/'live.json')
