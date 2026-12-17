@@ -2,9 +2,9 @@
 
 # 世界之声 · AirDial
 
-**简体中文**　|　[English](README.en.md)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
+**简体中文**　|　[English](README.en.md)　·　[官方网站](https://thehandsomecatwantsacutefish.github.io/AirDial/)　·　[最新版本](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[反馈问题](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-世界之声（AirDial）是一款免费的网络收音机，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
+世界之声（AirDial）是一款免费的网络收音机，收录全球 55,000 多个广播电台，支持 **Android、Windows、Chrome 和 Edge**。你可以在通勤时听本地交通广播，工作时打开法国 FIP，或在睡前听一会儿 Jazz24。无需注册，没有广告。界面支持简体中文和英文。
 
 三个客户端共用一份电台目录。**同一个电台的多条播放地址会合并为备用线路**，连接失败时播放器自动尝试下一条。目录可离线搜索，收听直播需要联网。
 
@@ -15,6 +15,8 @@
 </p>
 
 ## 下载与安装
+
+**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/AirDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.8 的 GitHub 直链。
 
 | 平台 | 0.1.8 正式版 | 安装方法 |
 | --- | --- | --- |

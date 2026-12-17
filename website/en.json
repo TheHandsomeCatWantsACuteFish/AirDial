@@ -1,0 +1,71 @@
+{
+  "title": "AirDial · Free Internet Radio for Android, Windows, Chrome and Edge",
+  "description": "Listen to 55,000+ stations worldwide with AirDial (世界之声). Download the free internet radio player for Android, Windows, Chrome or Edge. No sign-up or in-app ads.",
+  "brand": "AirDial",
+  "other_name": "世界之声",
+  "switch": "简体中文",
+  "nav": "Menu",
+  "get": "Downloads",
+  "preview": "App preview",
+  "help": "FAQ",
+  "kicker": "Free internet radio",
+  "headline": "One radio.<br>A world of sound<em>.</em>",
+  "lead": "From hometown headlines to late-night jazz in Paris. 55,000+ stations. No sign-up. No in-app ads.",
+  "free": "Download free",
+  "stable": "Latest release",
+  "download": "Download",
+  "guide": "How to install",
+  "requirements": [
+    "Android 8.0 or later",
+    "Windows 10 / 11 · 64-bit",
+    "Chrome or Edge on desktop"
+  ],
+  "instructions": [
+    "Open the signed APK on your phone and follow the prompts. Install over an older AirDial version signed with the same certificate to keep your data.",
+    "Extract the entire ZIP, keep all the files together and open <code>AirDial.exe</code>. Requires .NET Framework 4.8 and WebView2. The Windows app is unsigned.",
+    "Extract the ZIP to a permanent folder. Open the extensions manager, enable Developer mode, select Load unpacked and choose the folder with <code>manifest.json</code>. To upgrade, extract to the same folder and reload the extension."
+  ],
+  "hash": "SHA-256 checksums",
+  "all_files": "Release notes and source",
+  "explore": "Find a favorite.<br>Hear a new city.",
+  "browse": "Search by station, region or genre. Catch the traffic report back home or tune in to music from a city you’ve never visited.",
+  "saved": "Favorites and history",
+  "saved_text": "Tap the heart to save a station, or find it again in your listening history.",
+  "routes": "Backup streams",
+  "route_text": "If the connection fails, AirDial tries another available stream. You can pick one yourself, too.",
+  "sleep": "Sleep timer",
+  "sleep_text": "Choose when the radio stops and drift off to music.",
+  "platform": "Choose a platform to preview",
+  "alts": [
+    "AirDial for Windows with search and the station list",
+    "AirDial home screen and player controls on Android",
+    "AirDial browser extension playing Jazz24"
+  ],
+  "feedback": "Report an issue on GitHub",
+  "questions": [
+    [
+      "Is AirDial free? Do I need an account?",
+      "All versions are free, with no account or in-app advertising. Individual stations may broadcast their own ads."
+    ],
+    [
+      "Can I listen offline?",
+      "Live radio requires an internet connection. You can search the station catalog offline. Favorites and history stay on your device. Playback connects directly to the broadcaster."
+    ],
+    [
+      "How do I update the station list?",
+      "On Android choose ＋ → Station updates. On Windows and in the extension, open Settings. Choose Update now or leave daily checks on. There’s no need to reinstall the app to update stations."
+    ],
+    [
+      "Why won’t a station play?",
+      "A station may be off air, have changed its address or be restricted in your region. Update the catalog and try another stream. On Android, press and hold a station. On desktop, select the three dots next to it."
+    ],
+    [
+      "Can I add my own stations?",
+      "Select ＋ and enter an HTTP or HTTPS stream URL, or import a UTF-8 M3U playlist. Custom stations stay on your device."
+    ]
+  ],
+  "offline_q": "How can I update if GitHub is unreachable?",
+  "offline_a": "Automatic mode tries the jsDelivr mirror if GitHub fails. You can also import an .airdial file from someone you trust using the offline import option.",
+  "offline_cta": "Download offline catalog",
+  "credit": "Station data from"
+}

@@ -2,9 +2,9 @@
 
 # AirDial · 世界之声
 
-[简体中文](README.md)　|　**English**　·　[Latest release](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[Report a problem](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
+[简体中文](README.md)　|　**English**　·　[Official website](https://thehandsomecatwantsacutefish.github.io/AirDial/en/)　·　[Latest release](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/releases/latest)　·　[Report a problem](https://github.com/TheHandsomeCatWantsACuteFish/AirDial/issues)
 
-AirDial (世界之声) is a free internet radio player for **Android, Windows, Chrome, and Edge**. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. The interface is available in **English and Simplified Chinese**.
+AirDial (世界之声) is a free internet radio player for **Android, Windows, Chrome, and Edge** with over 55,000 stations worldwide. Catch local traffic reports on your commute, tune in to FIP from France while you work, or fall asleep to Jazz24. There are no ads or accounts. The interface is available in **English and Simplified Chinese**.
 
 All three clients share a station catalog. AirDial groups multiple streams for the same station into one entry and **automatically tries another stream if a connection fails**. You can browse and search offline. Live audio requires an internet connection.
 
@@ -15,6 +15,8 @@ All three clients share a station catalog. AirDial groups multiple streams for t
 </p>
 
 ## Download and install
+
+**[Download the latest stable version from the AirDial website](https://thehandsomecatwantsacutefish.github.io/AirDial/en/#downloads)**. Download links and checksums update automatically after each release. The direct GitHub links below are for version 0.1.8.
 
 | Platform | Version 0.1.8 | Installation |
 | --- | --- | --- |

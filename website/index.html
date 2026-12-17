@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="$locale">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title</title>
+<meta name="description" content="$description">
+<meta name="theme-color" content="#fcf7eb">
+<link rel="canonical" href="$canonical">
+<link rel="sitemap" type="application/xml" href="${base}sitemap.xml">
+<link rel="alternate" hreflang="zh-Hans" href="$base">
+<link rel="alternate" hreflang="en" href="${base}en/">
+<link rel="alternate" hreflang="x-default" href="$base">
+<link rel="icon" href="${root}assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${root}assets/style.css">
+<link rel="preload" href="${root}assets/radio.svg" as="image">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="世界之声 · AirDial">
+<meta property="og:title" content="$title">
+<meta property="og:description" content="$description">
+<meta property="og:url" content="$canonical">
+<meta property="og:locale" content="$og_locale">
+<meta property="og:locale:alternate" content="$og_other">
+<meta property="og:image" content="${base}assets/$social">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">$schema</script>
+<script defer src="${root}assets/site.js"></script>
+</head>
+<body>
+$icon_defs
+<a class="skip" href="#downloads">$get</a>
+<header>
+  <div class="wrap top">
+    <a class="wordmark" href="$canonical"><img src="${root}assets/logo.svg" width="43" height="43" alt=""><b>$brand</b><span>$other_name</span></a>
+    <nav id="main-nav" aria-label="$nav">
+      <a href="#downloads">$get</a><a href="#preview">$preview</a><a href="#faq">$help</a>
+    </nav>
+    <div class="tools">
+      <a class="git" href="$repo" aria-label="GitHub"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+      <a class="lang" lang="$other_lang" hreflang="$other_lang" href="$other"><svg aria-hidden="true"><use href="#world"/></svg>$switch</a>
+      <button type="button" id="menu" hidden aria-label="$nav" aria-expanded="false" aria-controls="main-nav"><svg aria-hidden="true"><use href="#bars"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="headline">
+    <div class="land"></div>
+    <div class="wrap intro">
+      <div class="copy">
+        <div class="eyebrow"><svg aria-hidden="true"><use href="#signal"/></svg>$kicker</div>
+        <h1 id="headline"><span class="sr">$brand · $other_name </span>$headline</h1>
+        <p>$lead</p>
+        <div class="actions">
+          <a class="button" href="#downloads"><svg aria-hidden="true"><use href="#get"/></svg>$free</a>
+          <a class="tour" href="#preview">$preview <svg aria-hidden="true"><use href="#down"/></svg></a>
+        </div>
+      </div>
+      <div class="scene" aria-hidden="true"><img class="radio" alt="" width="680" height="550" src="${root}assets/radio.svg" fetchpriority="high"></div>
+    </div>
+  </section>
+  <section class="wrap downloads" id="downloads">
+    <div class="section-top">
+      <h2>$get</h2>
+      <a class="release" href="$notes"><span class="dot"></span>$stable v$version <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+    <div class="cards">$cards</div>
+    <div class="checks"><a href="$checksums"><svg aria-hidden="true"><use href="#shield"/></svg>$hash</a><a href="$notes">$all_files <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+  </section>
+  <section class="preview" id="preview">
+    <div class="wrap showcase">
+      <div class="aside">
+        <div class="eyebrow"><svg aria-hidden="true"><use href="#signal"/></svg>$preview</div>
+        <h2>$explore</h2>
+        <p>$browse</p>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#heart"/></svg><div><h3>$saved</h3><p>$saved_text</p></div></li>
+          <li><svg aria-hidden="true"><use href="#switch"/></svg><div><h3>$routes</h3><p>$route_text</p></div></li>
+          <li><svg aria-hidden="true"><use href="#moon"/></svg><div><h3>$sleep</h3><p>$sleep_text</p></div></li>
+        </ul>
+      </div>
+      <div class="gallery">
+        <div class="tabs" aria-label="$platform">
+          <a href="#panel-windows" id="show-windows">Windows</a><a href="#panel-home" id="show-home">Android</a><a href="#panel-extension" id="show-extension">Chrome / Edge</a>
+        </div>
+        <div class="shots">$screens</div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap faq" id="faq">
+    <div><h2>$help</h2><a href="$repo/issues">$feedback <svg aria-hidden="true"><use href="#out"/></svg></a></div>
+    <div>$questions_html
+      <details><summary>$offline_q</summary><p>$offline_a <a href="$offline">$offline_cta</a></p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <a class="wordmark" href="$canonical"><img src="${root}assets/logo.svg" alt="" width="36" height="36"><b>$brand</b><span>$other_name</span></a>
+  <span>$credit <a href="https://www.radio-browser.info/">Radio Browser</a></span>
+  <a href="$repo">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+  <a href="$other" lang="$other_lang">$switch</a>
+</div></footer>
+</body>
+</html>

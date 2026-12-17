@@ -1,0 +1,63 @@
+name: AirDial website
+on:
+  push:
+    branches: [main]
+    paths: ['website/**', 'docs/*.png', 'clients/logo.svg', '.github/workflows/website.yml']
+  # Releases created by the repository token don't normally trigger the release event.
+  workflow_run:
+    workflows: ['Publish signed Android and desktop packages']
+    types: [completed]
+    branches: [main]
+  release:
+    types: [published, released, edited]
+  schedule:
+    - cron: '16 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: airdial-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'TheHandsomeCatWantsACuteFish/AirDial' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'release' || !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Test stable release selection and bilingual pages
+        run: python3 -m unittest discover -s website
+      - name: Read the latest stable release and verify all three packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          tag=$(jq -er '.tag_name | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))' "$RUNNER_TEMP/release.json")
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/packages" --pattern 'AirDial-*' --pattern 'SHA256SUMS.txt'
+          python3 website/build.py "$RUNNER_TEMP/release.json" "$RUNNER_TEMP/packages"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
