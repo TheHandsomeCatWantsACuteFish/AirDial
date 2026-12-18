@@ -47,7 +47,7 @@ public final class MainActivity extends Activity {
     private int tab, generation;
     private String pendingUrl;
     private String region = "", province = "", genre = "", query = "";
-    private LinearLayout root, toolbar, searchBar, heroContent, compactBar, nav;
+    private LinearLayout root, toolbar, searchBar, heroContent, compactBar, nav, section;
     private FrameLayout hero;
     private HorizontalScrollView filters;
     private ListView list;
@@ -63,6 +63,11 @@ public final class MainActivity extends Activity {
             compactTitle,
             timerLabel;
     private Icon toggle, heart, compactToggle, actionIcon, timerIcon;
+    private Icon streams, compactStreams;
+    private Dialog failureDialog;
+    private boolean resumed;
+    private AlertDialog sourceDialog;
+    private Station sourceStation;
     private View action, dot;
     private final Runnable delayedRefresh = this::refresh;
 
@@ -168,6 +173,9 @@ public final class MainActivity extends Activity {
                                     ready = true;
                                     fallback = first;
                                     library.refreshCatalog(replacements);
+                                    if (service != null && service.station != null) {
+                                        service.refreshStation(replacements.get(service.station.catalogKey()));
+                                    }
                                     if (selected != null && !selected.code.isEmpty()) {
                                         selected = replacements.getOrDefault(selected.catalogKey(), selected);
                                     }
@@ -223,6 +231,19 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        showPendingFailure();
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
         main.removeCallbacks(timerTick);
         if (service != null) service.observer = null;
@@ -235,6 +256,8 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         closed = true;
+        if (failureDialog != null) failureDialog.dismiss();
+        if (sourceDialog != null) sourceDialog.dismiss();
         network.shutdownNow();
         main.removeCallbacksAndMessages(null);
         io.execute(catalog::close);
@@ -321,7 +344,20 @@ public final class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        root = line(true);
+        root = new LinearLayout(this) {
+            @Override
+            protected void onMeasure(int widthSpec, int heightSpec) {
+                // The IME can leave less than two rows in landscape or split screen.
+                int usable = MeasureSpec.getSize(heightSpec) - getPaddingTop() - getPaddingBottom();
+                if (compactBar != null && section != null) {
+                    boolean mini = (compact || searching) && (!searching || usable >= dp(260));
+                    compactBar.setVisibility(mini ? VISIBLE : GONE);
+                    section.setVisibility(searching && usable < dp(198) ? GONE : VISIBLE);
+                }
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(PAPER);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -341,29 +377,42 @@ public final class MainActivity extends Activity {
                         return insets;
                     });
         }
-        compact = getResources().getConfiguration().screenHeightDp < 585;
+        var config = getResources().getConfiguration();
+        compact = config.screenHeightDp < 585;
+        boolean landscape = compact && config.screenWidthDp >= 510;
         setContentView(root);
         buildHeader();
         buildPlayer();
+        section = line(!landscape);
+        add(root, section, MATCH_PARENT, WRAP_CONTENT);
         buildFilters();
         LinearLayout head = line(false);
-        head.setPadding(dp(21), 0, dp(14), 0);
+        head.setPadding(dp(landscape ? 4 : 17), 0, dp(12), 0);
         heading = label(getString(R.string.discover_title), 19, INK, true);
+        heading.setMaxWidth(dp(Math.max(94, config.screenWidthDp - 170)));
+        heading.setAutoSizeTextTypeUniformWithConfiguration(12, 19, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         add(head, heading, WRAP_CONTENT, MATCH_PARENT);
         space(head, 9);
         count = label("", 12, MUTED, false);
-        flex(head, count);
+        if (landscape) add(head, count, WRAP_CONTENT, MATCH_PARENT);
+        else flex(head, count);
         LinearLayout right = line(false);
         actionIcon = new Icon(this, SHUFFLE, ACCENT, 16);
         add(right, actionIcon, 21, MATCH_PARENT);
         space(right, 3);
         actionText = label(getString(R.string.shuffle), 13, ACCENT, true);
+        if (config.screenWidthDp < 340 || config.fontScale > 1.3f) actionText.setVisibility(View.GONE);
         add(right, actionText, WRAP_CONTENT, MATCH_PARENT);
         right.setPadding(dp(5), 0, dp(6), 0);
         action = right;
         touch(right, null, this::sectionAction);
         add(head, right, WRAP_CONTENT, 43);
-        add(root, head, MATCH_PARENT, 43);
+        add(section, head, landscape ? WRAP_CONTENT : MATCH_PARENT, 43);
+        if (landscape) {
+            heading.setVisibility(View.GONE);
+            filters.setLayoutParams(lp(0, 46, 1));
+            section.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        }
 
         FrameLayout body = new FrameLayout(this);
         list = new ListView(this);
@@ -410,17 +459,17 @@ public final class MainActivity extends Activity {
         nav = line(false);
         Glyph[] icons = {GLOBE, LIKE, HISTORY, RADIO};
         for (int i = 0; i < 4; i++) {
-            LinearLayout slot = line(true);
+            LinearLayout slot = line(!landscape);
             slot.setGravity(Gravity.CENTER);
             tabIcons[i] = new Icon(this, icons[i], MUTED, 22);
             add(slot, tabIcons[i], 38, 29);
             tabTitles[i] = label(tabs[i], 11.5f, MUTED, true);
-            add(slot, tabTitles[i], WRAP_CONTENT, 19);
+            add(slot, tabTitles[i], WRAP_CONTENT, landscape ? MATCH_PARENT : 19);
             int index = i;
             touch(slot, tabs[i], () -> switchTab(index));
             flex(nav, slot);
         }
-        add(root, nav, MATCH_PARENT, compact ? 56 : 66);
+        add(root, nav, MATCH_PARENT, landscape ? 45 : compact ? 56 : 66);
     }
 
     private void buildHeader() {
@@ -494,11 +543,16 @@ public final class MainActivity extends Activity {
         searchBar.setVisibility(View.GONE);
     }
 
+    private Icon streamButton() {
+        return button(SWITCH_STREAM, CREAM, 22, getString(R.string.select_source), this::chooseStream);
+    }
+
     private void buildPlayer() {
         hero = new FrameLayout(this);
         hero.addView(new Landscape(this));
         heroContent = line(true);
-        heroContent.setPadding(dp(19), dp(14), dp(12), dp(13));
+        boolean narrow = getResources().getConfiguration().screenWidthDp < 360;
+        heroContent.setPadding(dp(narrow ? 12 : 19), dp(14), dp(12), dp(13));
         LinearLayout top = line(false);
         dot = new View(this);
         dot.setBackground(shape(ORANGE, 5));
@@ -518,21 +572,25 @@ public final class MainActivity extends Activity {
         touch(title, getString(R.string.details), () -> details(selected));
         heroContent.addView(new Space(this), lp(1, 0, 1));
         LinearLayout controls = line(false);
-        add(controls, button(PREV, CREAM, 22, getString(R.string.previous), () -> step(-1)), 39, 48);
-        space(controls, 10);
+        int stepWidth = narrow ? 35 : 39;
+        add(controls, button(PREV, CREAM, 22, getString(R.string.previous), () -> step(-1)), stepWidth, 48);
+        space(controls, narrow ? 0 : 10);
         toggle = button(PLAY, INK, 26, getString(R.string.play), this::togglePlay);
         toggle.setBackground(shape(ORANGE, 30));
         add(controls, toggle, 56, 56);
-        space(controls, 10);
-        add(controls, button(NEXT, CREAM, 22, getString(R.string.next), () -> step(1)), 39, 48);
+        space(controls, narrow ? 0 : 10);
+        add(controls, button(NEXT, CREAM, 22, getString(R.string.next), () -> step(1)), stepWidth, 48);
         flex(controls, new Space(this));
         heart = button(LIKE, CREAM, 23, getString(R.string.favorite), () -> like(selected));
-        add(controls, heart, 45, 48);
-        add(controls, button(MORE, CREAM, 21, getString(R.string.stream_details), () -> details(selected)), 42, 48);
+        int actionWidth = narrow ? 38 : 44;
+        add(controls, heart, actionWidth, 48);
+        streams = streamButton();
+        add(controls, streams, actionWidth, 48);
+        add(controls, button(MORE, CREAM, 21, getString(R.string.stream_details), () -> details(selected)), actionWidth, 48);
         add(heroContent, controls, MATCH_PARENT, 58);
         hero.addView(heroContent);
         LinearLayout.LayoutParams card = lp(MATCH_PARENT, 185, 0);
-        card.setMargins(dp(16), 0, dp(16), dp(6));
+        card.setMargins(dp(narrow ? 10 : 16), 0, dp(narrow ? 10 : 16), dp(6));
         root.addView(hero, card);
 
         compactBar = line(false);
@@ -541,6 +599,8 @@ public final class MainActivity extends Activity {
         compactTitle = label("", 15, CREAM, true);
         flex(compactBar, compactTitle);
         touch(compactTitle, null, () -> details(selected));
+        compactStreams = streamButton();
+        add(compactBar, compactStreams, 44, 48);
         compactToggle = button(PLAY, ORANGE, 21, getString(R.string.play), this::togglePlay);
         add(compactBar, compactToggle, 48, 48);
         add(compactBar, button(NEXT, CREAM, 19, getString(R.string.next), () -> step(1)), 42, 48);
@@ -583,7 +643,7 @@ public final class MainActivity extends Activity {
             add(row, chip, WRAP_CONTENT, 35);
         }
         filters.addView(row, new FrameLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT));
-        add(root, filters, MATCH_PARENT, 55);
+        add(section, filters, MATCH_PARENT, compact ? 46 : 55);
     }
 
     private void keyboard(boolean show) {
@@ -639,6 +699,7 @@ public final class MainActivity extends Activity {
         count.setText("");
         actionIcon.set(new Glyph[] {SHUFFLE, SHUFFLE, CLOSE, PLUS}[tab], ACCENT);
         actionText.setText(new String[] {getString(R.string.shuffle), getString(R.string.shuffle), getString(R.string.clear), getString(R.string.add)}[tab]);
+        action.setContentDescription(actionText.getText());
         action.setVisibility(searching && tab == 2 ? View.GONE : View.VISIBLE);
         empty.setText(getString(R.string.loading));
         if (tab == 0) {
@@ -736,6 +797,20 @@ public final class MainActivity extends Activity {
         if (selected != null) {
             boolean on = has && service.active();
             int which = has ? service.source : 0;
+            int total = selected.sources.length();
+            Station available = has ? service.availableStation() : selected;
+            String sourceLabel = available != selected ? getString(R.string.select_source)
+                    : getString(total > 1 ? R.string.switch_source : R.string.only_source, which + 1, total);
+            if (!sourceLabel.equals(streams.getContentDescription())) {
+                streams.setContentDescription(sourceLabel);
+                streams.setTooltipText(sourceLabel);
+                compactStreams.setContentDescription(sourceLabel);
+                compactStreams.setTooltipText(sourceLabel);
+            }
+            if (sourceDialog != null) {
+                if (sourceStation != available) sourceDialog.dismiss();
+                else if (available == selected) sourceDialog.getListView().setItemChecked(which, true);
+            }
             String name = selected.name;
             int split = name.indexOf(' ');
             String prefix = "";
@@ -753,10 +828,7 @@ public final class MainActivity extends Activity {
                     getString(
                             R.string.stream_status,
                             has ? getString(service.status()) : getString(R.string.ready),
-                            Language.display(this, selected.quality(which))
-                                    + (selected.sources.length() > 1
-                                            ? "  ·  " + (which == 0 ? getString(R.string.primary) : getString(R.string.backup, which))
-                                            : "")));
+                            Language.display(this, selected.quality(which))));
             dot.setBackground(shape(has && service.playing() ? 0xff7be2ad : ORANGE, 5));
             subtitle.setText(
                     has && service.error != null
@@ -770,6 +842,8 @@ public final class MainActivity extends Activity {
             heart.set(star ? STARRED : LIKE, star ? ORANGE : CREAM);
             heart.setContentDescription(star ? getString(R.string.unfavorite) : getString(R.string.favorite));
         }
+        if (failureDialog != null && (!has || service.error == null)) failureDialog.dismiss();
+        showPendingFailure();
         updateTimer();
         adapter.notifyDataSetChanged();
     }
@@ -916,6 +990,135 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
+    private String streamLabel(Station station, int i) {
+        Uri u = Uri.parse(station.url(i));
+        return (i == 0 ? getString(R.string.primary) : getString(R.string.backup_full, i))
+                + "  ·  " + Language.display(this, station.quality(i)) + "\n"
+                + u.getHost() + ("http".equalsIgnoreCase(u.getScheme()) ? getString(R.string.insecure) : "");
+    }
+
+    private Button failureAction(int labelId, boolean primary, Runnable action) {
+        Button b = new Button(this);
+        b.setText(labelId);
+        b.setAllCaps(false);
+        b.setLetterSpacing(0);
+        b.setPadding(dp(6), 0, dp(6), 0);
+        b.setTextSize(14);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setTextColor(primary ? CREAM : INK);
+        b.setStateListAnimator(null);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x446c9587),
+                shape(primary ? 0xff103d3d : 0xffe7eee8, 14), null));
+        b.setOnClickListener(v -> action.run());
+        return b;
+    }
+
+    private void showPendingFailure() {
+        if (!resumed || closed || isFinishing() || failureDialog != null || sourceDialog != null
+                || service == null || !service.failurePending || service.station == null) return;
+        Station failed = service.station;
+        int count = failed.sources.length();
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setTitle(R.string.unavailable);
+        LinearLayout card = line(true);
+        card.setPadding(dp(20), dp(20), dp(20), dp(20));
+        card.setBackground(shape(PAPER, 24));
+        LinearLayout header = line(false);
+        Icon radio = new Icon(this, RADIO, ACCENT, 24);
+        radio.setBackground(shape(0xffffe6d4, 22));
+        add(header, radio, 44, 44);
+        space(header, 12);
+        LinearLayout labels = line(true);
+        TextView heading = label(getString(R.string.unavailable), 18, INK, true);
+        heading.setSingleLine(false);
+        add(labels, heading, MATCH_PARENT, WRAP_CONTENT);
+        TextView stationName = label(failed.name, 13, MUTED, false);
+        stationName.setPadding(0, dp(3), 0, 0);
+        add(labels, stationName, MATCH_PARENT, WRAP_CONTENT);
+        header.addView(labels, lp(0, WRAP_CONTENT, 1));
+        add(header, button(CLOSE, MUTED, 19, getString(R.string.close), dialog::dismiss), 38, 44);
+        add(card, header, MATCH_PARENT, WRAP_CONTENT);
+
+        String reason = count == 1 ? getString(R.string.only_failed)
+                : getString(R.string.sources_failed, getResources().getQuantityString(R.plurals.route_count, count, count));
+        TextView message = label(reason, 14, 0xff496461, false);
+        message.setSingleLine(false);
+        message.setPadding(0, dp(16), 0, dp(18));
+        message.setLineSpacing(dp(4), 1);
+        add(card, message, MATCH_PARENT, WRAP_CONTENT);
+        var config = getResources().getConfiguration();
+        boolean stack = count > 1 && (config.screenWidthDp < 365 || config.fontScale > 1.1f);
+        LinearLayout actions = line(stack);
+        if (count > 1) {
+            Button choose = failureAction(R.string.select_source, false, () -> {
+                dialog.dismiss();
+                chooseStream();
+            });
+            if (stack) {
+                add(actions, choose, MATCH_PARENT, WRAP_CONTENT);
+                add(actions, new Space(this), 1, 8);
+            } else {
+                flex(actions, choose);
+                space(actions, 10);
+            }
+        }
+        Button retry = failureAction(R.string.retry_playback, true, () -> {
+            dialog.dismiss();
+            play(failed, 0);
+        });
+        if (stack || count == 1) add(actions, retry, MATCH_PARENT, WRAP_CONTENT);
+        else flex(actions, retry);
+        add(card, actions, MATCH_PARENT, stack || count == 1 ? WRAP_CONTENT : 48);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackground(shape(PAPER, 24));
+        scroll.setClipToOutline(true);
+        scroll.addView(card);
+        dialog.setContentView(scroll);
+        dialog.setCanceledOnTouchOutside(true);
+        dialog.setOnDismissListener(d -> {
+            if (failureDialog == dialog) failureDialog = null;
+        });
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        window.setDimAmount(.40f);
+        window.setLayout(Math.min(dp(366), getResources().getDisplayMetrics().widthPixels - dp(36)), WRAP_CONTENT);
+        service.failurePending = false;
+        failureDialog = dialog;
+        dialog.show();
+    }
+
+    private void chooseStream() {
+        Station station = service != null && service.station != null ? service.availableStation() : selected;
+        if (station == null || sourceDialog != null) return;
+        int n = station.sources.length();
+        String[] labels = new String[n];
+        for (int i = 0; i < n; i++) labels[i] = (i + 1) + "  ·  " + streamLabel(station, i);
+        LinearLayout header = line(true);
+        header.setPadding(dp(24), dp(20), dp(20), dp(12));
+        add(header, label(getString(R.string.select_source), 19, INK, true), MATCH_PARENT, WRAP_CONTENT);
+        TextView hint = label(getString(n > 1 ? R.string.switch_hint : R.string.single_hint), 14, MUTED, false);
+        hint.setPadding(0, dp(6), 0, 0);
+        hint.setSingleLine(false);
+        add(header, hint, MATCH_PARENT, WRAP_CONTENT);
+        sourceStation = station;
+        sourceDialog = new AlertDialog.Builder(this)
+                .setCustomTitle(header)
+                .setSingleChoiceItems(labels, station != selected ? -1
+                                : service != null && service.station == station ? service.source : 0,
+                        (dialog, index) -> {
+                            dialog.dismiss();
+                            play(station, index);
+                        })
+                .setNegativeButton(R.string.cancel, null)
+                .setOnDismissListener(dialog -> {
+                    sourceDialog = null;
+                    sourceStation = null;
+                    showPendingFailure();
+                })
+                .show();
+    }
+
     private void details(Station station) {
         if (station == null) return;
         boolean current =
@@ -925,15 +1128,8 @@ public final class MainActivity extends Activity {
         int n = station.sources.length();
         List<String> options = new ArrayList<>();
         for (int i = 0; i < n; i++) {
-            Uri u = Uri.parse(station.url(i));
-            options.add(
-                    (current && station.url(i).equals(service.station.url(service.source)) ? "●  " : "")
-                            + (i == 0 ? getString(R.string.primary) : getString(R.string.backup_full, i))
-                            + "  ·  "
-                            + Language.display(this, station.quality(i))
-                            + "\n"
-                            + u.getHost()
-                            + ("http".equalsIgnoreCase(u.getScheme()) ? getString(R.string.insecure) : ""));
+            boolean active = current && station.url(i).equals(service.station.url(service.source));
+            options.add((active ? "●  " : "") + streamLabel(station, i));
         }
         options.add(library.liked(station) ? getString(R.string.unfavorite) : getString(R.string.save_favorite));
         if (station.code.isEmpty()) options.add(getString(R.string.remove_custom));

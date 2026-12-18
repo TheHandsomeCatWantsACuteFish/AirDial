@@ -27,7 +27,12 @@ public final class RadioService extends MediaSessionService {
     private final LocalBinder binder = new LocalBinder();
     private ExoPlayer player;
     private MediaSession session;
-    private final Runnable watchdog = this::recover;
+    static final long STALL_MS = 5_000;
+    private boolean waiting;
+    private final Runnable watchdog = () -> {
+        waiting = false;
+        if (awaitingAudio()) recover(0);
+    };
     private final Runnable retry = () -> {
         // A headset or media control can pause during the gap between streams.
         if (player.getPlayWhenReady()) open();
@@ -44,9 +49,11 @@ public final class RadioService extends MediaSessionService {
     private int attempts;
     private boolean reconnecting;
     Station station;
+    private Station nextCatalogEntry;
     int source;
     long deadline;
     Integer error;
+    boolean failurePending;
     Runnable observer;
 
     @Override
@@ -84,19 +91,19 @@ public final class RadioService extends MediaSessionService {
                     @Override
                     public void onEvents(Player p, Player.Events events) {
                         if (reconnecting && !p.getPlayWhenReady()) cancelRecovery();
+                        if (!p.getPlayWhenReady()) usePendingEntry();
                         if (!reconnecting && station != null) {
-                            if (p.isPlaying()) {
-                                handler.removeCallbacks(watchdog);
-                            } else if (!p.getPlayWhenReady()) {
-                                handler.removeCallbacks(watchdog);
-                            } else if (p.getPlaybackState() == Player.STATE_ENDED
-                                    || p.getPlayerError() != null) {
-                                recover();
-                            } else if (p.getPlaybackState() == Player.STATE_BUFFERING
-                                    && events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED)) {
-                                handler.removeCallbacks(watchdog);
-                                handler.postDelayed(watchdog, 18500);
+                            // MediaSession controls go directly to ExoPlayer, bypassing tune().
+                            // A failed session must start a fresh cycle. A pause during a
+                            // pending switch can also leave the old URL loaded.
+                            if (p.getPlayWhenReady() && events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+                                    && (error != null || !hasSelectedUrl(p))) {
+                                tune(station, error == null ? source : 0);
+                                return;
                             }
+                            if (p.getPlayWhenReady() && (p.getPlaybackState() == Player.STATE_ENDED
+                                    || p.getPlayerError() != null)) recover(900);
+                            else updateWatchdog();
                         }
                         notifyUi();
                     }
@@ -128,10 +135,45 @@ public final class RadioService extends MediaSessionService {
 
     void tune(Station next, int index) {
         station = next;
+        nextCatalogEntry = null;
         source = index;
         attempts = 0;
         error = null;
+        failurePending = false;
         open();
+    }
+
+    void refreshStation(Station updated) {
+        if (station == null || updated == null || station.code.isEmpty()) return;
+        String url = station.url(source);
+        int line = updated.lineFor(url);
+        if (active() && !reconnecting && !updated.url(line).equals(url)) {
+            // Never interrupt working audio just because the new catalog dropped its URL.
+            nextCatalogEntry = updated;
+            return;
+        }
+        nextCatalogEntry = null;
+        if (!updated.sources.toString().equals(station.sources.toString())) attempts = 0;
+        station = updated;
+        source = line;
+    }
+
+    Station availableStation() {
+        return nextCatalogEntry == null ? station : nextCatalogEntry;
+    }
+
+    private boolean usePendingEntry() {
+        if (nextCatalogEntry == null) return false;
+        station = nextCatalogEntry;
+        nextCatalogEntry = null;
+        attempts = source = 0;
+        return true;
+    }
+
+    private boolean hasSelectedUrl(Player p) {
+        MediaItem item = p.getCurrentMediaItem();
+        return item != null && item.localConfiguration != null
+                && station.url(source).equals(item.localConfiguration.uri.toString());
     }
 
     private void open() {
@@ -151,27 +193,47 @@ public final class RadioService extends MediaSessionService {
         player.setMediaItem(item.build());
         player.prepare();
         player.play();
-        handler.postDelayed(watchdog, 18500);
+        updateWatchdog();
         notifyUi();
     }
 
-    private void recover() {
+    // Media3 reports buffering both before the first sample and on an underrun.
+    // Audio focus loss and user pauses must not count as a stalled stream.
+    private boolean awaitingAudio() {
+        return !reconnecting && station != null && player.getPlayWhenReady()
+                && player.getPlaybackSuppressionReason() == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                && player.getPlaybackState() == Player.STATE_BUFFERING;
+    }
+
+    private void updateWatchdog() {
+        boolean buffering = awaitingAudio();
+        if (buffering == waiting) return; // Extra player events must not extend the deadline.
+        waiting = buffering;
+        if (waiting) handler.postDelayed(watchdog, STALL_MS);
+        else handler.removeCallbacks(watchdog);
+    }
+
+    private void recover(long delayMs) {
         if (reconnecting || !player.getPlayWhenReady()) return;
-        handler.removeCallbacks(watchdog);
-        if (++attempts >= Math.max(2, station.sources.length())) {
-            error = R.string.no_connection;
-            pause();
-            return;
+        cancelRecovery();
+        if (!usePendingEntry()) {
+            if (++attempts >= Math.max(2, station.sources.length())) {
+                error = R.string.no_connection;
+                failurePending = true;
+                pause();
+                return;
+            }
+            source = (source + 1) % station.sources.length();
         }
         reconnecting = true;
-        source = (source + 1) % station.sources.length();
         player.stop();
-        handler.postDelayed(retry, 900);
+        handler.postDelayed(retry, delayMs);
         notifyUi();
     }
 
     private void cancelRecovery() {
         reconnecting = false;
+        waiting = false;
         handler.removeCallbacks(watchdog);
         handler.removeCallbacks(retry);
         handler.removeCallbacks(stablePlayback);
@@ -181,10 +243,13 @@ public final class RadioService extends MediaSessionService {
         cancelRecovery();
         player.pause();
         player.stop();
+        usePendingEntry();
         notifyUi();
     }
 
     void forget() {
+        failurePending = false;
+        error = null;
         pause();
         station = null;
         player.clearMediaItems();

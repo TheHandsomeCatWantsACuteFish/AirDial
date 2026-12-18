@@ -26,6 +26,7 @@ final class Art {
         NEXT,
         LIKE,
         STARRED,
+        SWITCH_STREAM,
         GLOBE,
         HISTORY,
         RADIO,
@@ -139,6 +140,19 @@ final class Art {
                     a.cubicTo(2.5f, 3.1f, 9.2f, 1.6f, 12, 6.7f);
                     a.cubicTo(14.8f, 1.6f, 21.5f, 3.1f, 21.5f, 8.8f);
                     a.cubicTo(21.5f, 13.3f, 16, 17.1f, 12, 20.3f);
+                    c.drawPath(a, p);
+                    break;
+                case SWITCH_STREAM:
+                    a.moveTo(3, 7.5f);
+                    a.lineTo(20.5f, 7.5f);
+                    a.moveTo(17, 4);
+                    a.lineTo(20.5f, 7.5f);
+                    a.lineTo(17, 11);
+                    a.moveTo(21, 16.5f);
+                    a.lineTo(3.5f, 16.5f);
+                    a.moveTo(7, 13);
+                    a.lineTo(3.5f, 16.5f);
+                    a.lineTo(7, 20);
                     c.drawPath(a, p);
                     break;
                 case GLOBE:

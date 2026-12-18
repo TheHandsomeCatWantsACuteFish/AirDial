@@ -46,8 +46,8 @@
       <button id="next" data-icon="next" title="下一个电台"></button>
       <button id="shuffle" data-icon="shuffle" title="随机收听"></button>
       <button id="star" data-icon="heart" title="收藏"></button>
+      <button id="line" data-icon="streams" title="选择播放源" aria-haspopup="dialog" hidden></button>
       <div class="spacer"></div>
-      <button id="line" data-icon="line" title="选择线路"><span>线路</span></button>
       <button id="sleep" data-icon="moon" title="睡眠定时"><span></span></button>
       <button id="mute" data-icon="volume" title="静音"></button>
       <input id="volume" type="range" min="0" max="100" aria-label="音量">
@@ -88,7 +88,7 @@
       <input id="offlineFile" hidden type="file" accept=".airdial">
     </div>
     <p>自动模式优先使用 GitHub，失败后尝试 jsDelivr。只导入可信来源的 .airdial 文件。</p>
-    <p><span>世界之声 · WanderDial</span> 0.1.9<br>直播直连电台，收藏和收听记录保存在本机。</p>
+    <p><span>世界之声 · WanderDial</span> 0.1.10<br>直播直连电台，收藏和收听记录保存在本机。</p>
   </div>
   <form id="customForm" hidden>
     <label>电台名称<input id="customName" required maxlength="100" placeholder="例如 我的音乐台"></label>
@@ -97,6 +97,18 @@
     <p>也可导入 UTF-8 编码的 M3U 电台列表</p>
     <button type="button" id="choose">选择文件</button><input hidden id="file" type="file" accept=".m3u,.m3u8">
   </form>
+</dialog>
+<dialog id="failure" aria-labelledby="failureTitle" aria-describedby="failedStation failureReason">
+  <div class="failure-head">
+    <span class="failure-icon" data-icon="radio" aria-hidden="true"></span>
+    <div><h3 id="failureTitle">暂时无法收听</h3><div id="failedStation"></div></div>
+    <button id="dismissFailure" data-icon="close" title="关闭"></button>
+  </div>
+  <p id="failureReason"></p>
+  <div class="failure-actions">
+    <button id="chooseStream">选择播放源</button>
+    <button id="retryStream" class="primary" autofocus>重新连接</button>
+  </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <script src="language.js"></script><script src="sql-wasm.js"></script><script src="sha256.min.js"></script>

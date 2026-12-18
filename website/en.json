@@ -32,7 +32,7 @@
   "saved": "Favorites and history",
   "saved_text": "Tap the heart to save a station, or find it again in your listening history.",
   "routes": "Backup streams",
-  "route_text": "If the connection fails, WanderDial tries another available stream. You can pick one yourself, too.",
+  "route_text": "Playback stalled for five seconds? WanderDial tries a backup. Select ⇄ beside the heart to pick one yourself.",
   "sleep": "Sleep timer",
   "sleep_text": "Choose when the radio stops and drift off to music.",
   "platform": "Choose a platform to preview",
@@ -57,7 +57,7 @@
     ],
     [
       "Why won’t a station play?",
-      "A station may be off air, have changed its address or be restricted in your region. Update the catalog and try another stream. On Android, press and hold a station. On desktop, select the three dots next to it."
+      "A station may be off air, have changed its address or be restricted in your region. Select ⇄ beside the heart to choose another stream. If they all fail, select Try again or update the station catalog."
     ],
     [
       "Can I add my own stations?",

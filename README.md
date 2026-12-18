@@ -13,23 +13,30 @@ Turn the dial. Wander the world.
 
 <p align="center">
   <img src="docs/home.png" width="17%" alt="Android 版的发现电台页面">
-  <img src="docs/windows.png" width="53%" alt="Windows 版正在显示音乐之声和全球电台列表">
+  <img src="docs/windows.png" width="53%" alt="Windows 版正在播放 Jazz24，下面是电台列表">
   <img src="docs/extension.png" width="26%" alt="浏览器扩展正在收听 Jazz24">
 </p>
 
+## 0.1.10 更新
+
+- **直接选源**　点爱心右侧的 **⇄**，查看当前线路并切换。连续 5 秒无播放进度时自动换源。全部失败后，可以重新连接或手动选源。
+- **小屏布局**　安卓横屏时，筛选和列表操作合并为一行。打开搜索键盘时，优先给结果留出空间。电脑端缩小窗口或开启睡眠定时后，换源键仍可用。
+- **后台收听**　扩展在后台播放器被回收后会继续尝试剩余线路。安卓在连接失败后可用系统媒体控件重新播放。
+- **目录更新**　更新目录时按地址匹配当前线路。正在播的地址如果被移除，播放器会等到停播或断流时再切到新地址。
+
 ## 下载与安装
 
-从 0.1.8 升级时，安卓直接覆盖安装。Windows 先退出旧版，再解压到新文件夹并打开 `WanderDial.exe`。浏览器扩展请解压到原文件夹并重新加载，以保留收藏和设置。
+从旧版升级时，安卓直接覆盖安装。Windows 先退出旧版，再解压到新文件夹并打开 `WanderDial.exe`。浏览器扩展请解压到原文件夹并重新加载，以保留收藏和设置。
 
-**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/WanderDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.9 的 GitHub 直链。
+**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/WanderDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.10 的 GitHub 直链。
 
-| 平台 | 0.1.9 正式版 | 安装方法 |
+| 平台 | 0.1.10 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-0.1.9.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Windows-x64-0.1.9.zip) | 完整解压，双击 `WanderDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Chrome-Edge-0.1.9.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-0.1.10.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Windows-x64-0.1.10.zip) | 完整解压，双击 `WanderDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Chrome-Edge-0.1.10.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.9) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.10) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -41,7 +48,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 切换语言
 
-0.1.9 默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
+应用默认跟随系统语言。中文环境显示简体中文，其他语言环境显示英文。浏览器扩展以浏览器的界面语言为准。
 
 - **Android**　点右上角「＋」→「界面语言 · Language」，也可以点左上角应用名称进入「关于」后选择语言。
 - **Windows 和浏览器扩展**　打开「设置与更新 / Settings」，在顶部选择语言。
@@ -51,14 +58,14 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 ## 开始收听
 
 - **找电台**　点「全球」选择国家或地区，选择「中国」后可继续按地区筛选。地区列表中的中国香港、中国澳门、中国台湾均可按完整名称搜索。也可以搜索台名、地区或类型，试试 `英国 BBC`。电脑上按 `Ctrl+K` 可直接搜索。
-- **切换线路**　Android 长按电台或点播放器的「···」。电脑上点线路编号或电台旁的「···」。只有一条线路时，连接失败会重试一次。
+- **切换播放源**　从 0.1.10 起，点播放器爱心右侧的双箭头（⇄），即可查看和选择同一电台的其他线路。开播或播放中连续 5 秒无响应时，播放器会尝试下一条线路。只有一个源时会重试一次。多条线路都失败时，可以点「重新连接」或「选择播放源」。仍可长按安卓电台或点击「···」查看详情。
 - **收藏与定时**　点爱心收藏电台，在「最近」里找回听过的电台。点月亮可设置 15 至 120 分钟后停止播放。
 - **后台播放**　Android 支持系统媒体控制。Windows 最小化后可在系统托盘控制播放。关闭扩展弹窗后，保持浏览器运行即可继续收听。
 - **添加自己的电台**　点「＋」输入 HTTP 或 HTTPS 直播地址，或导入 UTF-8 编码的 M3U 电台列表。每次最多 1 MB、1,000 个电台。HLS 直播请直接粘贴播放地址。
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.9 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.10 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |

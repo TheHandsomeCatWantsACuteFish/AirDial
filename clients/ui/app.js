@@ -12,7 +12,7 @@ const paths = {
   prev: 'M18 5 7 12l11 7ZM5 5h1v14H5Z', next: 'M6 5l11 7-11 7ZM18 5h1v14h-1Z',
   play: 'M7 4l13 8-13 8Z', stop: 'M6 6h12v12H6Z',
   shuffle: 'M3 6h3c5 0 6 12 12 12h3l-3-3m3 3-3 3M3 18h3c1 0 2-1 3-2m5-8c1-1 2-2 4-2h3l-3-3m3 3-3 3',
-  line: 'M5 17v2m5-6v6m5-10v10m5-14v14',
+  streams: 'M3 7.5h17.5M17 4l3.5 3.5L17 11M21 16.5H3.5M7 13l-3.5 3.5L7 20',
   moon: 'M20.5 14.1A9 9 0 0 1 9.9 3.5 9 9 0 1 0 20.5 14.1Z',
   volume: 'M3 9h4l5-4v14l-5-4H3Zm13 0q3 3 0 6m3-9q6 6 0 12',
   muted: 'M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5',
@@ -78,6 +78,39 @@ function updateTimer() {
   $('sleep').lastElementChild.textContent = state.until > Date.now() ? tr('{n}分', Math.ceil((state.until-Date.now())/60000)) : ''
 }
 setInterval(updateTimer,10000)
+let shownFailure
+function updateFailure() {
+  const dialog = $('failure')
+  if (state.status !== 'failed') {
+    if (dialog.open) dialog.close()
+    return
+  }
+  const count = state.station.sources.length
+  $('failedStation').textContent = state.station.name
+  $('failureReason').textContent = count > 1
+    ? tr('已尝试全部 {n} 条线路，仍无法连接。\n请检查网络或稍后重试。',count)
+    : tr('重试后仍无法连接这个电台。\n请检查网络或稍后重试。')
+  $('chooseStream').hidden = count === 1
+  // The popup, the full player and a state refresh can observe the same failure.
+  if (document.hidden || (!desktop && !document.hasFocus()) ||
+      $('panel').open || dialog.open || !state.failureId ||
+      shownFailure === state.failureId || localStorage.getItem('shownFailure') === String(state.failureId)) return
+  dialog.showModal()
+  shownFailure = state.failureId
+  try { localStorage.setItem('shownFailure',String(shownFailure)) } catch { /* Storage may be full. */ }
+}
+$('panel').addEventListener('close',updateFailure)
+// A visible extension in another browser window must not claim the foreground alert.
+if (!desktop) window.addEventListener('focus',updateFailure)
+$('dismissFailure').onclick = () => $('failure').close()
+$('retryStream').onclick = () => {
+  $('failure').close()
+  play(state.station,0)
+}
+$('chooseStream').onclick = () => {
+  $('failure').close()
+  lines(state.station)
+}
 function reflect(s) {
   if (!s?.station) return
   const old = state
@@ -92,19 +125,33 @@ function reflect(s) {
   $('subtitle').textContent = label(current) + '  ·  ' + tr(current.sources[s.line][1])
   $('status').textContent = {idle:tr('准备收听'), loading:tr('正在连接'), live:tr('正在直播'),failed:tr('连接失败，点击播放重试')}[s.status]
   $('deck').classList.toggle('live',s.status === 'live')
-  $('line').lastElementChild.textContent = tr('线路') + ' ' + (s.line+1) + '/' + current.sources.length
+  const line = $('line')
+  line.hidden = false
+  const count = current.sources.length
+  const caption = s.replacement ? tr('选择播放源') :
+    tr(count > 1 ? '切换源' : '播放源') + ' ' + (s.line+1) + '/' + count
+  line.title = caption
+  line.setAttribute('aria-label',caption)
+  // Keep the check mark in sync if the player changes streams with the picker open.
+  if ($('panel').open && !$('options').hidden && $('options').station) markStream()
   icon($('play'),playing() ? 'stop':'play',playing() ? tr('停止'):tr('播放'))
   $('star').classList.toggle('filled',favorite(current))
   for (const row of list.children) row.classList.toggle('active',playing() && same(row.station,current))
   updateTimer()
+  updateFailure()
 }
+let requestId = 0
 async function dispatch(type, extra={}) {
+  const id = type === 'volume' ? null : ++requestId
   try {
     const command = {type,...extra}
     const result = desktop ? window.radioCommand(command) : await chrome.runtime.sendMessage({to:'radio',command})
     if (result?.error) throw Error(result.error)
-    if (type === 'state' && !result?.station) reflect({...state, status:'idle',until:0})
-    else if (type !== 'volume') reflect(result)
+    if (id !== requestId) return
+    if (type === 'state' && !result?.station) {
+      if (state.status !== 'failed') reflect({...state, status:'idle',until:0})
+    } else reflect(result)
+    if (type === 'state' && result?.station) syncStation()
   } catch (e) { console.warn(e); notice(tr('播放器连接失败，请重新打开世界之声')) }
 }
 if (desktop) window.addEventListener('tuned',e => reflect(e.detail))
@@ -113,11 +160,12 @@ reflect(state)
 dispatch('state')
 function play(item, line = 0) {
   if (!item) return
+  if (state.status === 'failed') shownFailure = state.failureId
   const station = compact(item)
   store('last',station)
-  dispatch('play',{station,line,volume})
+  dispatch('play',{station,line,volume,revision:catalog?.manifest.revision})
 }
-$('play').onclick = () => playing() ? dispatch('stop') : play(state.station,state.line)
+$('play').onclick = () => playing() ? dispatch('stop') : play(state.station,state.status === 'failed' ? 0 : state.line)
 function step(by) {
   if (!results.length) return notice(tr('列表中暂无电台'))
   const key = state.station && currentId(state.station)
@@ -186,7 +234,7 @@ function draw() {
     fav.onclick = () => toggle(s)
     const more = node('button','')
     icon(more,'more',tr('选择线路或管理电台'))
-    more.onclick = () => lines(s)
+    more.onclick = () => lines(s,true)
     row.append(button,fav,more)
     list.append(row)
   }
@@ -259,9 +307,11 @@ function panel(title, id) {
   $('panel').querySelector('h3').textContent = title
   for (const key of ['preferences','customForm','options']) $(key).hidden = id !== key
   $('panel').showModal()
+  $('panel').scrollTop = 0
 }
 $('close').onclick = () => $('panel').close()
 function choices(title, options) {
+  $('options').station = null
   $('options').replaceChildren()
   for (const [text, callback, selected] of options) {
     const b = node('button',selected ? 'selected':'',text)
@@ -270,18 +320,32 @@ function choices(title, options) {
   }
   panel(title,'options')
 }
-function lines(s) {
+function markStream() {
+  const station = $('options').station
+  const selected = same(station,state.station) && state.station.sources[state.line]?.[0]
+  const buttons = $('options').querySelectorAll('button')
+  station.sources.forEach(([url],i) => {
+    buttons[i].classList.toggle('selected',url === selected)
+    buttons[i].setAttribute('aria-pressed',String(url === selected))
+  })
+}
+function lines(s, manage = false) {
   if (!s) return
   const options = s.sources.map(([url,format,kbps],i) => [
     (i+1)+' · '+tr(format)+(kbps ? ' '+kbps+' kbps':'')+' · '+new URL(url).hostname,
-    () => play(s,i), same(s,state.station) && state.station.sources[state.line]?.[0] === url])
-  if (view === 'custom' && !s.code) options.push([tr('从自建电台中移除'), () => {
+    () => play(s,i)])
+  if (manage && view === 'custom' && !s.code) options.push([tr('从自建电台中移除'), () => {
     store('custom',read('custom',[]).filter(item => !same(item,s)))
     filter()
   }])
-  choices(tr('选择线路'),options)
+  choices(tr('选择播放源'),options)
+  $('options').station = s
+  $('options').prepend(node('p','stream-hint',tr(s.sources.length > 1
+    ? '连续 5 秒没有播放进度时，自动切换到下一条线路。'
+    : '这个电台只有一个播放源。点选可重新连接。')))
+  markStream()
 }
-$('line').onclick = () => lines(state.station)
+$('line').onclick = () => lines(state.replacement || state.station)
 $('sleep').onclick = () => {
   if (!playing()) return notice(tr('请先播放电台'))
   choices(tr('睡眠定时'),[15,30,45,60,90,120,0].map(minutes => [minutes ? tr('{n} 分钟后停止',minutes) : tr('取消定时'),
@@ -310,22 +374,47 @@ $('customForm').onsubmit = e => {
 $('choose').onclick = () => $('file').click()
 $('file').onchange = async e => {
   const file = e.target.files[0]
+  e.target.value = ''
   if (!file) return
   if (file.size > 1048576) return notice(tr('文件超过 1 MB'))
-  const content = await file.text()
-  if (/#EXT-X-/i.test(content)) return notice(tr('HLS 直播请直接填写网址'))
+  let content
+  try { content = await file.text() }
+  catch { return notice(tr('无法读取文件，请重新选择')) }
+  if (/^\s*#EXT-X-/im.test(content)) return notice(tr('HLS 直播请直接填写网址'))
   let name = ''
-  const entries = []
+  const entries = new Map()
   for(const line of content.split(/\r?\n/).map(l => l.trim())) {
-    if (line.startsWith('#EXTINF:')) name = line.slice(line.indexOf(',')+1)
-    else if (/^https?:\/\//i.test(line)) {
-      try { entries.push(custom(name || new URL(line).hostname,line)) } catch {}
+    if (/^#EXTINF:/i.test(line)) {
+      name = line.includes(',') ? line.slice(line.indexOf(',')+1).trim() : ''
+    } else if (line && !line.startsWith('#')) {
+      try {
+        if (/^https?:\/\//i.test(line)) {
+          const station = custom(name || new URL(line).hostname,line)
+          entries.set(stationId(station),station)
+        }
+      } catch {}
       name = ''
-      if (entries.length>1000) return notice(tr('每次最多导入 1,000 个电台'))
+      if (entries.size>1000) return notice(tr('每次最多导入 1,000 个电台'))
     }
   }
-  if (!entries.length) return notice(tr('没有找到可用地址'))
-  insert(entries)
+  if (!entries.size) return notice(tr('没有找到可用地址'))
+  insert(entries.values())
+}
+function syncStation() {
+  const previous = state.replacement || state.station
+  if (!catalog || !previous?.code || (state.revision || 0) >= catalog.manifest.revision) return
+  const station = compact(currentEntry(previous))
+  const revision = catalog.manifest.revision
+  const hasPlayer = state.revision !== undefined || playing()
+  // Reconcile a saved selection even when there is no background player.
+  if (!playing()) {
+    const url = state.station.sources[state.line][0]
+    const line = Math.max(0,station.sources.findIndex(route => route[0] === url))
+    reflect({...state,station,line,revision,replacement:null})
+  }
+  if (hasPlayer) {
+    dispatch('catalog',{code:previous.code,name:previous.name,station,revision})
+  }
 }
 function install(data) {
   catalog = data
@@ -347,7 +436,7 @@ function install(data) {
   if (view === 'recent') recentQueue = refreshList(recentQueue)
   favoriteIds = favoriteKeys()
   if (!state.station) reflect({...state,station:compact(stations[0])})
-  else if (!playing()) reflect({...state,station:refresh(state.station),line:0})
+  else syncStation()
   if (!activeRoute) busy(false)
   renderFilters()
 }

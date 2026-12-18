@@ -18,27 +18,27 @@ jobs:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      VERSION: v0.1.9
+      VERSION: v0.1.10
       # Temporary file transfer commit. The source branch never contains compiled packages.
-      INPUT_COMMIT: 3997a29bcc48229477cbd6b1395539dfe38cadb2
+      INPUT_COMMIT: c04665043aa92f1bb1bf7028d2545fb963e78db1
     steps:
       - name: Fetch the three locally tested files and verify their SHA-256 digests
         shell: bash
         run: |
           set -euo pipefail
           cat > SHA256SUMS.txt <<'SUMS'
-          5487ab6ca922017909b6ab794da46f2ef3f4873ab5e786cbbac61640e85ea561  WanderDial-0.1.9.apk
-          64d79d2d034e51f6dca39a75b51a30011dcfc4ca2d8a521b007d5dd61ce01436  WanderDial-Windows-x64-0.1.9.zip
-          8e479783d432bba9ea2da0475ceda87b90a8aa57ee6062a4ba0f83a2bacdf6db  WanderDial-Chrome-Edge-0.1.9.zip
+          8204761499a874d2ddc245bcd3c5d12ecc4d00a5191c6f182cf3ac8d276108fc  WanderDial-0.1.10.apk
+          48cc0326d59dbc9d114e6e297b3ccac686aa2a4f52395d3ebf672278a7835ff7  WanderDial-Windows-x64-0.1.10.zip
+          0fbb89444c3b67bc8add52787eb741f6fc36efac08ed9204ffb793c97a929b4d  WanderDial-Chrome-Edge-0.1.10.zip
           SUMS
           curl --fail --silent --show-error --location --retry 4 --max-time 180 \
             "https://codeload.github.com/$GH_REPO/zip/$INPUT_COMMIT" -o transfer.zip
           while read -r hash name; do
-            unzip -p transfer.zip "*/transfer019/$name.??" > "$name"
+            unzip -p transfer.zip "*/transfer0110/$name.??" > "$name"
           done < SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
-          unzip -tq WanderDial-Windows-x64-0.1.9.zip
-          unzip -tq WanderDial-Chrome-Edge-0.1.9.zip
+          unzip -tq WanderDial-Windows-x64-0.1.10.zip
+          unzip -tq WanderDial-Chrome-Edge-0.1.10.zip
       - name: Publish with the exact source revision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,22 +46,28 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<'NOTES'
-          ## 世界之声 · WanderDial 0.1.9
+          ## 世界之声 · WanderDial 0.1.10
 
           **转动旋钮，漫游世界。**<br>
           **Turn the dial. Wander the world.**
 
-          [中文官网](https://thehandsomecatwantsacutefish.github.io/WanderDial/) · [English website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/) · [源码与安装指南](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/tree/v0.1.9) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/blob/v0.1.9/README.en.md)
+          [中文官网](https://thehandsomecatwantsacutefish.github.io/WanderDial/) · [English website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/) · [源码与安装指南](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/tree/v0.1.10) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/blob/v0.1.10/README.en.md)
 
-          从本版起，世界之声的英文名由 AirDial 改为 **WanderDial**。三个客户端、官网和仓库均已更新。内置目录有 55,448 个电台，支持备用线路、收藏、睡眠定时及中英文界面。
+          **本次更新**
+          - 点爱心右侧的 **⇄** 选择播放源。连续 5 秒没有播放进度时自动换源，全部失败后可重试。单源电台会自动重试一次。
+          - 改进安卓横屏、键盘弹出时的搜索布局，以及 Windows 和扩展在窄窗口中的播放控件、长电台名和定时显示。
+          - 修复扩展连续换源中断、安卓系统媒体控件重试、目录更新后仍显示旧线路，以及电脑端 M3U 导入时的重复计数和名称错位问题。
 
-          The new English name for 世界之声 is **WanderDial**. The Android app, Windows player and Chrome / Edge extension share a catalog of 55,448 stations with backup streams, favorites and a sleep timer.
+          **What’s new**
+          - Select **⇄** beside the heart to choose a stream. After five seconds without playback progress, the player switches to a backup. Single streams get one retry. A dialog offers help when all attempts fail.
+          - More room for stations in Android landscape and during search. Improved controls, station titles and timers in narrow desktop windows.
+          - Fixed long fallback sequences in the extension, Android media button retries, stale stream choices after catalog updates and duplicate entries or misplaced names in desktop M3U imports.
 
           | 平台 · Platform | 下载 · Download | 升级 · Upgrade |
           | --- | --- | --- |
-          | Android 8.0+ | [签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-0.1.9.apk) | 直接覆盖安装。Install over the existing app. |
-          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Windows-x64-0.1.9.zip) | 退出旧版，完整解压到新文件夹，运行 `WanderDial.exe`。Quit the old app, extract to a fresh folder and run `WanderDial.exe`. |
-          | Chrome / Edge | [浏览器扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.9/WanderDial-Chrome-Edge-0.1.9.zip) | 解压到原文件夹，重新加载扩展，保留收藏。Extract into the same folder and reload the extension to keep your favorites. |
+          | Android 8.0+ | [签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-0.1.10.apk) | 直接覆盖安装。Install over the existing app. |
+          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Windows-x64-0.1.10.zip) | 退出旧版，完整解压到新文件夹，运行 `WanderDial.exe`。Quit the old app, extract to a fresh folder and run `WanderDial.exe`. |
+          | Chrome / Edge | [浏览器扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Chrome-Edge-0.1.10.zip) | 解压到原文件夹，重新加载扩展，保留收藏。Extract into the same folder and reload the extension to keep your favorites. |
 
           **电台更新 · Station updates**
 
@@ -79,8 +85,8 @@ jobs:
             echo "Release already exists. Verifying its public files."
           else
             gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
-              --title "世界之声 WanderDial 0.1.9 · Android / Windows / Chrome / Edge" --notes-file notes.md \
-              WanderDial-0.1.9.apk WanderDial-Windows-x64-0.1.9.zip WanderDial-Chrome-Edge-0.1.9.zip SHA256SUMS.txt
+              --title "世界之声 WanderDial 0.1.10 · Android / Windows / Chrome / Edge" --notes-file notes.md \
+              WanderDial-0.1.10.apk WanderDial-Windows-x64-0.1.10.zip WanderDial-Chrome-Edge-0.1.10.zip SHA256SUMS.txt
           fi
           test "$(gh release view "$VERSION" --repo "$GH_REPO" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
           gh release download "$VERSION" --repo "$GH_REPO" --dir readback \

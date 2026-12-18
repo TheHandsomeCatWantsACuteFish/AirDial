@@ -29,6 +29,15 @@
     <string name="play">Play</string>
     <string name="next">Next station</string>
     <string name="favorite">Add to favorites</string>
+    <string name="unavailable">Unable to play</string>
+    <string name="only_failed">The stream is still unavailable after a retry. Check your network or try again later.</string>
+    <string name="sources_failed">None of the %1$s connected.\nCheck your network or try again later.</string>
+    <string name="retry_playback">Try again</string>
+    <string name="switch_source">Switch stream %1$d/%2$d</string>
+    <string name="only_source">Stream %1$d/%2$d</string>
+    <string name="select_source">Choose a stream</string>
+    <string name="switch_hint">If playback stalls for 5 seconds, the player tries the next stream.</string>
+    <string name="single_hint">This station has one stream. Tap it to reconnect.</string>
     <string name="stream_details">Details and streams</string>
     <string name="world">Worldwide</string>
     <string name="search_results">Search results</string>
@@ -48,7 +57,6 @@
     <string name="first_favorite">Add a favorite first</string>
     <string name="details_label">%1$s, view details</string>
     <string name="primary">Main</string>
-    <string name="backup">Backup %1$d</string>
     <string name="pause">Pause</string>
     <string name="unfavorite">Remove from favorites</string>
     <string name="service_error">Player disconnected. Reopen the app.</string>
@@ -111,7 +119,7 @@
     <string name="close">Close</string>
     <string name="check_now">Update now</string>
     <string name="about_title">About WanderDial</string>
-    <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Press and hold a station to see its streams.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates use GitHub or jsDelivr without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
+    <string name="about_text">Free internet radio · %1$s\n\nThe Radio Browser catalog may include unavailable, mislabeled or region-restricted streams. Tap the two arrows next to the heart to choose a stream. If playback stalls for 5 seconds, the player tries the next stream.\n\nYour device connects directly to broadcasters, who can see your IP address. Some streams use unencrypted HTTP. Favorites, history and custom stations stay on this device.\n\nUpdates use GitHub or jsDelivr without signing in. Turn off automatic checks in Station updates.\n\nFollow local rules and broadcaster terms. Catalog data does not include broadcast rights.</string>
     <string name="ok">OK</string>
     <string name="like_name">Add %1$s to favorites</string>
     <string name="unlike_name">Remove %1$s from favorites</string>

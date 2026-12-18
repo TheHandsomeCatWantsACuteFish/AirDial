@@ -366,6 +366,111 @@ public class RadioTest {
     }
 
     @Test
+    public void stalledStreamSwitchesAfterFiveSecondsAndHonorsManualSelection() throws Exception {
+        // Accept TCP connections without responding, so no HTTP error can trigger an early retry.
+        try (ServerSocket server = new ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))) {
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            Station s = Station.custom("测试电台", base + "/one.mp3");
+            s.sources.put(Station.custom("备用", base + "/two.mp3").sources.get(0));
+            RadioService service = Robolectric.setupService(RadioService.class);
+            var clock = shadowOf(Looper.getMainLooper());
+            try {
+                service.tune(s, 0);
+                clock.idleFor(Duration.ofMillis(4999));
+                assertEquals(0, service.source);
+                clock.idleFor(Duration.ofMillis(1));
+                assertEquals(1, service.source);
+                assertTrue(service.active());
+                clock.idleFor(Duration.ofSeconds(5));
+                assertEquals(R.string.failed, service.status());
+                assertFalse(service.active());
+
+                service.tune(s, 0);
+                clock.idleFor(Duration.ofSeconds(4));
+                service.tune(s, 1);
+                clock.idleFor(Duration.ofMillis(4999));
+                assertEquals(1, service.source);
+                clock.idleFor(Duration.ofMillis(1));
+                assertEquals(0, service.source);
+                service.pause();
+                clock.idleFor(Duration.ofSeconds(6));
+                assertEquals(0, service.source);
+                assertFalse(service.active());
+                assertNull(service.error);
+            } finally {
+                service.onDestroy();
+            }
+        }
+    }
+
+    @Test
+    public void updatedCatalogPreservesCurrentUrlAndReplacesRemovedStreams() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))) {
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            var first = Station.custom("Old", base + "/a.mp3").sources.get(0);
+            var second = Station.custom("Keep", base + "/b.mp3").sources.get(0);
+            var third = Station.custom("New", base + "/c.mp3").sources.get(0);
+            Station old = new Station("Old", "FR", "", "", new org.json.JSONArray().put(first).put(second));
+            Station reordered = new Station("FM", "FR", "", "", new org.json.JSONArray().put(second).put(third));
+            Station replaced = new Station("FM", "FR", "", "", new org.json.JSONArray().put(third));
+            RadioService service = Robolectric.setupService(RadioService.class);
+            var clock = shadowOf(Looper.getMainLooper());
+            try {
+                service.tune(old, 1);
+                clock.idleFor(Duration.ofMillis(3000));
+                service.refreshStation(reordered);
+                assertSame(reordered, service.station);
+                assertEquals(0, service.source);
+                service.refreshStation(replaced);
+                assertSame(reordered, service.station);
+                assertSame(replaced, service.availableStation());
+                clock.idleFor(Duration.ofMillis(2000));
+                assertSame(replaced, service.station);
+                assertTrue(service.active());
+                assertEquals(replaced.url(0), service.onGetSession(null).getPlayer()
+                        .getCurrentMediaItem().localConfiguration.uri.toString());
+                service.tune(old, 1);
+                service.refreshStation(replaced);
+                service.pause();
+                assertSame(replaced, service.station);
+                assertEquals(0, service.source);
+                assertFalse(service.active());
+            } finally {
+                service.onDestroy();
+            }
+        }
+    }
+
+    @Test
+    public void mediaButtonCanRestartAfterAllRoutesTimeOut() throws Exception {
+        try (ServerSocket server = new ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"))) {
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            Station s = Station.custom("Demo", base + "/one.mp3");
+            s.sources.put(Station.custom("Backup", base + "/two.mp3").sources.get(0));
+            RadioService service = Robolectric.setupService(RadioService.class);
+            var clock = shadowOf(Looper.getMainLooper());
+            try {
+                service.tune(s, 0);
+                clock.idleFor(Duration.ofSeconds(10));
+                assertEquals(R.string.failed, service.status());
+                var player = service.onGetSession(null).getPlayer();
+                player.prepare();
+                player.play();
+                clock.idle();
+                assertNull(service.error);
+                assertFalse(service.failurePending);
+                assertEquals(0, service.source);
+                assertEquals(s.url(0), player.getCurrentMediaItem().localConfiguration.uri.toString());
+                clock.idleFor(Duration.ofSeconds(5));
+                assertEquals(1, service.source);
+                assertTrue(service.active());
+            } finally {
+                service.onDestroy();
+            }
+        }
+    }
+
+    @Test
     public void failedStreamFallsBackAndCanBeStopped() throws Exception {
         ServerSocket server = new ServerSocket();
         server.bind(new InetSocketAddress("127.0.0.1", 0));
@@ -419,6 +524,12 @@ public class RadioTest {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
             assertFalse(service.active());
             assertEquals(requestsBeforePause, fallback.get());
+            var controls = service.onGetSession(null).getPlayer();
+            controls.prepare();
+            controls.play();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(s.url(1), controls.getCurrentMediaItem().localConfiguration.uri.toString());
+            assertTrue(service.active());
 
             service.tune(s, 0);
             service.pause();
@@ -580,6 +691,7 @@ public class RadioTest {
                 Thread.sleep(20);
             }
             capture(root, "home", 1179, 2556);
+            assertNotNull(button(root, "播放源 1/1"));
             assertNotNull(button(root, "收藏CNR-3 音乐之声"));
             button(root, "收藏电台").performClick();
             assertEquals(1, new Library(app).stars.size());
@@ -589,9 +701,119 @@ public class RadioTest {
             capture(root, "search", 1179, 1610);
             button(root, "退出搜索").performClick();
             button(root, "发现").performClick();
+            Station demo = Station.custom("Demo FM", "http://127.0.0.1:1/one.mp3");
+            demo.sources.put(Station.custom("Backup", "http://127.0.0.1:1/two.mp3").sources.get(0));
+            service.tune(demo, 0);
+            capture(root, "streams", 1179, 2556);
+            button(root, "切换源 1/2").performClick();
+            android.app.AlertDialog picker = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(2, picker.getListView().getCount());
+            assertEquals(0, picker.getListView().getCheckedItemPosition());
+            org.robolectric.Shadows.shadowOf(picker).clickOnItem(1);
+            assertEquals(1, service.source);
+            assertNotNull(button(root, "切换源 2/2"));
+            service.pause();
+            button(root, "搜索电台").performClick();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+            capture(root, "streams-compact", 960, 1610);
+            View mini = org.robolectric.util.ReflectionHelpers.getField(activity.get(), "compactStreams");
+            assertTrue(mini.isShown());
+            assertEquals("切换源 2/2", mini.getTooltipText());
+            mini.performClick();
+            android.app.AlertDialog compactPicker = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(1, compactPicker.getListView().getCheckedItemPosition());
+            compactPicker.dismiss();
+            button(root, "退出搜索").performClick();
             button(root, "添加电台").performClick();
             assertTrue(
                     org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().isShowing());
+        } finally {
+            service.onDestroy();
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w640dp-h320dp-land-xhdpi")
+    public void landscapeAndKeyboardLeaveRoomForStations() throws Exception {
+        try (ActivityController<MainActivity> activity = Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity a = activity.get();
+            View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+            ListView list = org.robolectric.util.ReflectionHelpers.getField(a, "list");
+            for (int i = 0; i < 160 && list.getCount() == 0; i++) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(30));
+                Thread.sleep(15);
+            }
+            assertTrue(list.getCount() > 0);
+            capture(root, "landscape", 1280, 552);
+            assertTrue(list.getHeight() >= 144);
+            button(root, "Search stations").performClick();
+            frame(root, 1280, 292);
+            assertTrue(list.getHeight() >= 144);
+            frame(root, 1280, 552);
+            View bar = org.robolectric.util.ReflectionHelpers.getField(a, "compactBar");
+            assertTrue(bar.isShown());
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "en-rUS-w320dp-h640dp-xhdpi")
+    public void narrowPlayerKeepsAllActionsOnScreen() throws Exception {
+        try (ActivityController<MainActivity> activity = Robolectric.buildActivity(MainActivity.class).setup()) {
+            MainActivity a = activity.get();
+            View root = ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
+            frame(root, 640, 1200);
+            View more = button(root, "Details and streams");
+            View row = (View) more.getParent();
+            assertTrue(more.isShown());
+            assertTrue(more.getRight() <= row.getWidth());
+            assertTrue(button(root, "Previous station").getLeft() >= 0);
+        }
+    }
+
+    @Test
+    public void failureDialogAppearsOnceAfterAllStreamsAndCanRetry() throws Exception {
+        RadioService service = Robolectric.setupService(RadioService.class);
+        shadowOf(RuntimeEnvironment.getApplication()).setComponentNameAndServiceForBindService(
+                new ComponentName(app, RadioService.class), service.onBind(new Intent(RadioService.LOCAL)));
+        try (ServerSocket server = new ServerSocket(0, 10, java.net.InetAddress.getByName("127.0.0.1"));
+             ActivityController<MainActivity> activity = Robolectric.buildActivity(MainActivity.class).setup()) {
+            var clock = shadowOf(Looper.getMainLooper());
+            clock.idleFor(Duration.ofMillis(100));
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            Station s = Station.custom("Jazz24", base + "/one.mp3");
+            s.sources.put(Station.custom("备用", base + "/two.mp3").sources.get(0));
+            service.tune(s, 0);
+            clock.idleFor(Duration.ofMillis(9999));
+            assertNull(org.robolectric.util.ReflectionHelpers.getField(activity.get(), "failureDialog"));
+            clock.idleFor(Duration.ofMillis(1));
+            android.app.Dialog failure = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            assertTrue(failure.isShowing());
+            View card = ((ViewGroup) failure.findViewById(android.R.id.content)).getChildAt(0);
+            capture(card, "streams-failed", 1071, 640);
+            assertFalse(service.failurePending);
+            button(card, "关闭").performClick();
+            clock.idle();
+            service.observer.run();
+            assertFalse(failure.isShowing());
+            assertNull(org.robolectric.util.ReflectionHelpers.getField(activity.get(), "failureDialog"));
+            service.tune(s, 0);
+            // Flush the first switch and its frame callbacks before the next deadline.
+            clock.idleFor(Duration.ofMillis(5050));
+            assertEquals(1, service.source);
+            clock.idleFor(Duration.ofMillis(5050));
+            assertNotNull(service.error);
+            android.app.Dialog next = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+            assertTrue(next.isShowing());
+            assertNotSame(failure, next);
+            ArrayList<View> retry = new ArrayList<>();
+            next.getWindow().getDecorView().findViewsWithText(retry, "重新连接", View.FIND_VIEWS_WITH_TEXT);
+            assertEquals(1, retry.size());
+            retry.get(0).performClick();
+            assertTrue(service.active());
+            assertEquals(0, service.source);
+            assertNull(service.error);
+            service.pause();
         } finally {
             service.onDestroy();
         }
