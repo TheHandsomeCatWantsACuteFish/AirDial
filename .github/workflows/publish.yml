@@ -18,27 +18,27 @@ jobs:
       contents: write
     env:
       GH_REPO: ${{ github.repository }}
-      VERSION: v0.1.11
+      VERSION: v0.1.12
       # Temporary file transfer commit. The source branch never contains compiled packages.
-      INPUT_COMMIT: 5db501c9d1a630b50af08a8de5a5f92e94488957
+      INPUT_COMMIT: fa2e465b46c88b11c4271dd624d180855fdc3789
     steps:
       - name: Fetch the three locally tested files and verify their SHA-256 digests
         shell: bash
         run: |
           set -euo pipefail
           cat > SHA256SUMS.txt <<'SUMS'
-          f67a60dd245f02dd56d94bada4ef92cf4e97562b36a200786efcd2c815bf5ee4  WanderDial-0.1.11.apk
-          4f692a8d50098e3b7ab0e1ece9cad628e9f41b630524121bc39953e17a2ccc10  WanderDial-Windows-x64-0.1.11.zip
-          3462562d464f7f4b7f996c4e2783069a8dac612aea36ad1f981c51a33b9e261f  WanderDial-Chrome-Edge-0.1.11.zip
+          3e8a4a569e219b988d72739ec94c92a35c90ca3326cf5800552c00fa685a57bb  WanderDial-0.1.12.apk
+          de5488e1ac853824e2f665bf1cd94e43edae5692304c187aa155874dfda1303a  WanderDial-Windows-x64-0.1.12.zip
+          bc747bf4a32982330fed40a31f33a7375c3fff177ceb79cf3caeeb185fa3721d  WanderDial-Chrome-Edge-0.1.12.zip
           SUMS
           curl --fail --silent --show-error --location --retry 4 --max-time 180 \
             "https://codeload.github.com/$GH_REPO/zip/$INPUT_COMMIT" -o transfer.zip
           while read -r hash name; do
-            unzip -p transfer.zip "*/transfer0111/$name.??" > "$name"
+            unzip -p transfer.zip "*/transfer0112/$name.??" > "$name"
           done < SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
-          unzip -tq WanderDial-Windows-x64-0.1.11.zip
-          unzip -tq WanderDial-Chrome-Edge-0.1.11.zip
+          unzip -tq WanderDial-Windows-x64-0.1.12.zip
+          unzip -tq WanderDial-Chrome-Edge-0.1.12.zip
       - name: Publish with the exact source revision
         env:
           GH_TOKEN: ${{ github.token }}
@@ -46,30 +46,28 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<'NOTES'
-          ## 世界之声 · WanderDial 0.1.11
+          ## 世界之声 · WanderDial 0.1.12
 
           **转动旋钮，漫游世界。**<br>
           **Turn the dial. Wander the world.**
 
-          [中文官网](https://thehandsomecatwantsacutefish.github.io/WanderDial/) · [English website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/) · [源码与安装指南](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/tree/v0.1.11) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/blob/v0.1.11/README.en.md)
+          [中文官网](https://thehandsomecatwantsacutefish.github.io/WanderDial/) · [English website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/) · [源码与安装指南](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/tree/v0.1.12) · [English guide](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/blob/v0.1.12/README.en.md)
 
           **本次更新**
-          - **记住播通的线路。** 下次打开同一电台时，优先尝试上次成功的线路。目录更新后按地址匹配，仍可点爱心旁的 **⇄** 手动切换。
-          - **切台更顺手。** 重复点正在播放的电台不会打断收听。多线路电台显示当前编号。明确连接失败时更快尝试备用线路，连续 5 秒没有播放进度时仍会自动换源。
-          - **安卓。** 上一台、下一台支持跨页切换，保留地区、类型和搜索条件。开始播放后才会写入「最近」。
-          - **Windows 和浏览器扩展。** 修复连续快速切台时漏掉点击的问题。用 `←` / `→` 切台，空格播放或停止，`M` 切换静音，`Ctrl+K` 搜索。
+          - 修复部分安卓手机上应用名称只显示「世界…」的问题。中文界面上方是「世界之声」，下方是较小的「WanderDial」，两行左对齐。英文界面保留单行英文名。
+          - 顶栏会根据可用宽度调整字号。屏幕较窄或系统字号较大时，搜索、定时关闭和添加电台按钮仍保留在右侧。
+          - Windows 和 Chrome / Edge 扩展仅同步版本号。已使用 0.1.11 的电脑端用户无需升级。
 
           **What’s new**
-          - **Remember the last working stream.** WanderDial tries it first when you return and matches it by URL after catalog updates. Select **⇄** beside the heart to choose another stream.
-          - **Smoother tuning.** Selecting the same station keeps the audio playing. The player shows the stream number and switches faster on connection errors. A five-second stall still triggers automatic fallback.
-          - **Android.** Previous and next work across pages and respect filters and search terms. Stations enter Recent only when playback starts.
-          - **Windows and browser extension.** Rapid clicks now advance one station at a time. Use `←` / `→` to switch stations, Space to play or stop, `M` to mute or unmute, and `Ctrl+K` to search.
+          - Fixed a clipped app name on Android. In the Chinese interface, 世界之声 now appears above a smaller, left-aligned WanderDial. The English interface keeps WanderDial on one line.
+          - The title adapts to the available space on narrow screens and at larger font sizes. Search, sleep timer and add station stay on the right.
+          - The Windows app and the Chrome / Edge extension only received a version bump. You can keep using 0.1.11 on desktop.
 
           | 平台 · Platform | 下载 · Download | 升级 · Upgrade |
           | --- | --- | --- |
-          | Android 8.0+ | [签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-0.1.11.apk) | 直接覆盖安装。Install over the existing app. |
-          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Windows-x64-0.1.11.zip) | 退出旧版，完整解压到新文件夹，运行 `WanderDial.exe`。Quit the old app, extract to a fresh folder and run `WanderDial.exe`. |
-          | Chrome / Edge | [浏览器扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Chrome-Edge-0.1.11.zip) | 解压到原文件夹，重新加载扩展，保留收藏。Extract into the same folder and reload the extension to keep your favorites. |
+          | Android 8.0+ | [签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-0.1.12.apk) | 直接覆盖安装。Install over the existing app. |
+          | Windows 10 / 11 x64 | [便携版 · Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Windows-x64-0.1.12.zip) | 退出旧版，完整解压到新文件夹，运行 `WanderDial.exe`。Quit the old app, extract to a fresh folder and run `WanderDial.exe`. |
+          | Chrome / Edge | [浏览器扩展 · Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Chrome-Edge-0.1.12.zip) | 解压到原文件夹，重新加载扩展，保留收藏。Extract into the same folder and reload the extension to keep your favorites. |
 
           **电台更新 · Station updates**
 
@@ -87,8 +85,8 @@ jobs:
             echo "Release already exists. Verifying its public files."
           else
             gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" --latest \
-              --title "世界之声 WanderDial 0.1.11 · Android / Windows / Chrome / Edge" --notes-file notes.md \
-              WanderDial-0.1.11.apk WanderDial-Windows-x64-0.1.11.zip WanderDial-Chrome-Edge-0.1.11.zip SHA256SUMS.txt
+              --title "世界之声 WanderDial 0.1.12 · 安卓顶栏修复 / Android header fix" --notes-file notes.md \
+              WanderDial-0.1.12.apk WanderDial-Windows-x64-0.1.12.zip WanderDial-Chrome-Edge-0.1.12.zip SHA256SUMS.txt
           fi
           test "$(gh release view "$VERSION" --repo "$GH_REPO" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
           gh release download "$VERSION" --repo "$GH_REPO" --dir readback \

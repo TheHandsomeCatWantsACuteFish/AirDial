@@ -787,6 +787,65 @@ public class RadioTest {
         }
     }
 
+    private static Rect checkBrandLine(LinearLayout toolbar, String name, String info) {
+        ArrayList<View> labels = new ArrayList<>();
+        toolbar.findViewsWithText(labels, name, View.FIND_VIEWS_WITH_TEXT);
+        assertEquals(info, 1, labels.size());
+        TextView line = (TextView) labels.get(0);
+        assertTrue(info, line.isShown());
+        assertEquals(info, 1, line.getLineCount());
+        assertEquals(info, 0, line.getLayout().getEllipsisCount(0));
+        assertEquals(info, name.length(), line.getLayout().getLineEnd(0));
+        assertTrue(info, line.getPaint().measureText(name) <= line.getWidth());
+        assertTrue(info, line.getLayout().getHeight() <= line.getHeight());
+        Rect bounds = new Rect();
+        line.getDrawingRect(bounds);
+        toolbar.offsetDescendantRectToMyCoords(line, bounds);
+        assertTrue(info, bounds.top >= 0 && bounds.bottom <= toolbar.getHeight());
+        return bounds;
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w360dp-h800dp-560dpi")
+    public void toolbarNameFitsAtPhoneWidthAndAfterResizing() throws Exception {
+        float original = RuntimeEnvironment.getFontScale();
+        try {
+            for (float scale : new float[] {1f, 1.5f, 2f}) {
+                RuntimeEnvironment.setFontScale(scale);
+                for (String mode : new String[] {"zh", "en"}) {
+                    Language.set(app, mode);
+                    try (ActivityController<MainActivity> activity =
+                            Robolectric.buildActivity(MainActivity.class).setup()) {
+                        MainActivity a = activity.get();
+                        LinearLayout toolbar = org.robolectric.util.ReflectionHelpers.getField(a, "toolbar");
+                        float density = a.getResources().getDisplayMetrics().density;
+                        toolbar.setBackgroundColor(Art.PAPER);
+                        for (int width : new int[] {360, 320, 300, 411, 360}) {
+                            int w = Math.round(width * density), h = Math.round(64 * density);
+                            frame(toolbar, w, h);
+                            if (width == 360 && scale == 1f)
+                                capture(toolbar, "toolbar-" + mode, w, h);
+                            String info = mode + " width=" + width + " fontScale=" + scale;
+                            Rect english = checkBrandLine(toolbar, "WanderDial", info);
+                            int search = button(toolbar, a.getString(R.string.search)).getLeft();
+                            assertTrue(info, english.right <= search);
+                            if (mode.equals("zh")) {
+                                Rect chinese = checkBrandLine(toolbar, "世界之声", info);
+                                assertTrue(info, chinese.right <= search);
+                                assertEquals(info, chinese.left, english.left);
+                                assertTrue(info, chinese.bottom <= english.top);
+                            }
+                            assertTrue(info, button(toolbar, a.getString(R.string.add_station)).getRight() <= w);
+                        }
+                    }
+                }
+            }
+        } finally {
+            RuntimeEnvironment.setFontScale(original);
+            Language.set(app, "system");
+        }
+    }
+
     @Test
     @Config(qualifiers = "en-rUS-w320dp-h640dp-xhdpi")
     public void narrowPlayerKeepsAllActionsOnScreen() throws Exception {

@@ -476,27 +476,34 @@ public final class MainActivity extends Activity {
         add(root, nav, MATCH_PARENT, landscape ? 45 : compact ? 56 : 66);
     }
 
+    private TextView brandLabel(String text, int size, int color, int minDp) {
+        TextView name = label(text, size, color, true);
+        // Fit against the actual column width, including when the window is resized.
+        name.setHorizontallyScrolling(false);
+        name.setEllipsize(null);
+        name.setAutoSizeTextTypeUniformWithConfiguration(
+                dp(minDp), Math.max(dp(minDp) + 1, Math.round(name.getTextSize())), 1,
+                android.util.TypedValue.COMPLEX_UNIT_PX);
+        return name;
+    }
+
     private void buildHeader() {
         toolbar = line(false);
         toolbar.setPadding(dp(19), 0, dp(8), 0);
         Icon brand = button(BRAND, INK, 28, getString(R.string.about), this::about);
         add(toolbar, brand, 32, MATCH_PARENT);
         space(toolbar, 8);
-        LinearLayout wordmark = line(false);
+        boolean chinese = getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh");
+        LinearLayout wordmark = line(true);
+        wordmark.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         flex(toolbar, wordmark);
-        TextView logo = label(getString(R.string.app_name), 23, INK, true);
-        logo.setAutoSizeTextTypeUniformWithConfiguration(
-                15, 23, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        touch(logo, getString(R.string.about), this::about);
-        add(wordmark, logo, WRAP_CONTENT, MATCH_PARENT);
-        if (getResources().getConfiguration().getLocales().get(0).getLanguage().equals("zh")) {
-            TextView english = label("WanderDial", 10, 0xff4f706d, true);
-            english.setLetterSpacing(.01f);
-            space(wordmark, 8);
-            flex(wordmark, english);
-            english.addOnLayoutChangeListener((v, l, t, r, b, oldL, oldT, oldR, oldB) ->
-                    v.setVisibility(r - l >= english.getPaint().measureText("WanderDial") + dp(2)
-                            ? View.VISIBLE : View.INVISIBLE));
+        touch(wordmark, getString(R.string.about), this::about);
+        TextView logo = brandLabel(getString(R.string.app_name), 23, INK, 10);
+        add(wordmark, logo, MATCH_PARENT, chinese ? 31 : MATCH_PARENT);
+        if (chinese) {
+            TextView english = brandLabel("WanderDial", 12, 0xff4f706d, 8);
+            english.setLetterSpacing(.05f);
+            add(wordmark, english, MATCH_PARENT, 16);
         }
         add(toolbar, button(SEARCH, INK, 23, getString(R.string.search), () -> showSearch(true)), 46, 46);
         FrameLayout timerContainer = new FrameLayout(this);

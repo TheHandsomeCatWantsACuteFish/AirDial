@@ -17,26 +17,25 @@ Turn the dial. Wander the world.
   <img src="docs/extension.png" width="26%" alt="浏览器扩展正在收听 Jazz24">
 </p>
 
-## 0.1.11 更新
+## 0.1.12 更新
 
-- **记住播通的线路**　如果第 1 条线路连不上，第 2 条能播，下次点这家电台时会优先尝试第 2 条。目录更新后会按地址重新匹配，原地址已移除时从主线路开始。
-- **切台更顺手**　重复点击正在收听的电台不会中断直播。多线路电台会显示当前线路编号，例如 `2/3`。遇到明确的连接错误时会更快尝试备用线路。
-- **安卓**　按上一台或下一台可以跨页浏览当前筛选结果。电台开始播放后才会记入「最近」。
-- **Windows 和扩展**　连续点下一台时，每次点击都会生效。点「设置与更新」里的「键盘快捷键」可查看按键说明。
+- **安卓顶栏**　修复部分手机上应用名只显示「世界…」的问题。中文界面把「世界之声」和下方小一号的「WanderDial」左对齐，英文界面仍单行显示「WanderDial」。
+- **窄屏和大字号**　名称会根据可用空间调整字号，右侧的搜索、定时关闭和添加电台按钮保留原位。
+- **Windows 和浏览器扩展**　仅同步版本号。已安装 0.1.11 的用户无需升级。
 
 ## 下载与安装
 
 从旧版升级时，安卓直接覆盖安装。Windows 先退出旧版，再解压到新文件夹并打开 `WanderDial.exe`。浏览器扩展请解压到原文件夹并重新加载，以保留收藏和设置。
 
-**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/WanderDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.11 的 GitHub 直链。
+**[从世界之声官网下载最新正式版](https://thehandsomecatwantsacutefish.github.io/WanderDial/#downloads)**。官网会在发布新版后自动更新下载链接和校验值。下表保留 0.1.12 的 GitHub 直链。
 
-| 平台 | 0.1.11 正式版 | 安装方法 |
+| 平台 | 0.1.12 正式版 | 安装方法 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-0.1.11.apk) | 在手机上打开 APK，按提示安装。 |
-| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Windows-x64-0.1.11.zip) | 完整解压，双击 `WanderDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
-| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Chrome-Edge-0.1.11.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
+| Android 8.0 及以上 | [已签名 APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-0.1.12.apk) | 在手机上打开 APK，按提示安装。 |
+| Windows 10 / 11 x64 | [便携版 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Windows-x64-0.1.12.zip) | 完整解压，双击 `WanderDial.exe`。请保留同目录的 DLL 和 `ui` 文件夹。 |
+| Chrome / Edge 桌面版 | [扩展 ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Chrome-Edge-0.1.12.zip) | 解压到固定文件夹，按下方说明加载扩展。 |
 
-[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.11) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
+[发布说明与源码](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.12) · [SHA-256 校验值](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/SHA256SUMS.txt) · [电脑端详细指南](docs/desktop.md)
 
 Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。程序尚未进行 Windows 代码签名，首次启动可能显示未知发布者提示。
 
@@ -76,7 +75,7 @@ Windows 版需要 .NET Framework 4.8 和 [WebView2 运行时](https://developer.
 
 ## 电台从哪里来
 
-目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.11 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
+目录基于 [Radio Browser](https://www.radio-browser.info/) 社区的公开数据。下表是 **0.1.12 随包目录**在 2026 年 12 月 16 日的快照，在线更新后的数量会变化。
 
 | 范围与检测记录 | 电台 | 播放线路 | 有备用线路的电台 |
 | --- | ---: | ---: | ---: |

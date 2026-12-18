@@ -17,26 +17,25 @@ All three clients share a station catalog. WanderDial groups multiple streams fo
   <img src="docs/extension-en.png" width="26%" alt="Browser extension playing Jazz24">
 </p>
 
-## What’s new in 0.1.11
+## What’s new in 0.1.12
 
-- **Remember the stream that worked.** If the first stream fails and the second plays, WanderDial tries the second one first when you return. It matches the URL after a catalog update and falls back to the primary stream if the URL is gone.
-- **Smoother tuning.** Selecting a station that’s already playing keeps the audio going. The player shows the current stream number, such as `2/3`, and switches faster after a connection error.
-- **Android.** Previous and next now move across pages of filtered results. A station appears in Recent only once playback starts.
-- **Windows and browser extension.** Rapid clicks on Next advance one station per click. Open **Settings → Keyboard shortcuts** for the controls.
+- **Android header** — The Chinese name no longer gets cut off on smaller screens. The Chinese interface shows 世界之声 above a smaller, left-aligned WanderDial. The English interface keeps WanderDial on one line.
+- **Small screens and larger text** — The name adapts to the available width. Search, sleep timer and add station stay in place.
+- **Windows and browser extension** — Only the version number changed. You can keep using 0.1.11.
 
 ## Download and install
 
 Upgrading from an earlier release? On Android, install over your existing app. On Windows, quit the old player, extract the new ZIP to a fresh folder and run `WanderDial.exe`. For Chrome or Edge, extract into the original folder and reload the extension to keep your favorites and settings.
 
-**[Download the latest stable version from the WanderDial website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/#downloads)**. Download links and checksums update automatically after each release. The direct GitHub links below are for version 0.1.11.
+**[Download the latest stable version from the WanderDial website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/#downloads)**. Download links and checksums update automatically after each release. The direct GitHub links below are for version 0.1.12.
 
-| Platform | Version 0.1.11 | Installation |
+| Platform | Version 0.1.12 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-0.1.11.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Windows-x64-0.1.11.zip) | Extract the entire archive and run `WanderDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Chrome-Edge-0.1.11.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-0.1.12.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Windows-x64-0.1.12.zip) | Extract the entire archive and run `WanderDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/WanderDial-Chrome-Edge-0.1.12.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.11) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.12) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.12/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -76,7 +75,7 @@ Use these in the player window or extension popup. Text fields and menus keep th
 
 ## Where the stations come from
 
-WanderDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.11**, dated December 16, 2026. Counts change as the catalog updates.
+WanderDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.12**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |
