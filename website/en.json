@@ -30,9 +30,9 @@
   "explore": "Find a favorite.<br>Hear a new city.",
   "browse": "Search by station, region or genre. Catch the traffic report back home or tune in to music from a city you’ve never visited.",
   "saved": "Favorites and history",
-  "saved_text": "Tap the heart to save a station, or find it again in your listening history.",
-  "routes": "Backup streams",
-  "route_text": "Playback stalled for five seconds? WanderDial tries a backup. Select ⇄ beside the heart to pick one yourself.",
+  "saved_text": "Tap the heart to save a station. When you return, WanderDial tries the stream that worked last time.",
+  "routes": "Automatic and manual switching",
+  "route_text": "After a five-second stall, WanderDial tries a backup. Select ⇄ beside the heart to pick a stream. 2/3 means the second of three.",
   "sleep": "Sleep timer",
   "sleep_text": "Choose when the radio stops and drift off to music.",
   "platform": "Choose a platform to preview",
@@ -50,6 +50,14 @@
     [
       "Can I listen offline?",
       "Live radio requires an internet connection. You can search the station catalog offline. Favorites and history stay on your device. Playback connects directly to the broadcaster."
+    ],
+    [
+      "How do I switch stations with the keyboard?",
+      "In the Windows player or browser extension, use ← and → to change stations, Space to play or stop, M to mute or unmute, and Ctrl+K to search. Find the list under Settings → Keyboard shortcuts."
+    ],
+    [
+      "Will my stream change after a catalog update?",
+      "WanderDial matches the last working stream by URL, even if its number changes. If that address is gone, the next time you select the station the player starts with the primary stream."
     ],
     [
       "How do I update the station list?",

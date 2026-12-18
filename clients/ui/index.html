@@ -37,19 +37,19 @@
       <path d="M340 65v80" stroke="#fff5da" stroke-width="2"/>
       <rect width="195" height="205" fill="url(#haze)"/>
     </svg>
-    <div class="now"><i></i><span id="status" aria-live="polite">准备收听</span></div>
+    <div class="now"><i></i><span id="status" aria-live="polite">准备收听</span><span id="streamPosition" aria-hidden="true"></span></div>
     <h2 id="title">世界之声 · WanderDial</h2>
     <div id="subtitle">正在加载电台目录</div>
     <div class="controls">
-      <button id="prev" data-icon="prev" title="上一个电台"></button>
-      <button id="play" data-icon="play" title="播放"></button>
-      <button id="next" data-icon="next" title="下一个电台"></button>
+      <button id="prev" data-icon="prev" title="上一个电台" aria-keyshortcuts="ArrowLeft"></button>
+      <button id="play" data-icon="play" title="播放" aria-keyshortcuts="Space"></button>
+      <button id="next" data-icon="next" title="下一个电台" aria-keyshortcuts="ArrowRight"></button>
       <button id="shuffle" data-icon="shuffle" title="随机收听"></button>
       <button id="star" data-icon="heart" title="收藏"></button>
       <button id="line" data-icon="streams" title="选择播放源" aria-haspopup="dialog" hidden></button>
       <div class="spacer"></div>
       <button id="sleep" data-icon="moon" title="睡眠定时"><span></span></button>
-      <button id="mute" data-icon="volume" title="静音"></button>
+      <button id="mute" data-icon="volume" title="静音" aria-keyshortcuts="M"></button>
       <input id="volume" type="range" min="0" max="100" aria-label="音量">
     </div>
   </section>
@@ -88,7 +88,14 @@
       <input id="offlineFile" hidden type="file" accept=".airdial">
     </div>
     <p>自动模式优先使用 GitHub，失败后尝试 jsDelivr。只导入可信来源的 .airdial 文件。</p>
-    <p><span>世界之声 · WanderDial</span> 0.1.10<br>直播直连电台，收藏和收听记录保存在本机。</p>
+    <details class="shortcuts">
+      <summary>键盘快捷键</summary>
+      <div><span>上一台 / 下一台</span><kbd>← / →</kbd></div>
+      <div><span>播放 / 停止</span><kbd>空格</kbd></div>
+      <div><span>静音 / 恢复音量</span><kbd>M</kbd></div>
+      <div><span>搜索电台</span><kbd>Ctrl K</kbd></div>
+    </details>
+    <p><span>世界之声 · WanderDial</span> 0.1.11<br>直播直连电台，收藏和收听记录保存在本机。</p>
   </div>
   <form id="customForm" hidden>
     <label>电台名称<input id="customName" required maxlength="100" placeholder="例如 我的音乐台"></label>

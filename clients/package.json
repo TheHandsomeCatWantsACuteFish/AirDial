@@ -1,1 +1,1 @@
-{"name":"wanderdial-clients","private":true,"version":"0.1.10","type":"module","dependencies":{"@resvg/resvg-js":"2.6.2","hls.js":"1.7.5","js-sha256":"1.1.0","playwright":"1.66.0","sql.js":"1.17.0"}}
+{"name":"wanderdial-clients","private":true,"version":"0.1.11","type":"module","dependencies":{"@resvg/resvg-js":"2.6.2","hls.js":"1.7.5","js-sha256":"1.1.0","playwright":"1.66.0","sql.js":"1.17.0"}}

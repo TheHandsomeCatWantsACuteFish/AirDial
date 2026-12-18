@@ -48,6 +48,8 @@ h2{font-size:clamp(23px,2.7vw,38px);margin:7px 0 5px;max-width:68%;letter-spacin
 #volume{width:86px;accent-color:#ff8a5b;height:4px;cursor:pointer}
 .spacer{flex:1}
 #status{min-width:0}
+#streamPosition{font-variant-numeric:tabular-nums;letter-spacing:.3px;color:#d6e2d9}
+#streamPosition:not(:empty)::before{content:"·";margin-right:8px;color:#aac2b8}
 #sleep:has(span:not(:empty)){color:#ffbc86}
 #sleep span:empty{display:none}
 .filters{gap:8px;margin:19px 0 14px;flex:none}
@@ -185,6 +187,10 @@ html:lang(en) #region.full-region,html:lang(en) #area.full-region{max-width:185p
 #preferences p{margin:8px 0;line-height:1.5}
 #preferences .language{padding-bottom:10px;margin:3px 0 12px}
 #preferences h4{margin:0}
+.shortcuts{font-size:13px}
+.shortcuts summary{cursor:pointer;font-weight:600;line-height:2}
+.shortcuts div{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+.shortcuts kbd{display:block;min-width:56px;text-align:center;background:white}
 .route,.update-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
 .route select{max-width:178px;min-width:134px}
 .update-actions button{flex:1;padding:10px 6px}

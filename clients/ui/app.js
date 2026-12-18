@@ -55,6 +55,15 @@ let favoriteIds = favoriteKeys()
 const playing = () => ['loading','live'].includes(state.status)
 const same = (a,b) => a && b && currentId(a) === currentId(b)
 const favorite = s => favoriteIds.has(currentId(s))
+function streamIndex(station,url) {
+  return url ? Math.max(0,station.sources.findIndex(route => route[0] === url)) : 0
+}
+function preferredStream(station) {
+  if (station.sources.length === 1) return 0
+  const recent = read('recent',[]).find(item => same(item,station))
+  return streamIndex(station,recent?.sources[recent.lastLine]?.[0])
+}
+if (state.station) state.line = preferredStream(state.station)
 
 let hideNotice
 function notice(text) {
@@ -116,18 +125,22 @@ function reflect(s) {
   const old = state
   state = s
   const current = s.station
-  if (s.status === 'live' && (old.status !== 'live' || !same(old.station,current))) {
+  if (s.status === 'live' && (old.status !== 'live' || !same(old.station,current) || old.line !== s.line)) {
     const latest = compact(currentEntry(current))
+    latest.lastLine = streamIndex(latest,current.sources[s.line][0])
     store('recent',[latest,...read('recent',[]).filter(i => !same(i,latest))].slice(0,100))
     if (view === 'recent') appendRecent(latest)
   }
   $('title').textContent = $('title').title = current.name
   $('subtitle').textContent = label(current) + '  ·  ' + tr(current.sources[s.line][1])
-  $('status').textContent = {idle:tr('准备收听'), loading:tr('正在连接'), live:tr('正在直播'),failed:tr('连接失败，点击播放重试')}[s.status]
+  const connecting = s.switching ? tr(current.sources.length > 1 ? '正在换源' : '正在重连') : tr('正在连接')
+  $('status').textContent = {idle:tr('准备收听'), loading:connecting, live:tr('正在直播'),failed:tr('连接失败，点击播放重试')}[s.status]
   $('deck').classList.toggle('live',s.status === 'live')
   const line = $('line')
   line.hidden = false
   const count = current.sources.length
+  $('streamPosition').textContent = count > 1 && !s.replacement && s.status !== 'failed'
+    ? (s.line+1)+'/'+count : ''
   const caption = s.replacement ? tr('选择播放源') :
     tr(count > 1 ? '切换源' : '播放源') + ' ' + (s.line+1) + '/' + count
   line.title = caption
@@ -136,6 +149,7 @@ function reflect(s) {
   if ($('panel').open && !$('options').hidden && $('options').station) markStream()
   icon($('play'),playing() ? 'stop':'play',playing() ? tr('停止'):tr('播放'))
   $('star').classList.toggle('filled',favorite(current))
+  $('star').setAttribute('aria-pressed',String(favorite(current)))
   for (const row of list.children) row.classList.toggle('active',playing() && same(row.station,current))
   updateTimer()
   updateFailure()
@@ -158,23 +172,48 @@ if (desktop) window.addEventListener('tuned',e => reflect(e.detail))
 else chrome.runtime.onMessage.addListener(msg => { if (msg.to === 'ui') reflect(msg.state) })
 reflect(state)
 dispatch('state')
-function play(item, line = 0) {
+let pendingSelection
+async function play(item, line) {
   if (!item) return
+  if (line === undefined && state.status === 'live' && !pendingSelection && same(item,state.station)) return
   if (state.status === 'failed') shownFailure = state.failureId
   const station = compact(item)
+  line ??= preferredStream(station)
   store('last',station)
-  dispatch('play',{station,line,volume,revision:catalog?.manifest.revision})
+  pendingSelection = station
+  try {
+    await dispatch('play',{station,line,volume,revision:catalog?.manifest.revision})
+  } finally {
+    if (pendingSelection === station) pendingSelection = null
+  }
 }
-$('play').onclick = () => playing() ? dispatch('stop') : play(state.station,state.status === 'failed' ? 0 : state.line)
+$('play').onclick = () => {
+  if (playing() || pendingSelection) {
+    pendingSelection = null
+    return dispatch('stop')
+  }
+  return play(state.station,state.status === 'failed' ? 0 : state.line)
+}
 function step(by) {
   if (!results.length) return notice(tr('列表中暂无电台'))
-  const key = state.station && currentId(state.station)
+  const current = pendingSelection || state.station
+  const key = current && currentId(current)
   const i = results.findIndex(item => stationId(item) === key)
-  play(results[(i < 0 ? (by > 0 ? 0 : results.length-1) : (i + by + results.length)%results.length)])
+  const next = i < 0 ? (by > 0 ? 0 : results.length-1) : (i + by + results.length)%results.length
+  play(results[next])
+  if (next === rendered) draw()
+  list.children[next]?.scrollIntoView({block:'nearest'})
 }
 $('prev').onclick = () => step(-1)
 $('next').onclick = () => step(1)
-$('shuffle').onclick = () => play(results[Math.floor(Math.random()*results.length)])
+$('shuffle').onclick = () => {
+  if (!results.length) return notice(tr('列表中暂无电台'))
+  let i = Math.floor(Math.random()*results.length)
+  if (results.length > 1 && same(results[i],pendingSelection || state.station)) {
+    i = (i+1+Math.floor(Math.random()*(results.length-1))) % results.length
+  }
+  play(results[i])
+}
 function displayVolume() {
   $('volume').value = volume*100
   icon($('mute'),volume ? 'volume':'muted',volume ? tr('静音'):tr('取消静音'))
@@ -300,7 +339,20 @@ $('region').onchange = $('area').onchange = filter
 let debounce
 $('search').oninput = () => { clearTimeout(debounce); debounce = setTimeout(filter,120) }
 document.addEventListener('keydown',e => {
-  if (e.ctrlKey && e.key === 'k') {e.preventDefault(); $('search').focus()}
+  if (e.defaultPrevented || e.isComposing || $('panel').open || $('failure').open) return
+  if (e.ctrlKey && e.key === 'k') {
+    e.preventDefault()
+    $('search').focus()
+    $('search').select()
+    return
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+      e.target.closest('input,select,textarea,[contenteditable]')) return
+  if (e.key === ' ' && e.target.closest('button')) return
+  const target = {ArrowLeft:'prev',ArrowRight:'next',' ':'play',m:'mute',M:'mute'}[e.key]
+  if (!target || e.repeat) return
+  e.preventDefault()
+  $(target).click()
 })
 
 function panel(title, id) {
@@ -419,7 +471,12 @@ function syncStation() {
 function install(data) {
   catalog = data
   const {stations} = data
-  const refresh = item => compact(currentEntry(item))
+  const refresh = item => {
+    const latest = compact(currentEntry(item))
+    if (Number.isInteger(item.lastLine))
+      latest.lastLine = streamIndex(latest,item.sources[item.lastLine]?.[0])
+    return latest
+  }
   const refreshList = items => {
     const seen = new Set()
     return items.map(refresh).filter(item => {

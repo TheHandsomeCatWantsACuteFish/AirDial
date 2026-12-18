@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "default_locale": "en",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "__MSG_description__",
   "minimum_chrome_version": "116",
   "action": { "default_popup": "popup.html", "default_title": "__MSG_action__" },

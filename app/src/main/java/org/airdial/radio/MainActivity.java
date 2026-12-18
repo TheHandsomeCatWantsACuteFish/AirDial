@@ -45,6 +45,8 @@ public final class MainActivity extends Activity {
     private Station selected, fallback;
     private boolean ready, bound, searching, hasMore, loading, compact, closed;
     private int tab, generation;
+    private int navigation, queuedSteps;
+    private boolean seekingStation;
     private String pendingUrl;
     private String region = "", province = "", genre = "", query = "";
     private LinearLayout root, toolbar, searchBar, heroContent, compactBar, nav, section;
@@ -77,6 +79,7 @@ public final class MainActivity extends Activity {
                 public void onServiceConnected(ComponentName component, IBinder binder) {
                     if (!(binder instanceof RadioService.LocalBinder local) || closed) return;
                     service = local.get();
+                    service.library = library;
                     service.refreshMetadata();
                     if (service.station != null && pendingUrl == null) selected = service.station;
                     service.observer = MainActivity.this::updatePlayer;
@@ -245,6 +248,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        cancelNavigation();
         main.removeCallbacks(timerTick);
         if (service != null) service.observer = null;
         if (bound) unbindService(connection);
@@ -420,7 +424,7 @@ public final class MainActivity extends Activity {
         list.setSelector(new ColorDrawable(0x0c0b3737));
         list.setVerticalScrollBarEnabled(false);
         list.setAdapter(adapter);
-        list.setOnItemClickListener((parent, view, pos, id) -> play(((Row) view).station, 0));
+        list.setOnItemClickListener((parent, view, pos, id) -> listen(((Row) view).station));
         list.setOnItemLongClickListener(
                 (parent, view, pos, id) -> {
                     details(((Row) view).station);
@@ -674,6 +678,7 @@ public final class MainActivity extends Activity {
     }
 
     private void refresh() {
+        cancelNavigation();
         main.removeCallbacks(delayedRefresh);
         generation++;
         hasMore = false;
@@ -732,6 +737,8 @@ public final class MainActivity extends Activity {
     }
 
     private void loadPage(boolean random) {
+        if (random) cancelNavigation();
+        int request = navigation;
         loading = true;
         int token = generation, offset = rows.size();
         String cc = region, area = province, type = genre, term = query;
@@ -745,7 +752,8 @@ public final class MainActivity extends Activity {
                                     if (closed || token != generation) return;
                                     loading = false;
                                     if (random) {
-                                        if (!result.isEmpty()) play(result.get(0), 0);
+                                        if (request != navigation) return;
+                                        if (!result.isEmpty()) listen(result.get(0));
                                         else toast(getString(R.string.no_streams));
                                         return;
                                     }
@@ -786,7 +794,12 @@ public final class MainActivity extends Activity {
                     .show();
         } else if (tab == 0) {
             if (ready && !loading) loadPage(true);
-        } else if (!rows.isEmpty()) play(rows.get(new Random().nextInt(rows.size())), 0);
+        } else if (!rows.isEmpty()) {
+            int pos = new Random().nextInt(rows.size());
+            if (selected != null && rows.size() > 1 && selected.id().equals(rows.get(pos).id()))
+                pos = (pos + 1) % rows.size();
+            listen(rows.get(pos));
+        }
         else toast(getString(R.string.first_favorite));
     }
 
@@ -796,7 +809,7 @@ public final class MainActivity extends Activity {
         if (has) selected = service.station;
         if (selected != null) {
             boolean on = has && service.active();
-            int which = has ? service.source : 0;
+            int which = has ? service.source : library.preferred(selected);
             int total = selected.sources.length();
             Station available = has ? service.availableStation() : selected;
             String sourceLabel = available != selected ? getString(R.string.select_source)
@@ -824,11 +837,11 @@ public final class MainActivity extends Activity {
                     has && service.error != null
                             ? getString(R.string.failed_station, selected.name)
                             : selected.name);
-            status.setText(
-                    getString(
-                            R.string.stream_status,
-                            has ? getString(service.status()) : getString(R.string.ready),
-                            Language.display(this, selected.quality(which))));
+            String state = getString(has ? service.status() : R.string.ready);
+            String quality = Language.display(this, selected.quality(which));
+            status.setText(total > 1 && selected == available
+                    ? getString(R.string.stream_status_multi, state, which + 1, total, quality)
+                    : getString(R.string.stream_status, state, quality));
             dot.setBackground(shape(has && service.playing() ? 0xff7be2ad : ORANGE, 5));
             subtitle.setText(
                     has && service.error != null
@@ -848,7 +861,15 @@ public final class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
     }
 
+    private void listen(Station station) {
+        cancelNavigation();
+        if (service != null && service.playing() && service.station != null
+                && service.station.id().equals(station.id())) return;
+        play(station, library.preferred(station));
+    }
+
     private void play(Station station, int source) {
+        cancelNavigation();
         if (station == null) return;
         selected = station;
         if (service == null) {
@@ -857,23 +878,70 @@ public final class MainActivity extends Activity {
             return;
         }
         pendingUrl = null;
-        library.played(station);
         service.tune(station, source);
         // Keep the displayed history stable while stepping through it.
         updatePlayer();
     }
 
     private void togglePlay() {
+        cancelNavigation();
         if (service != null && service.active()) service.pause();
         else if (selected != null)
             play(
                     selected,
-                    service != null && service.station != null && service.error == null
-                            ? service.source
-                            : 0);
+                    service == null || service.station == null ? library.preferred(selected)
+                            : service.error == null ? service.source : 0);
+    }
+
+    private void cancelNavigation() {
+        navigation++;
+        queuedSteps = 0;
+        seekingStation = false;
+    }
+
+    private void seekStation(Station anchor, int direction) {
+        int request = ++navigation;
+        seekingStation = true;
+        String cc = region, area = province, type = genre, term = query;
+        Catalog db = catalog;
+        io.execute(() -> {
+            try {
+                Station next = db.neighbor(cc, area, type, term, anchor, direction);
+                main.post(() -> {
+                    if (closed || request != navigation) return;
+                    seekingStation = false;
+                    if (next == null) {
+                        queuedSteps = 0;
+                        toast(getString(R.string.empty));
+                    } else if (queuedSteps != 0) {
+                        int by = Integer.signum(queuedSteps);
+                        queuedSteps -= by;
+                        seekStation(next, by);
+                    } else {
+                        listen(next);
+                        for (int i = 0; i < rows.size(); i++) {
+                            if (next.id().equals(rows.get(i).id())) {
+                                list.smoothScrollToPosition(i);
+                                break;
+                            }
+                        }
+                    }
+                });
+            } catch (Exception e) {
+                main.post(() -> {
+                    if (closed || request != navigation) return;
+                    cancelNavigation();
+                    toast(getString(R.string.no_streams));
+                });
+            }
+        });
     }
 
     private void step(int direction) {
+        if (seekingStation) {
+            queuedSteps += direction;
+            return;
+        }
         List<Station> queue = rows;
         if (queue.isEmpty()) {
             toast(getString(R.string.empty));
@@ -885,11 +953,16 @@ public final class MainActivity extends Activity {
                 index = i;
                 break;
             }
+        if (tab == 0 && (hasMore || loading)
+                && (index < 0 || index + direction < 0 || index + direction >= queue.size())) {
+            seekStation(selected, direction);
+            return;
+        }
         int next =
                 index < 0
                         ? (direction > 0 ? 0 : queue.size() - 1)
                         : Math.floorMod(index + direction, queue.size());
-        play(queue.get(next), 0);
+        listen(queue.get(next));
         list.smoothScrollToPosition(next);
     }
 
@@ -1105,7 +1178,7 @@ public final class MainActivity extends Activity {
         sourceDialog = new AlertDialog.Builder(this)
                 .setCustomTitle(header)
                 .setSingleChoiceItems(labels, station != selected ? -1
-                                : service != null && service.station == station ? service.source : 0,
+                                : service != null && service.station == station ? service.source : library.preferred(station),
                         (dialog, index) -> {
                             dialog.dismiss();
                             play(station, index);

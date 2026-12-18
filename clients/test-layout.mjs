@@ -60,4 +60,60 @@ try {
   assert.deepEqual(await page.locator('.info b').allTextContents(),['example.org','Radio'])
   assert.equal(await file.inputValue(),'')
   console.log('Scrollable dialog header, M3U deduplication and station labels OK')
+
+  // Simulate a delayed player response. Consecutive skips must advance from
+  // the most recent request even when the first response hasn't arrived yet.
+  const listening = await page.evaluate(async () => {
+    const stations = ['A','B','C','D'].map(name => custom(name,'https://example.org/'+name))
+    stations[0].sources.push(['https://example.org/backup','MP3',64])
+    store('custom',stations)
+    store('recent',[])
+    selectView('custom')
+    const played = []
+    dispatch = async (type,c) => {
+      if (type === 'stop') return reflect({...state,status:'idle'})
+      if (type !== 'play') return
+      played.push([c.station.name,c.line])
+      await Promise.resolve()
+      reflect({station:c.station,line:c.line,status:'live'})
+    }
+    await play(stations[0],1)
+    await play(stations[0])
+    step(1)
+    step(1)
+    step(1)
+    await new Promise(resolve => setTimeout(resolve,0))
+    await play(stations[0])
+    const switched = $('streamPosition').textContent
+    const previous = read('recent',[])[0]
+    const removed = {...previous,sources:[previous.sources[0],['https://example.org/new','MP3',128]]}
+    const reset = preferredStream(removed)
+    const reordered = {...previous,sources:[previous.sources[0],removed.sources[1],previous.sources[1]]}
+    return {played,switched,reset,reordered:preferredStream(reordered)}
+  })
+  assert.deepEqual(listening,{played:[['A',1],['B',0],['C',0],['D',0],['A',1]],switched:'2/2',reset:0,reordered:2})
+  const current = () => page.locator('#title').innerText()
+  await page.evaluate(() => document.activeElement.blur())
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await current(),'B')
+  await page.keyboard.press('ArrowLeft')
+  assert.equal(await current(),'A')
+  await page.keyboard.press('Space')
+  assert.equal(await page.evaluate(() => state.status),'idle')
+  await page.keyboard.press('Space')
+  assert.equal(await page.evaluate(() => state.line),1)
+  await page.keyboard.press('m')
+  assert.equal(await page.locator('#volume').inputValue(),'0')
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('m ')
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('#search').inputValue(),'m ')
+  assert.equal(await page.locator('#volume').inputValue(),'0')
+  assert.equal(await current(),'A')
+  await page.click('#settings')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('m')
+  assert.equal(await page.locator('#volume').inputValue(),'0')
+  assert.equal(await current(),'A')
+  console.log('Remembered stream, rapid skips, repeated clicks and shortcut focus OK')
 } finally { await ctx.close() }

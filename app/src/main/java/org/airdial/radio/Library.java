@@ -10,6 +10,8 @@ import java.util.*;
 
 final class Library {
     private final SharedPreferences prefs;
+    // Keep the URL in memory, but persist only an index into the saved station.
+    private final Map<String, String> lastStreams = new HashMap<>();
     final List<Station> stars, recent, added;
 
     Library(Context context) {
@@ -25,12 +27,17 @@ final class Library {
             JSONArray all = new JSONArray(prefs.getString(key, "[]"));
             for (int i = 0; i < all.length(); i++) {
                 try {
-                    Station row = Station.from(all.getJSONArray(i));
+                    JSONArray saved = all.getJSONArray(i);
+                    Station row = Station.from(saved);
                     if (row.sources.length() == 0) continue;
                     for (int j = 0; j < row.sources.length(); j++) {
                         JSONArray route = row.sources.getJSONArray(j);
                         route.getString(0);
                         route.getString(1);
+                    }
+                    int source = saved.optInt(5, -1);
+                    if (key.equals("recent") && source >= 0 && source < row.sources.length()) {
+                        lastStreams.putIfAbsent(row.id(), row.url(source));
                     }
                     result.add(row);
                 } catch (JSONException invalidRow) {
@@ -44,7 +51,11 @@ final class Library {
 
     private void save(String key, List<Station> rows) {
         JSONArray out = new JSONArray();
-        for (Station item : rows) out.put(item.json());
+        for (Station item : rows) {
+            JSONArray saved = item.json();
+            if (key.equals("recent")) saved.put(preferred(item));
+            out.put(saved);
+        }
         prefs.edit().putString(key, out.toString()).apply();
     }
 
@@ -58,14 +69,25 @@ final class Library {
         save("favorites", stars);
     }
 
+    int preferred(Station item) {
+        String url = lastStreams.get(item.id());
+        return url == null ? 0 : item.lineFor(url);
+    }
+
     void played(Station item) {
+        played(item, 0);
+    }
+
+    void played(Station item, int source) {
+        lastStreams.put(item.id(), item.url(source));
         recent.removeIf(s -> s.id().equals(item.id()));
         recent.add(0, item);
-        if (recent.size() > 80) recent.remove(recent.size() - 1);
+        while (recent.size() > 80) lastStreams.remove(recent.remove(recent.size() - 1).id());
         save("recent", recent);
     }
 
     void clearRecent() {
+        lastStreams.clear();
         recent.clear();
         save("recent", recent);
     }
@@ -73,6 +95,14 @@ final class Library {
     void refreshCatalog(Map<String, Station> replacements) {
         if (replacements.isEmpty()) return;
         updateList("favorites", stars, replacements);
+        Map<String, String> refreshed = new HashMap<>();
+        for (Station old : recent) {
+            Station next = old.code.isEmpty() ? old : replacements.getOrDefault(old.catalogKey(), old);
+            String url = lastStreams.get(old.id());
+            if (url != null && next.url(next.lineFor(url)).equals(url)) refreshed.putIfAbsent(next.id(), url);
+        }
+        lastStreams.clear();
+        lastStreams.putAll(refreshed);
         updateList("recent", recent, replacements);
     }
 
@@ -101,6 +131,7 @@ final class Library {
     }
 
     void remove(Station item) {
+        lastStreams.remove(item.id());
         added.removeIf(s -> s.id().equals(item.id()));
         stars.removeIf(s -> s.id().equals(item.id()));
         recent.removeIf(s -> s.id().equals(item.id()));

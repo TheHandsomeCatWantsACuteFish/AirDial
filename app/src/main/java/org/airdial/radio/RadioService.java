@@ -47,6 +47,8 @@ public final class RadioService extends MediaSessionService {
                 pause();
             };
     private int attempts;
+    private boolean recorded;
+    Library library;
     private boolean reconnecting;
     Station station;
     private Station nextCatalogEntry;
@@ -90,6 +92,11 @@ public final class RadioService extends MediaSessionService {
 
                     @Override
                     public void onEvents(Player p, Player.Events events) {
+                        if (!recorded && station != null && p.isPlaying() && hasSelectedUrl(p)) {
+                            recorded = true;
+                            if (library == null) library = new Library(RadioService.this);
+                            library.played(station, source);
+                        }
                         if (reconnecting && !p.getPlayWhenReady()) cancelRecovery();
                         if (!p.getPlayWhenReady()) usePendingEntry();
                         if (!reconnecting && station != null) {
@@ -102,7 +109,7 @@ public final class RadioService extends MediaSessionService {
                                 return;
                             }
                             if (p.getPlayWhenReady() && (p.getPlaybackState() == Player.STATE_ENDED
-                                    || p.getPlayerError() != null)) recover(900);
+                                    || p.getPlayerError() != null)) recover(station.sources.length() > 1 ? 200 : 900);
                             else updateWatchdog();
                         }
                         notifyUi();
@@ -178,6 +185,7 @@ public final class RadioService extends MediaSessionService {
 
     private void open() {
         cancelRecovery();
+        recorded = false;
         String url = station.url(source);
         MediaItem.Builder item =
                 new MediaItem.Builder()
@@ -289,8 +297,9 @@ public final class RadioService extends MediaSessionService {
 
     int status() {
         if (error != null) return R.string.failed;
-        if (reconnecting) return station.sources.length() > 1 ? R.string.switching : R.string.reconnecting;
         if (playing()) return R.string.live;
+        if (reconnecting || (active() && attempts > 0))
+            return station.sources.length() > 1 ? R.string.switching : R.string.reconnecting;
         return active() ? R.string.connecting : R.string.paused;
     }
 

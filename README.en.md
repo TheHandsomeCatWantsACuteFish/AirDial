@@ -17,26 +17,26 @@ All three clients share a station catalog. WanderDial groups multiple streams fo
   <img src="docs/extension-en.png" width="26%" alt="Browser extension playing Jazz24">
 </p>
 
-## What’s new in 0.1.10
+## What’s new in 0.1.11
 
-- **Choose a stream.** Select **⇄** beside the heart to see the active stream or pick another one. If playback stalls for five seconds, the player tries a backup. If all streams fail, retry or choose a stream manually.
-- **Smaller screens.** Android combines filters and list actions in landscape and makes more room for results when the keyboard opens. Stream controls stay within reach in narrow windows and with the sleep timer on.
-- **Background playback.** The extension continues trying backups if the browser removes its audio player during a long connection attempt. On Android, system media controls can retry a failed station.
-- **Catalog refresh.** The player tracks the active stream by URL. If an update removes that URL, you can keep listening until playback stops or stalls.
+- **Remember the stream that worked.** If the first stream fails and the second plays, WanderDial tries the second one first when you return. It matches the URL after a catalog update and falls back to the primary stream if the URL is gone.
+- **Smoother tuning.** Selecting a station that’s already playing keeps the audio going. The player shows the current stream number, such as `2/3`, and switches faster after a connection error.
+- **Android.** Previous and next now move across pages of filtered results. A station appears in Recent only once playback starts.
+- **Windows and browser extension.** Rapid clicks on Next advance one station per click. Open **Settings → Keyboard shortcuts** for the controls.
 
 ## Download and install
 
 Upgrading from an earlier release? On Android, install over your existing app. On Windows, quit the old player, extract the new ZIP to a fresh folder and run `WanderDial.exe`. For Chrome or Edge, extract into the original folder and reload the extension to keep your favorites and settings.
 
-**[Download the latest stable version from the WanderDial website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/#downloads)**. Download links and checksums update automatically after each release. The direct GitHub links below are for version 0.1.10.
+**[Download the latest stable version from the WanderDial website](https://thehandsomecatwantsacutefish.github.io/WanderDial/en/#downloads)**. Download links and checksums update automatically after each release. The direct GitHub links below are for version 0.1.11.
 
-| Platform | Version 0.1.10 | Installation |
+| Platform | Version 0.1.11 | Installation |
 | --- | --- | --- |
-| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-0.1.10.apk) | Open the APK on your phone and follow the installation prompts. |
-| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Windows-x64-0.1.10.zip) | Extract the entire archive and run `WanderDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
-| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/WanderDial-Chrome-Edge-0.1.10.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
+| Android 8.0 or later | [Signed APK](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-0.1.11.apk) | Open the APK on your phone and follow the installation prompts. |
+| Windows 10 / 11 x64 | [Portable ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Windows-x64-0.1.11.zip) | Extract the entire archive and run `WanderDial.exe`. Keep the DLLs and the `ui` folder alongside it. |
+| Chrome / Edge on desktop | [Extension ZIP](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/WanderDial-Chrome-Edge-0.1.11.zip) | Extract the ZIP to a permanent folder and follow the steps below. |
 
-[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.10) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.10/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
+[Release notes and source](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/tag/v0.1.11) · [SHA-256 checksums](https://github.com/TheHandsomeCatWantsACuteFish/WanderDial/releases/download/v0.1.11/SHA256SUMS.txt) · [Desktop guide in Chinese](docs/desktop.md)
 
 The Windows app requires .NET Framework 4.8 and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned, so Windows may display an unknown publisher warning.
 
@@ -58,14 +58,25 @@ Choose **System default**, **简体中文**, or **English**. Each client remembe
 ## Start listening
 
 - **Find a station.** Open **Worldwide** to choose a country or region. Select **China** for a second regional filter. You can search for **Hong Kong, China**, **Macao, China**, or **Taiwan, China** by the full name shown in the region list. Search by station, place, or genre. Try `英国 BBC` to find BBC stations in the UK. On desktop, press `Ctrl+K` to search.
-- **Switch streams.** Starting with 0.1.10, select the two arrows (⇄) next to the heart to choose another stream for the same station. If audio fails to start or stalls for 5 seconds, WanderDial tries the next stream. A station with only one stream gets one retry. If all streams fail, select **Try again** or **Choose a stream**. Single-stream stations offer **Try again**. You can still press and hold a station on Android or use **···** to see details.
+- **Switch streams.** Select the two arrows (⇄) next to the heart to choose another stream for the same station. If audio fails to start or stalls for 5 seconds, WanderDial tries the next stream. A station with only one stream gets one retry. If all streams fail, select **Try again** or **Choose a stream**. Single-stream stations offer **Try again**. You can still press and hold a station on Android or use **···** to see details.
 - **Save a station or set a timer.** Tap the heart to add a favorite. Open **Favorites** or **Recent** to find it again. The moon sets a sleep timer for 15 to 120 minutes.
 - **Listen in the background.** Android supports system media controls. Minimize the Windows app to the system tray. You can close the extension popup and keep listening while the browser stays open.
 - **Add a station.** Use **＋** to enter an HTTP or HTTPS stream URL or import a UTF-8 M3U station list. Each import can contain up to 1,000 stations in a file of up to 1 MB. For an HLS stream, paste the stream URL directly.
 
+### Desktop keyboard shortcuts
+
+Use these in the player window or extension popup. Text fields and menus keep their usual behavior. When a button has focus, Space activates it.
+
+| Key | Action |
+| --- | --- |
+| `←` / `→` | Previous / next station |
+| `Space` | Play or stop |
+| `M` | Mute or unmute |
+| `Ctrl+K` | Focus search and select the current text |
+
 ## Where the stations come from
 
-WanderDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.10**, dated December 16, 2026. Counts change as the catalog updates.
+WanderDial builds its directory from the public [Radio Browser](https://www.radio-browser.info/) catalog. These figures describe the **snapshot bundled with version 0.1.11**, dated December 16, 2026. Counts change as the catalog updates.
 
 | Coverage and test reports | Stations | Streams | Stations with backups |
 | --- | ---: | ---: | ---: |

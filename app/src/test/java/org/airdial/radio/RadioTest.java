@@ -200,6 +200,16 @@ public class RadioTest {
             List<Station> next = catalog.page("", "", "", "", Catalog.PAGE);
             assertEquals(Catalog.PAGE + 1, first.size());
             assertEquals(first.get(Catalog.PAGE).id(), next.get(0).id());
+            assertEquals(next.get(0).id(), catalog.neighbor("", "", "", "",
+                    first.get(Catalog.PAGE - 1), 1).id());
+            Station last = catalog.neighbor("", "", "", "", first.get(0), -1);
+            assertEquals(catalog.page("", "", "", "", catalog.count - 1).get(0).id(), last.id());
+            assertEquals(first.get(0).id(), catalog.neighbor("", "", "", "", last, 1).id());
+            List<Station> music = catalog.page("CN", "", "音乐", "", 0);
+            assertEquals(music.get(0).id(), catalog.neighbor("CN", "", "音乐", "", music.get(1), -1).id());
+            List<Station> bbc = catalog.page("", "", "", "英国 BBC", 0);
+            assertEquals(bbc.get(0).id(), catalog.neighbor("", "", "", "英国 BBC", music.get(1), 1).id());
+            assertNull(catalog.neighbor("", "", "", "not-a-real-station-987654321", last, 1));
         }
     }
 
@@ -352,6 +362,26 @@ public class RadioTest {
         assertEquals(1, lib.recent.size());
         lib.like(old);
         assertTrue(lib.stars.isEmpty());
+    }
+
+    @Test
+    public void preferredStreamSurvivesRenameReorderAndClear() throws Exception {
+        var a = Station.custom("A", "https://example.org/a").sources.get(0);
+        var b = Station.custom("B", "https://example.org/b").sources.get(0);
+        var c = Station.custom("C", "https://example.org/c").sources.get(0);
+        Station old = new Station("FM", "GB", "", "", new org.json.JSONArray().put(a).put(b));
+        Station updated = new Station("New FM", "GB", "", "", new org.json.JSONArray().put(c).put(a).put(b));
+        Library lib = new Library(app);
+        lib.played(old, 1);
+        assertEquals(1, new Library(app).preferred(old));
+        lib.refreshCatalog(Collections.singletonMap(old.catalogKey(), updated));
+        Library reopened = new Library(app);
+        assertEquals(2, reopened.preferred(updated));
+        Station removed = new Station("New FM", "GB", "", "", new org.json.JSONArray().put(c).put(a));
+        assertEquals(0, reopened.preferred(removed));
+        reopened.clearRecent();
+        assertEquals(0, reopened.preferred(updated));
+        assertEquals(0, new Library(app).preferred(updated));
     }
 
     @Test
@@ -713,6 +743,8 @@ public class RadioTest {
             assertEquals(1, service.source);
             assertNotNull(button(root, "切换源 2/2"));
             service.pause();
+            assertTrue("A cancelled connection must not be saved as a listen",
+                    new Library(app).recent.isEmpty());
             button(root, "搜索电台").performClick();
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100));
             capture(root, "streams-compact", 960, 1610);

@@ -6,6 +6,7 @@
   let audio, hls, watch, stable, sleep, attempts = 0
   function send(status) {
     state.status = status
+    state.switching = status === 'loading' && attempts > 0
     if (desktop) window.dispatchEvent(new CustomEvent('tuned', {detail: {...state}}))
     else chrome.runtime.sendMessage({to: 'ui', state, attempts, stallMs: STALL_MS}).catch(() => {})
     if (navigator.mediaSession) navigator.mediaSession.playbackState = status === 'live' ? 'playing' : 'paused'
@@ -50,7 +51,7 @@
     }
     if (stalled) return tune()
     send('loading')
-    watch = setTimeout(tune, 400)
+    watch = setTimeout(tune, state.station.sources.length > 1 ? 150 : 400)
   }
   // Keep original URLs for HLS relative references. Only the transport uses the Windows bridge.
   class WindowsLoader extends Hls.DefaultConfig.loader {

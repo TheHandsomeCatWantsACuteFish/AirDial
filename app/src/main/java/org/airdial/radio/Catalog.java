@@ -116,9 +116,19 @@ final class Catalog implements AutoCloseable {
 
     List<Station> page(String region, String area, String genre, String query, int offset)
             throws JSONException {
+        return select(region, area, genre, query, offset, null, 0);
+    }
+
+    Station neighbor(String region, String area, String genre, String query, Station anchor, int direction)
+            throws JSONException {
+        List<Station> result = select(region, area, genre, query, 0, anchor, direction);
+        return result.isEmpty() ? null : result.get(0);
+    }
+
+    private List<Station> select(String region, String area, String genre, String query, int offset,
+            Station anchor, int direction) throws JSONException {
         ArrayList<String> args = new ArrayList<>();
-        StringBuilder sql =
-                new StringBuilder("SELECT name,code,area,genre,sources FROM stations WHERE 1");
+        StringBuilder sql = new StringBuilder(" FROM stations WHERE 1");
         if (!region.isEmpty()) {
             sql.append(" AND code=?");
             args.add(region);
@@ -162,11 +172,31 @@ final class Catalog implements AutoCloseable {
                 }
             }
         }
-        if (offset < 0) sql.append(" ORDER BY random() LIMIT 1");
+        if (direction != 0) {
+            // Navigate beyond the loaded page without loading the entire catalog.
+            String order = direction > 0 ? " ORDER BY rowid LIMIT 1" : " ORDER BY rowid DESC LIMIT 1";
+            if (anchor != null && !anchor.code.isEmpty()) {
+                List<String> bound = new ArrayList<>(args);
+                bound.addAll(args);
+                bound.add(anchor.code);
+                bound.add(anchor.name);
+                String seek = sql + (direction > 0 ? " AND rowid > " : " AND rowid < ")
+                        + "(SELECT rowid" + sql + " AND code=? AND name=? LIMIT 1)" + order;
+                List<Station> next = readStations(seek, bound);
+                if (!next.isEmpty()) return next;
+            }
+            // The selection may be outside the filter, or at the end of the queue.
+            sql.append(order);
+        } else if (offset < 0) sql.append(" ORDER BY random() LIMIT 1");
         else
             sql.append(" ORDER BY rowid LIMIT ").append(PAGE + 1).append(" OFFSET ").append(offset);
+        return readStations(sql.toString(), args);
+    }
+
+    private List<Station> readStations(String sql, List<String> args) throws JSONException {
         ArrayList<Station> results = new ArrayList<>();
-        try (Cursor rows = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+        try (Cursor rows = db.rawQuery("SELECT name,code,area,genre,sources" + sql,
+                args.toArray(new String[0]))) {
             while (rows.moveToNext()) results.add(Station.from(rows));
         }
         return results;
